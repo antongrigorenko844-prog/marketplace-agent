@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install openpyxl requests
+      - run: pip install -r requirements.txt
       - name: Compare central catalog, FBS snapshot, kit recipes, ledger and current FBO
         env:
           OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
