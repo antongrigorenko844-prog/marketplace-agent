@@ -1,7 +1,7 @@
 {
   "operation": "LEOPARTS_20261130_NARROW",
   "mode": "apply",
-  "status": "apply_prepared",
+  "status": "applied_verified",
   "campaign_id": 716316525,
   "group_id": 5828476541,
   "checked_utc": "2026-11-29T20:16:03.521228+00:00",
@@ -1514,5 +1514,12 @@
       "verified_at": "2026-11-29T20:17:43.893061+00:00"
     }
   },
-  "rollback_note": "On failure, verify actual live negatives. Remove only additions already verified by this operation; preserve later changes."
+  "rollback_note": "On failure, verify actual live negatives. Remove only additions already verified by this operation; preserve later changes.",
+  "final_verification": {
+    "all_terms_present": true,
+    "campaign_negative_count": 697,
+    "general_group_negative_count": 5,
+    "protected_fields_unchanged": true
+  },
+  "finished_utc": "2026-11-29T20:17:50.594192+00:00"
 }
