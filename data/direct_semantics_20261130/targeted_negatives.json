@@ -1485,7 +1485,7 @@
       "verified_at": "2026-11-29T20:17:26.153380+00:00"
     },
     "group": {
-      "status": "intent_recorded",
+      "status": "verified",
       "attempted_at": "2026-11-29T20:17:33.484505+00:00",
       "scope": "group",
       "additions": [
@@ -1495,7 +1495,23 @@
         "febi масло +в мехатроник"
       ],
       "before_count": 1,
-      "target_count": 5
+      "target_count": 5,
+      "api_result": {
+        "result_id": 5828476541,
+        "warnings": []
+      },
+      "readback": {
+        "expected": true,
+        "observed_count": 5,
+        "new_present": {
+          "+какое масло лить +в мехатроник": true,
+          "сколько стоит масло +в мехатроник": true,
+          "какое заливается масло +в мехатроник": true,
+          "febi масло +в мехатроник": true
+        },
+        "protected_fields_unchanged": true
+      },
+      "verified_at": "2026-11-29T20:17:43.893061+00:00"
     }
   },
   "rollback_note": "On failure, verify actual live negatives. Remove only additions already verified by this operation; preserve later changes."
