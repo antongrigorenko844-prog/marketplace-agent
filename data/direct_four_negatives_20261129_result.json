@@ -4,7 +4,7 @@
   "group": 5828476541,
   "owner_authorized": true,
   "started": "2026-11-29T07:40:05.898933+00:00",
-  "status": "preflight",
+  "status": "blocked_or_unverified",
   "attempted": true,
   "phases": {
     "campaign": {
@@ -1404,7 +1404,8 @@
         "\"dq250 мехатроник\"",
         "\"мехатроника мпс 6 дст450 форд мондео4 бензин 2.0\""
       ],
-      "attempted_at": "2026-11-29T07:40:18.182150+00:00"
+      "attempted_at": "2026-11-29T07:40:18.182150+00:00",
+      "api_error": "API update unconfirmed"
     }
   },
   "before": {
@@ -5517,5 +5518,7 @@
   "already_present": {
     "campaign": [],
     "group": []
-  }
+  },
+  "error": "Readback mismatch after campaign; do not retry",
+  "finished": "2026-11-29T07:40:26.425961+00:00"
 }
