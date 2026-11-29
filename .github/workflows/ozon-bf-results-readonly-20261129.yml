@@ -1,0 +1,175 @@
+name: Ozon BF 29 Nov isolated read-only evidence
+on:
+  push:
+    branches: [audit/ozon-bf-results-20261129]
+    paths: ['.github/workflows/ozon-bf-results-readonly-20261129.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Read only exact Ozon evidence and existing journals
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python -u - <<'PY'
+          import os,json,time
+          from pathlib import Path
+          from datetime import datetime,timedelta,timezone,date
+          from zoneinfo import ZoneInfo
+          from collections import defaultdict,Counter
+          from scripts import ozon_profit_snapshot as snap
+          BASE=Path('data')
+          OLD=BASE/'ozon_promo_execution_20261127'
+          NEW=BASE/'ozon_black_friday_pilot_20261127'
+          LIVE=BASE/'ozon_profit_first_20261127/live'
+          def load(p): return json.loads(p.read_text())
+          def dt(x): return datetime.fromisoformat(x.replace('Z','+00:00'))
+          def cash(x): return float(snap.money(x))
+          plan=load(OLD/'approved_plan.json'); pilot=load(NEW/'approved_plan.json')
+          items={r['sku']:r for r in plan['items']}
+          new={r['sku']:r for r in pilot['items']}
+          focus=['0AM301212A','Ea888gen3','0am325025HX','DQ500','separatornaya-plastina-dq200','salniki-tolkatelya-4sht','122390AK-AF','0am325066ad','filtr-dsg7-dq500','Dq200dsg70am0cw','0AM927769D','6t30','planka-solenoid-2sht','0am325025G','porshni-usil-pylniki-kryshki-v2','0AM325025B']
+          manifest=load(LIVE/'manifest.json')
+          prices={r['offer_id']:r for r in load(LIVE/'prices.json')}
+          stocks={r['offer_id']:r for r in load(LIVE/'stocks.json')}
+          prot={r['mapped_offer_id']:r for r in load(LIVE/'protection.json')['rows']}
+          master=load(LIVE/'master.json')
+          promos=load(LIVE/'promotions.json')
+          pids={str(r['product_id']):s for s,r in items.items()}
+          timeline=defaultdict(list); first=defaultdict(dict); pending=defaultdict(list)
+          def seen(s,a,t,row,source):
+              if not t or not isinstance(row,dict): return
+              prior=first[s].get(str(a))
+              if prior is None or dt(t)<dt(prior['time']):
+                  first[s][str(a)]={'time':t,'source':source,'action_price':row.get('action_price')}
+          def obs(s,o,source):
+              if not isinstance(o,dict) or not o.get('observed_at'): return
+              t=o['observed_at']
+              for aid,e in o.get('actions',{}).items():
+                  a=e.get('action',{}); r=e.get('participant')
+                  try:
+                      if r is not None and dt(a['date_start'])<=dt(t)<=dt(a['date_end']): seen(s,aid,t,r,source)
+                  except (KeyError,ValueError,TypeError): pass
+              a=o.get('action_readback',{})
+              if a.get('participant') is not None: seen(s,a['action_id'],t,a['participant'],source)
+          for folder in [OLD,NEW]:
+              for op in load(folder/'execution_journal.json')['operations']:
+                  s=op['sku']; rb=op.get('readback') or {}; t=rb.get('observed_at') or op['events'][-1]['at']
+                  if op['state']!='VERIFIED_BY_READBACK':
+                      pending[s].append({'decision':folder.name,'operation':op['operation'],'state':op['state'],'action_id':op.get('action_id'),'at':t}); continue
+                  e={'decision':folder.name,'op':op['operation'],'time':t,'intent':op['started_at'],'action_id':op.get('action_id'),'before':{k:op.get('before',{}).get(k) for k in ['price','min_price']},'after':{k:op.get('after',{}).get(k) for k in ['price','min_price']}}
+                  timeline[s].append(e)
+                  obs(s,rb,folder.name+'/execution_journal.json')
+              for f in sorted((folder/'runs').glob('*.json')):
+                  data=load(f)
+                  for r in data.get('items',[]):
+                      s=r['sku']
+                      for k in ['before','after']: obs(s,r.get(k),folder.name+'/runs/'+f.name)
+          latest={r['sku']:r for r in load(OLD/'execution_report.json')['items']}
+          latestnew={r['sku']:r for r in load(NEW/'execution_report.json')['items']}
+          current=defaultdict(list)
+          for p in promos:
+              a=p['action']; aid=a['id']; group=p['sections']['participants']['rows']
+              for r in group:
+                  s=pids.get(str(r.get('product_id',r.get('id'))))
+                  if s: current[s].append({'id':aid,'title':a['title'],'start':a['date_start'],'end':a['date_end'],'price':r.get('action_price'),'cap':r.get('max_action_price'),'boost':r.get('current_boost',r.get('current'))})
+          # Explicit read-only endpoints, no writes to marketplace. Snapshot is today's verified read.
+          snap.READ_ALLOWLIST=snap.READ_ALLOWLIST|frozenset({('POST','/v4/posting/fbs/list'),('POST','/v3/posting/fbo/list'),('POST','/v1/analytics/data')})
+          client=snap.ReadOnlyOzonClient(os.environ['OZON_CLIENT_ID'],os.environ['OZON_API_KEY'])
+          MSK=ZoneInfo('Europe/Moscow')
+          START='2026-11-19'; END='2026-11-28'
+          posts=defaultdict(lambda:defaultdict(Counter)); coverage={}
+          for scheme,path in [('FBS','/v4/posting/fbs/list'),('FBO','/v3/posting/fbo/list')]:
+              cov={'complete':False,'pages':0,'duplicates':0,'missing_date':0,'out_of_range':0};coverage[scheme]=cov
+              seen_ids=set(); cursor=''; offset=0
+              try:
+                  for i in range(30):
+                      body={'filter':{'since':'2026-11-18T21:00:00Z','to':'2026-11-28T21:00:00Z'},'limit':100,'with':{'analytics_data':False,'financial_data':False}}
+                      if scheme=='FBO': body['with']['legal_info']=False
+                      if cursor: body['cursor']=cursor
+                      elif offset: body['offset']=offset
+                      raw=client.post(path,body)
+                      r=raw.get('result',raw) if isinstance(raw,dict) else raw
+                      rows=r if isinstance(r,list) else r.get('postings')
+                      assert isinstance(rows,list)
+                      cov['pages']+=1
+                      for row in rows:
+                          pid=row.get('posting_number')
+                          if pid in seen_ids: cov['duplicates']+=1;continue
+                          if pid: seen_ids.add(pid)
+                          rawdate=row.get('in_process_at') or row.get('created_at')
+                          if not rawdate: cov['missing_date']+=1;continue
+                          day=dt(rawdate).astimezone(MSK).date().isoformat()
+                          if not START<=day<=END: cov['out_of_range']+=1;continue
+                          for pr in row.get('products',[]):
+                              s=pr.get('offer_id');qty=int(pr.get('quantity') or 0)
+                              posts[s][day][str(row.get('status') or 'unknown')]+=qty
+                      more=len(rows)>=100 if isinstance(r,list) else bool(r.get('has_next'))
+                      if not more: cov['complete']=True;break
+                      nxt='' if isinstance(r,list) else r.get('cursor','')
+                      if not rows or (nxt and nxt==cursor): raise ValueError('pagination')
+                      if nxt: cursor=nxt
+                      else: offset+=len(rows)
+              except Exception as e: cov['error']=snap.safe_error(e)
+              cov['unique_postings']=len(seen_ids)
+          # Per-day accruals with the established strict reader. No buyer or order IDs persisted.
+          mapping=load(LIVE/'ozon_products.json')
+          mappingcoverage=manifest['sections']['finance']['coverage']['mapping']
+          finance={}; fcov={}
+          for n in range(10):
+              day=date.fromisoformat(START)+timedelta(days=n); ds=day.isoformat()
+              now=datetime.combine(day+timedelta(days=1),datetime.min.time(),tzinfo=timezone.utc)+timedelta(hours=12)
+              try:
+                  d,m=snap.collect_finance(client,mapping,mappingcoverage,now=now,days=1)
+                  finance[ds]=d; fcov[ds]={'coverage':d.get('coverage'),'unassigned':d.get('unassigned'),'errors':d.get('errors'),'window':d.get('window')}
+              except Exception as e: fcov[ds]={'error':snap.safe_error(e)}
+          # Fresh official analytics retry; failure recorded, never infer traffic.
+          analytics={}
+          for label,metrics in [('orders',['ordered_units','revenue']),('traffic',['hits_view_pdp'])]:
+              if label=='traffic' and analytics['orders'].get('ok'): time.sleep(63)
+              try:
+                  r=client.post('/v1/analytics/data',{'date_from':START,'date_to':END,'metrics':metrics,'dimension':['sku','day'],'filters':[],'sort':[],'limit':1000,'offset':0})
+                  rows=r.get('result',{}).get('data')
+                  assert isinstance(rows,list)
+                  analytics[label]={'ok':len(rows)<1000,'rows':rows if len(rows)<1000 else [],'count':len(rows)}
+              except Exception as e: analytics[label]={'ok':False,'error':snap.safe_error(e)}
+              # Do not retry deprecated or unavailable traffic metrics.
+              if label=='orders' and not analytics[label]['ok']:
+                  analytics['traffic']={'ok':False,'not_retried':'Prior 28 Nov read failed; orders endpoint also unavailable now'}
+                  break
+          def frow(s,d):
+              f=finance.get(d,{})
+              complete=f.get('coverage',{}).get('collected_dates')==1
+              if not complete: return None
+              v=f.get('items',{}).get(s)
+              if v is None: return {'no_accrual_row':True}
+              cost=master.get(s,{}).get('cost')
+              out={**v,'fees':f.get('fees_by_type',{}).get(s,{}),'procurement_unit':cost}
+              if isinstance(cost,(int,float)) and v.get('returned',0)==0:
+                  out['known_contribution_before_tax']=round(v['net']-v['sold']*cost,2)
+              elif isinstance(cost,(int,float)):
+                  out['known_contribution_no_inventory_credit']=round(v['net']-v['sold']*cost,2)
+              return out
+          result=[]
+          for s,i in items.items():
+              p=prices.get(s,{}).get('price',{}); st=stocks.get(s,{}).get('stocks',[])
+              target=new.get(s,i)
+              allowed=target.get('allowed_action_ids',[])
+              rec={'sku':s,'pid':i['product_id'],'original_target':i.get('target_price'),'target':target.get('target_price'),'allowed_actions':allowed,'legacy_status':latest.get(s,{}).get('status'),'pilot_status':latestnew.get(s,{}).get('status'),'timeline':sorted(timeline[s],key=lambda x:x['time']),'first_observed_membership':first[s],'pending':pending[s],'price':{k:p.get(k) for k in ['price','min_price','marketing_seller_price','retail_price','net_price']},'protection':{k:prot.get(s,{}).get(k) for k in ['active','enabled','expired_at']},'stock':[{k:r.get(k) for k in ['type','present','reserved']} for r in st],'memberships':current[s],'postings_by_msk_day':dict(posts[s]),'accruals_by_utc_day':{d:frow(s,d) for d in finance}}
+              result.append(rec)
+          out={'source_commit':'df59d6f201f161ef62339434526b5dafc7716df8','scope_count':len(result),'snapshot_at':manifest['completed_at'],'snapshot_sections':{k:v['status'] for k,v in manifest['sections'].items()},'postings_coverage':coverage,'finance_coverage':fcov,'analytics':analytics,'focus':focus,'rows':result,'checked_at':snap.stamp(),'marketplace_writes':0,'definitions':{'postings':'item quantities by in_process_at or created_at, Moscow calendar day; status as observed now; includes canceled; not unique orders or actual buyouts','finance':'Ozon accrual date UTC; not same shipment cohort; net includes posted fees, cost deducted only for sold units when known; tax and unallocated fees not deducted; no stock credit on returns','membership':'first observed membership in persisted report/run observations, not necessarily first activation; exact write interval starts at intent and ends at verification','buyer_price':'retail_price 0 or absent is not actual buyer price; marketing_seller_price is seller-side only'}}
+          print('AUDIT_JSON_BEGIN',flush=True)
+          print(json.dumps(out,ensure_ascii=False,separators=(',',':')),flush=True)
+          print('AUDIT_JSON_END',flush=True)
+          PY
