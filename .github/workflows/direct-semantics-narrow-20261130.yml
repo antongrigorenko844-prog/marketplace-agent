@@ -1,0 +1,42 @@
+name: LEOPARTS guarded narrow Direct negatives 20261130
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/direct-semantics-narrow-20261130.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Use 'check' for read-only preflight. Apply is owner-approved.
+        type: choice
+        options: [check, apply]
+        default: check
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify code syntax
+        run: python -m py_compile .github/scripts/direct_semantics_narrow_20261130.py
+      - name: Preflight exact user-approved minus phrases, NO Direct writes
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_semantics_narrow_20261130.py --mode check
+      - name: Preserve diagnostics
+        if: always()
+        run: |
+          if test -f data/direct_semantics_20261130/targeted_negatives.json; then
+            bash .github/scripts/save_data.sh data/direct_semantics_20261130/targeted_negatives.json
+          fi
