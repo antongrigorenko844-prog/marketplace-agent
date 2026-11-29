@@ -1456,6 +1456,19 @@
   "notes": "Only reviewed negative append. No ad, budget, bid, goal, key or price writes.",
   "owner_authorized": true,
   "started_utc": "2026-11-29T20:17:06.770267+00:00",
-  "phases": {},
+  "phases": {
+    "campaign": {
+      "status": "intent_recorded",
+      "attempted_at": "2026-11-29T20:17:15.285031+00:00",
+      "scope": "campaign",
+      "additions": [
+        "\"магазин детали машин нижний тагил\"",
+        "dq250 мехатроник",
+        "мпс дст450"
+      ],
+      "before_count": 694,
+      "target_count": 697
+    }
+  },
   "rollback_note": "On failure, verify actual live negatives. Remove only additions already verified by this operation; preserve later changes."
 }
