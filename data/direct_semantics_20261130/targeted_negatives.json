@@ -1,7 +1,7 @@
 {
   "operation": "LEOPARTS_20261130_NARROW",
-  "mode": "check",
-  "status": "checked_ready",
+  "mode": "apply",
+  "status": "apply_prepared",
   "campaign_id": 716316525,
   "group_id": 5828476541,
   "checked_utc": "2026-11-29T20:16:03.521228+00:00",
@@ -1453,5 +1453,9 @@
     ]
   },
   "before_fingerprint": "0a75c100e11471c57f582594da0bc26823b247e49077c3550b8999cf364f7e2d",
-  "notes": "Only reviewed negative append. No ad, budget, bid, goal, key or price writes."
+  "notes": "Only reviewed negative append. No ad, budget, bid, goal, key or price writes.",
+  "owner_authorized": true,
+  "started_utc": "2026-11-29T20:17:06.770267+00:00",
+  "phases": {},
+  "rollback_note": "On failure, verify actual live negatives. Remove only additions already verified by this operation; preserve later changes."
 }
