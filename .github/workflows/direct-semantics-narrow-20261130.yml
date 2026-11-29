@@ -29,11 +29,11 @@ jobs:
           python-version: '3.11'
       - name: Verify code syntax
         run: python -m py_compile .github/scripts/direct_semantics_narrow_20261130.py
-      - name: Preflight exact user-approved minus phrases, NO Direct writes
+      - name: Apply reviewed, scoped owner-approved negatives and verify live Direct readback
         env:
           YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
           YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
-        run: python -u .github/scripts/direct_semantics_narrow_20261130.py --mode check
+        run: python -u .github/scripts/direct_semantics_narrow_20261130.py --mode apply
       - name: Preserve diagnostics
         if: always()
         run: |
