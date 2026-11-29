@@ -1458,7 +1458,7 @@
   "started_utc": "2026-11-29T20:17:06.770267+00:00",
   "phases": {
     "campaign": {
-      "status": "intent_recorded",
+      "status": "verified",
       "attempted_at": "2026-11-29T20:17:15.285031+00:00",
       "scope": "campaign",
       "additions": [
@@ -1467,7 +1467,22 @@
         "мпс дст450"
       ],
       "before_count": 694,
-      "target_count": 697
+      "target_count": 697,
+      "api_result": {
+        "result_id": 716316525,
+        "warnings": []
+      },
+      "readback": {
+        "expected": true,
+        "observed_count": 697,
+        "new_present": {
+          "\"магазин детали машин нижний тагил\"": true,
+          "dq250 мехатроник": true,
+          "мпс дст450": true
+        },
+        "protected_fields_unchanged": true
+      },
+      "verified_at": "2026-11-29T20:17:26.153380+00:00"
     }
   },
   "rollback_note": "On failure, verify actual live negatives. Remove only additions already verified by this operation; preserve later changes."
