@@ -37,3 +37,4 @@ jobs:
           if [ "${#dirs[@]}" -eq 1 ]; then
             bash .github/scripts/save_data.sh "${dirs[0]}"
           fi
+# 2026-11-29: invoke the existing read-only report with a fresh run ID for the 3-day comparison.
