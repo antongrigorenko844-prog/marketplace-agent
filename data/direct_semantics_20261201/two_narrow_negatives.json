@@ -97,15 +97,25 @@
     5826183946,
     5828476541
   ],
-  "updated_utc": "2026-11-30T17:57:57.316404+00:00",
+  "updated_utc": "2026-11-30T17:58:08.894179+00:00",
   "phases": {
     "5826183946": {
-      "status": "intent_persisted",
+      "status": "unverified_do_not_retry",
       "group_id": 5826183946,
       "new_exclusion": "\"контрактные запчасти кемерово\"",
       "before_count": 2,
       "target_count": 3,
-      "started_at": "2026-11-30T17:57:57.316385+00:00"
+      "started_at": "2026-11-30T17:57:57.316385+00:00",
+      "api_result": {
+        "result_id": 5826183946,
+        "warning_codes": []
+      },
+      "live_readback": {
+        "verified": false,
+        "actual_terms": 3,
+        "addition_present": true,
+        "all_other_fields_unchanged": true
+      }
     }
   },
   "started_apply_utc": "2026-11-30T17:57:50.088002+00:00",
