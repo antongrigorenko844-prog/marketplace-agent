@@ -1,0 +1,39 @@
+name: LEOPARTS Avito promoted listings designer clean source ZIP only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-promoted-clean-export-20261130.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Compile export-only script
+        run: python -m py_compile scripts/avito_export_promoted_clean_20261130.py
+      - name: Zip original images and add NEW separately named GitHub release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u scripts/avito_export_promoted_clean_20261130.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Avito-promoted-design-clean-photos-${{ github.run_id }}
+          path: |
+            data/LEOPARTS_Avito_promoted_clean_originals_2026-11-30.zip
+            data/avito_promoted_clean_export_20261130_result.json
+          if-no-files-found: warn
+          retention-days: 30
