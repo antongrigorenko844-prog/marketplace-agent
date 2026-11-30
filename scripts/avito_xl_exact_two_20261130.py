@@ -33,7 +33,7 @@ def get_user():
     require(type(x.get('id'))==int,'Authorized account missing')
     return x['id']
 def live(uid,item_id):
-    x=av._request('GET',f'/core/v1/accounts/{uid}/items/{item_id}/',retries=1)
+    x=av._request('GET',f'/core/v1/accounts/{uid}/items/{item_id}/',retries=3)
     require(x.get('status')=='active','Ad not active')
     return x
 def quoted(uid):
