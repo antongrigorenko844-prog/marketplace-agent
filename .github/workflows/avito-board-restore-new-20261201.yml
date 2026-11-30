@@ -1,0 +1,42 @@
+name: LEOPARTS restore Новое condition only on Avito board ad 8580863654
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-board-restore-new-20261201.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  only-condition:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Validate only-condition publisher
+        run: python -m py_compile scripts/avito_board_restore_new_condition_20261201.py
+      - name: Correct only Condition to Новое on existing listing 8580863654
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/avito_board_restore_new_condition_20261201.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avito-board-restore-new-${{ github.run_id }}
+          path: |
+            data/avito_boards_condition_new_20261201_result.json
+            data/avito_boards_condition_new_20261201.xml
+          if-no-files-found: warn
+          retention-days: 30
