@@ -1,6 +1,6 @@
 {
   "operation": "LEOPARTS_20261201_TWO_NARROW",
-  "status": "apply_prepared",
+  "status": "apply_in_progress",
   "mode": "apply",
   "started_utc": "2026-11-30T17:57:33.232749+00:00",
   "campaign_id": 716316525,
@@ -97,8 +97,17 @@
     5826183946,
     5828476541
   ],
-  "updated_utc": "2026-11-30T17:57:50.088024+00:00",
-  "phases": {},
+  "updated_utc": "2026-11-30T17:57:57.316404+00:00",
+  "phases": {
+    "5826183946": {
+      "status": "intent_persisted",
+      "group_id": 5826183946,
+      "new_exclusion": "\"контрактные запчасти кемерово\"",
+      "before_count": 2,
+      "target_count": 3,
+      "started_at": "2026-11-30T17:57:57.316385+00:00"
+    }
+  },
   "started_apply_utc": "2026-11-30T17:57:50.088002+00:00",
   "rollback_policy": "After uncertainty, verify live state; remove only exact added group phrase if and only if proved wrong, do not rollback other changes."
 }
