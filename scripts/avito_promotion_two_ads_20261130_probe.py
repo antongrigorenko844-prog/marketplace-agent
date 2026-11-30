@@ -73,6 +73,15 @@ def main():
                          for r in arr if isinstance(r,dict)] if isinstance(arr,list) else [],
                  'raw_not_logged':True}
         add_attempt(j,'vas_quote',quote)
+    for item_id in IDS:
+        def cpx_bid(item_id=item_id):
+            x=av._request('GET',f'/cpxpromo/1/getBids/{item_id}',retries=2)
+            return x
+        add_attempt(j,'cpx_bid_'+str(item_id),cpx_bid)
+    def cpx_batch():
+        return av._request('POST','/cpxpromo/1/getPromotionsByItemIds',
+                           json={'itemIDs':list(IDS)},retries=2)
+    add_attempt(j,'cpx_batch',cpx_batch)
     add_attempt(j,'current_source',sources)
     add_attempt(j,'promo_schema',promo_fields)
     cp.write_json(P,j)
