@@ -72,7 +72,7 @@ def draft():
     require(d.get("draft_id")==FEED_ID and d.get("condition")=="Новое" and
             d.get("title")==EXPECTED_TITLE and d.get("price_rub")==36500 and
             d.get("description","").count(SENTENCE_OLD)==1 and
-            [x.get("revision") for x in d.get("boards",[])]==list("DEFGK"),
+            [x.get("sku") for x in d.get("boards",[])]==["0AM927769"+v for v in "DEFGK"],
             "Existing product draft identity/description/state differs")
     return d
 def make_updated_xml(old):
