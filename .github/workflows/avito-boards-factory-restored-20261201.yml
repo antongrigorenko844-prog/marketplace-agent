@@ -1,0 +1,42 @@
+name: LEOPARTS Avito boards 8580863654 accurate restored condition only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-boards-factory-restored-20261201.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  fix-description-condition-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Validate limited-scope patch script
+        run: python -m py_compile scripts/avito_board_restored_condition_20261201.py
+      - name: Correct only original factory-restored boards claim and used condition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/avito_board_restored_condition_20261201.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avito-restored-boards-8580863654-${{ github.run_id }}
+          path: |
+            data/avito_boards_factory_restored_20261201_result.json
+            data/avito_boards_factory_restored_20261201.xml
+          if-no-files-found: warn
+          retention-days: 30
