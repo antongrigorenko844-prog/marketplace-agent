@@ -102,6 +102,8 @@ def canonical_rows(d):
             'Brand':first[COL_BRAND - 1]}
         require(all(isinstance(val, str) and val.strip() for val in attrs.values()),
                 'Canonical primary feed has missing category/condition fields')
+        J['verified_original_fields'] = {k:str(v) for k,v in attrs.items()}
+        J['requested_fields'] = {'Category':d['category'], 'TransmissionSparePartType':d['transmission_part_type'], 'Condition':'Б/у'}
         require(attrs['Category'] == d['category'] and
                 attrs['TransmissionSparePartType'] == d['transmission_part_type'] and
                 attrs['Condition'].casefold().replace(' ', '') == 'б/у',
