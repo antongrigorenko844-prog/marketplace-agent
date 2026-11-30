@@ -105,11 +105,19 @@ def canonical_rows(d):
         J['verified_original_fields'] = {k:str(v) for k,v in attrs.items()}
         J['requested_fields'] = {'Category':d['category'], 'TransmissionSparePartType':d['transmission_part_type'], 'Condition':'Б/у'}
         require(attrs['Category'] == d['category'] and
-                attrs['TransmissionSparePartType'] == d['transmission_part_type'] and
-                attrs['Condition'].casefold().replace(' ', '') == 'б/у',
-                'Original verified category/condition does not match restored item')
-        require(all(rows[v['mechatronic_sku'].lower()][COL_CONDITION-1] == attrs['Condition']
+                attrs['TransmissionSparePartType'] == d['transmission_part_type'],
+                'Original verified category does not match chosen DQ200 transmission part')
+        original_condition = attrs['Condition']
+        require(all(rows[v['mechatronic_sku'].lower()][COL_CONDITION-1] == original_condition
                     for v in d['variants']), 'Conflicting original conditions')
+        require(original_condition in ('Новое', 'Б/у', 'Б/У'),
+                'Original condition requires manual reconciliation')
+        # These DQ200 assemblies are explicitly described as restored.
+        # Match the already-accepted used condition of the existing separately
+        # published restored DQ200 listing; do not edit old listings.
+        attrs['Condition'] = 'Б/у'
+        J['new_ad_condition'] = 'Б/у'
+        J['condition_reason'] = 'restored assembly; original rows marked Новое remain unchanged'
         address = first[COL_ADDRESS - 1]
         require(isinstance(address, str) and address.strip(), 'Seller address unavailable')
     finally:
