@@ -1,0 +1,38 @@
+name: LEOPARTS two exact Avito paid promotion quote preflight read only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-promotion-two-ads-readonly-20261130.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  quote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Validate strictly read-only quote script
+        run: python -m py_compile scripts/avito_promotion_two_ads_20261130_probe.py
+      - name: Query active VAS / XL quotes only, no promotion writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/avito_promotion_two_ads_20261130_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avito-promotion-quote-${{ github.run_id }}
+          path: data/avito_promotion_two_ads_20261130_probe.json
+          retention-days: 14
