@@ -1,0 +1,84 @@
+name: LEOPARTS Direct refresh approved DQ200 trade-in photo feed
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/direct-tradein-feed-refresh-20261201.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  verify-and-refresh-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify exact source and refresh only feed URL in Yandex Direct
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: |
+          python - <<'PY'
+          import os,json,time,hashlib,urllib.request,xml.etree.ElementTree as ET
+          from pathlib import Path
+          token=os.environ.get('YANDEX_DIRECT_TOKEN')
+          login=os.environ.get('YANDEX_DIRECT_LOGIN')
+          if not token:
+              raise RuntimeError('YANDEX_DIRECT_TOKEN missing, cannot refresh Direct')
+          data=Path('feeds/dq200_candidate.yml').read_bytes()
+          local=ET.fromstring(data)
+          offers={o.attrib['id']:o for o in local.findall('./shop/offers/offer')}
+          assert len(offers)==12 and all(x in offers for x in ('0am325025hx','0am325025hxf','0am325025x','0am325025h'))
+          for sku in ('0am325025hx','0am325025hxf','0am325025x','0am325025h'):
+              picture=offers[sku].findtext('picture')
+              assert 'assets/direct-dq200-20261201/'+({'0am325025hx':'0AM325025HX','0am325025hxf':'0AM325025HXF','0am325025x':'0AM325025X','0am325025h':'0AM325025H'}[sku])+'_original_photo_tradein.png' in picture
+          url='https://raw.githubusercontent.com/antongrigorenko844-prog/marketplace-agent/main/feeds/dq200_candidate.yml'
+          rev='tradein_'+hashlib.sha256(data).hexdigest()[:16]
+          target=url+'?copy_rev='+rev
+          for i in range(6):
+              req=urllib.request.Request(target,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as rr:public=rr.read()
+                  if public==data:break
+              except Exception as e:print('Public feed check retry',str(e)[:160])
+              time.sleep(5)
+          else:raise RuntimeError('Public feed mismatch, no Direct API mutation')
+          headers={'Authorization':'Bearer '+token,'Content-Type':'application/json; charset=utf-8','Accept-Language':'en'}
+          if login:headers['Client-Login']=login
+          endpoint='https://api.direct.yandex.com/json/v501/feeds'
+          getparams={'SelectionCriteria':{'Ids':[4061297]},'FieldNames':['Id','Name','SourceType','Status','UpdatedAt','NumberOfItems','TitleAndTextSources'],'UrlFeedFieldNames':['Url'],'Page':{'Limit':1}}
+          def api(method,params):
+              body=json.dumps({'method':method,'params':params},ensure_ascii=False).encode('utf-8')
+              req=urllib.request.Request(endpoint,data=body,headers=headers,method='POST')
+              with urllib.request.urlopen(req,timeout=40) as resp:r=json.load(resp)
+              if r.get('error'):raise RuntimeError('Direct API error: '+json.dumps(r['error'],ensure_ascii=False)[:1000])
+              return r.get('result',{})
+          initial=api('get',getparams)
+          rows=initial.get('Feeds',[])
+          assert len(rows)==1 and rows[0]['Id']==4061297
+          old=rows[0]['UrlFeed']['Url']
+          assert old.startswith(url) and rows[0].get('SourceType')=='URL','Unrecognized source — refuse to update'
+          if old!=target:
+              result=api('update',{'Feeds':[{'Id':4061297,'UrlFeed':{'Url':target}}]})
+              ur=result.get('UpdateResults',[])
+              assert len(ur)==1 and ur[0].get('Id')==4061297 and not ur[0].get('Errors'),'Feed URL update not verified'
+              print('DIRECT_FEED_UPDATE_ACCEPTED')
+          else:print('DIRECT_FEED_URL_ALREADY_CURRENT')
+          ready=False
+          for n in range(12):
+              row=api('get',getparams)['Feeds'][0]
+              if row['UrlFeed']['Url']==target and row.get('NumberOfItems')==12 and row.get('Status')=='DONE':
+                  ready=True
+                  break
+              time.sleep(5)
+          print('DIRECT_FEED_URL_MATCH',row['UrlFeed']['Url']==target)
+          print('DIRECT_FEED_ITEMS',row.get('NumberOfItems'))
+          print('DIRECT_FEED_STATUS',row.get('Status'))
+          assert row['UrlFeed']['Url']==target,'Readback failed'
+          if not ready:print('FEED_PROCESSING_PENDING')
+          PY
