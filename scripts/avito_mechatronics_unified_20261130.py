@@ -271,7 +271,8 @@ def main():
                 'Another existing feed changed')
         require(not any(x.get('name') == backup_name for x in newest['assets']),
                 'Backup naming collision')
-        require(all(base.listing_snapshot().get(int(x['protected_avito_id'])) ==
+        latest_listings = base.listing_snapshot()
+        require(all(latest_listings.get(int(x['protected_avito_id'])) ==
                     snapshots[x['revision']] for x in d['variants']),
                 'One of the original five mechatronic ads changed')
         J.update(status='publication_intent', publication_intent=True,
