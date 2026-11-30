@@ -241,6 +241,8 @@ def main():
             protected_ids = {int(x['protected_avito_id']) for x in d['variants']}
             require(not found['avito_id'] or found['avito_id'] not in protected_ids,
                     'New listing maps to protected existing listing')
+            J.pop('error', None)
+            J.pop('error_type', None)
             J.update(status='published_waiting_scheduled_avito_readback' if not found['avito_id']
                      else 'avito_id_assigned_verify_moderation', feed_url=base.URL,
                      public_feed_verified=True, avito_readback=found)
@@ -311,6 +313,8 @@ def main():
         protected_ids = {int(x['protected_avito_id']) for x in d['variants']}
         require(not found['avito_id'] or found['avito_id'] not in protected_ids,
                 'New feed maps to existing protected listing')
+        J.pop('error', None)
+        J.pop('error_type', None)
         J.update(status='published_pending_scheduled_avito_processing' if not found['avito_id']
                  else 'avito_id_assigned_verify_moderation',
                  feed_url=base.URL, published_asset_id=staged['id'],
