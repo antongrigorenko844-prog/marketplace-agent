@@ -1,39 +1,43 @@
-name: Correct Ozon K board cover
-on: workflow_dispatch
+name: LEOPARTS Ozon K board owner photo only
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/k-cover.yml'
+  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: ozon-k-owner-single-cover
+  cancel-in-progress: false
 jobs:
-  update:
+  exact-k-cover:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -r requirements.txt
-      - env:
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install tooling
+        run: pip install -q -r requirements.txt "pillow>=11.3"
+      - name: Verify asset and replace only Ozon K gallery
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
           OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
           OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
         run: |
-          python - <<'PY'
-          import time,requests,hashlib
-          import ozon_client as oz
-          sku="0AM927769K"
-          url="https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/0AM927769K-cover-single-v1.png"
-          r=requests.get(url,timeout=20)
-          r.raise_for_status()
-          assert hashlib.sha256(r.content).hexdigest()=="99f6f4eba61c5e4ea82ab60fb5912baa0cf85da68939c2c0e26be359659811e1"
-          def info(): return next(p for p in oz.get_product_info_list([sku]) if p["offer_id"]==sku)
-          p=info()
-          print("BEFORE",p["id"],p.get("primary_image"),p.get("images"),flush=True)
-          old=p.get("primary_image") or []
-          if isinstance(old,str): old=[old]
-          images=[url]+[x for x in p.get("images",[]) if x not in old and x!=url]
-          payload={"offer_id":sku,"primary_image":url,"images":[x for x in images if x != url]}
-          for key in ("images360","color_image"):
-              if p.get(key): payload[key]=p[key]
-          print("IMPORT",oz._post("/v2/product/pictures/import",{"items":[payload]}),flush=True)
-          for _ in range(12):
-              time.sleep(5)
-              after=info()
-              print("AFTER",after.get("primary_image"),after.get("images"),flush=True)
-              if after.get("primary_image") and after.get("primary_image")!=p.get("primary_image"): break
-          else: raise RuntimeError("Cover has not changed yet")
-          PY
+          python -m py_compile scripts/ozon_k_user_single_cover_20261201.py
+          python -u scripts/ozon_k_user_single_cover_20261201.py
+      - name: Save exact readback and release-cache receipt
+        if: always()
+        run: |
+          test ! -f data/ozon_k_user_single_cover_20261201_result.json || bash .github/scripts/save_data.sh data/ozon_k_user_single_cover_20261201_result.json data/photo_upload_cache.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ozon-k-exact-single-image-result
+          path: data/ozon_k_user_single_cover_20261201_result.json
