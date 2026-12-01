@@ -1,0 +1,77 @@
+name: LEOPARTS exact 6T30 Gen2 Ozon photo readback 20261202
+on:
+  push:
+    branches: [main]
+    paths: ['data/6t30_gen2_photo_readback_request_20261202.json']
+permissions:
+  contents: write
+concurrency:
+  group: leoparts-6t30-gen2-photo-readonly
+  cancel-in-progress: false
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt pillow
+      - name: Read exact 6T30 Gen2 and compare live Ozon photos with approved six-solenoid image
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json,io,hashlib,datetime
+          from pathlib import Path
+          import requests
+          from PIL import Image,ImageChops,ImageStat
+          import ozon_client as oz
+          offer='6t30-solenoids-gen2'
+          expected='https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/6t30-solenoids-gen2-six-20261201.png?v=0041def723'
+          out={'offer_id':offer,'expected_ozon_sku':6443690337,'timestamp_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'read_only':True,'writes':0,'source':'Ozon Seller API','expected_photo':expected}
+          try:
+            l=oz.get_product_info_list([offer])
+            a=oz.get_product_names(offer_ids=[offer],limit=100)
+            row=next(x for x in l if x.get('offer_id')==offer)
+            img=next(x for x in a if x.get('offer_id')==offer)
+            out['product_id']=row.get('id') or row.get('product_id')
+            out['sku']=row.get('sku')
+            out['statuses']=row.get('statuses')
+            out['name']=img.get('name')
+            pics=img.get('primary_image') or []
+            if isinstance(pics,str):pics=[pics]
+            sec=img.get('images') or []
+            out['primary_images']=pics
+            out['additional_images']=sec
+            out['total_photo_count']=len(pics)+len(sec)
+            try:
+              r=requests.get(expected,timeout=30);r.raise_for_status()
+              orig=Image.open(io.BytesIO(r.content)).convert('RGB')
+              out['expected_sha256']=hashlib.sha256(r.content).hexdigest()
+              out['expected_dimensions']=list(orig.size)
+              out['live_image_comparisons']=[]
+              for url in pics+sec:
+                obj={'url':url}
+                try:
+                  rr=requests.get(url,timeout=30);rr.raise_for_status()
+                  live=Image.open(io.BytesIO(rr.content)).convert('RGB')
+                  obj['dimensions']=list(live.size)
+                  for size in [(256,256),(512,512)]:
+                    v=live.resize(size,Image.Resampling.LANCZOS); e=orig.resize(size,Image.Resampling.LANCZOS)
+                    delta=ImageChops.difference(v,e)
+                    obj['mae_'+str(size[0])]=round(sum(ImageStat.Stat(delta).mean)/3,2)
+                  obj['sha256']=hashlib.sha256(rr.content).hexdigest()
+                except Exception as e:obj['error']=str(e)[:200]
+                out['live_image_comparisons'].append(obj)
+            except Exception as e:out['comparison_error']=str(e)[:250]
+          except Exception as e:out['api_error']=str(e)[:400]
+          Path('data/6t30_gen2_photo_readback_20261202.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+          print('OZON_GEN2_PHOTO_READBACK',json.dumps(out,ensure_ascii=False)[:7500],flush=True)
+          PY
+      - name: Save read-only evidence
+        if: always()
+        run: |
+          test ! -f data/6t30_gen2_photo_readback_20261202.json || bash .github/scripts/save_data.sh data/6t30_gen2_photo_readback_20261202.json
