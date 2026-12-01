@@ -53,7 +53,7 @@ def main():
         p=one(oz.get_prices_and_stocks([OFFER])).get("price") or {}
         if not isinstance(p,dict) or str(p.get("currency_code"))!="RUB":
             raise RuntimeError("Cannot confirm live RUB price")
-        if str(p.get("price")) not in ("19880","19880.0","19880.00") or float(p.get("old_price") or 0)!=0 or float(p.get("vat") or -1)!=0:
+        if str(p.get("price")) not in ("19880","19880.0","19880.00") or float(p.get("old_price") or 0)!=0 or (p.get("vat") is None or float(p.get("vat"))!=0):
             raise RuntimeError("Live price/VAT unexpected; stop")
         if row.get("color_image") or row.get("complex_attributes") or row.get("pdf_list"):
             raise RuntimeError("Complex media or PDF requires manual reconciliation")
