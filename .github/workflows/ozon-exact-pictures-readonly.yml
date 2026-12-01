@@ -1,0 +1,45 @@
+name: LEOPARTS Ozon 6442706937 exact live images read-only
+on:
+  push:
+    branches: [main]
+    paths: ['data/ozon-exact-pictures-request-6442706937.json']
+permissions: {contents: write}
+concurrency: {group: leoparts-ozon-exact-pictures-readonly, cancel-in-progress: false}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read exact Ozon images only (no mutations)
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json,datetime
+          from pathlib import Path
+          import ozon_client as oz
+          offer='EA888gen3-filter-kit'
+          out={'source':'Ozon Seller API','offer_id':offer,'expected_ozon_sku':'6442706937','checked_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'mode':'read_only','api_mutations':0,'matches':[]}
+          try:
+            info=oz.get_product_info_list([offer])
+            attrs=oz.get_product_names(offer_ids=[offer],limit=100)
+            for obj in info:
+              if str(obj.get('offer_id'))!=offer: continue
+              out['matches'].append({'source':'/v3/product/info/list','product_id':obj.get('id') or obj.get('product_id'),'sku':obj.get('sku'),'offer_id':obj.get('offer_id'),'name':obj.get('name'),'primary_image':obj.get('primary_image'),'images':obj.get('images'),'statuses':obj.get('statuses')})
+            for obj in attrs:
+              if str(obj.get('offer_id'))!=offer:continue
+              out['matches'].append({'source':'/v4/product/info/attributes','product_id':obj.get('id') or obj.get('product_id'),'sku':obj.get('sku'),'offer_id':obj.get('offer_id'),'name':obj.get('name'),'primary_image':obj.get('primary_image'),'images':obj.get('images')})
+          except Exception as exc:out['error']=str(exc)[:500]
+          Path('data/ozon-exact-pictures-6442706937.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          print('OZON_IMAGES',json.dumps(out,ensure_ascii=False)[:5000])
+          PY
+      - name: Save image URLs readback
+        if: always()
+        run: |
+          test ! -f data/ozon-exact-pictures-6442706937.json || bash .github/scripts/save_data.sh data/ozon-exact-pictures-6442706937.json
