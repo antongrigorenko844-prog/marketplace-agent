@@ -1,0 +1,52 @@
+name: LEOPARTS Ozon Gen2 name change preflight 20261202
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/6t30-gen2-ozon-title-preflight-20261202.yml']
+permissions: {contents: write}
+concurrency: {group: leoparts-6t30-gen2-ozon-title, cancel-in-progress: false}
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read exact seller card name and original attribute update task
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import datetime,timezone
+          from pathlib import Path
+          import ozon_client as oz
+          offer='6t30-solenoids-gen2'
+          o={'offer_id':offer,'ozon_sku':'6443690337','mode':'read_only','utc':datetime.now(timezone.utc).isoformat()}
+          try:
+            b=[x for x in oz.get_product_names([offer]) if x.get('offer_id')==offer]
+            i=[x for x in oz.get_product_info_list([offer]) if x.get('offer_id')==offer]
+            p=[x for x in oz.get_prices_and_stocks([offer]) if x.get('offer_id')==offer]
+            if len(b)!=1 or len(i)!=1 or len(p)!=1:raise ValueError('exact offer lookup failed')
+            row=b[0];info=i[0];price=p[0]
+            if str(info.get('sku'))!='6443690337' or int(row.get('id') or row.get('product_id') or 0)!=7089359257:raise ValueError('identity mismatch')
+            o['name']=row.get('name')
+            o['info_name']=info.get('name')
+            o['attributes']={str(a['id']):a.get('values') for a in row.get('attributes',[]) if a.get('id') in (4180,8513,4384,4191,8229,22232)}
+            o['details']={k:row.get(k) for k in ('description_category_id','type_id','depth','width','height','weight','weight_unit','dimension_unit','barcode','barcodes','color_image','pdf_list','complex_attributes','primary_image','images','vat','currency_code')}
+            o['price_data']=price
+            o['info_details']={k:info.get(k) for k in ('id','sku','statuses','errors','vat','barcode','price')}
+            try:o['prior_attributes_update_task']=oz.get_import_status(6176046767)
+            except Exception as ex:o['task_error']=str(ex)[:250]
+          except Exception as ex:o['read_error']=str(ex)[:400]
+          Path('data/6t30_gen2_ozon_title_preflight_20261202.json').write_text(json.dumps(o,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps(o,ensure_ascii=False)[:9000],flush=True)
+          PY
+      - name: Save only read-only report
+        if: always()
+        run: |
+          test ! -f data/6t30_gen2_ozon_title_preflight_20261202.json || bash .github/scripts/save_data.sh data/6t30_gen2_ozon_title_preflight_20261202.json
