@@ -1,4 +1,4 @@
-name: LEOPARTS Ozon K board owner photo only
+name: LEOPARTS Ozon K one-image gallery finalization
 on:
   push:
     branches: [main]
@@ -11,7 +11,7 @@ concurrency:
   group: ozon-k-owner-single-cover
   cancel-in-progress: false
 jobs:
-  exact-k-cover:
+  exact-k-gallery:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -22,22 +22,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install tooling
-        run: pip install -q -r requirements.txt "pillow>=11.3"
-      - name: Verify asset and replace only Ozon K gallery
+      - run: pip install -q -r requirements.txt "pillow>=11.3"
+      - name: Submit exact one-photo Ozon gallery with immutable SKU
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
           OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
         run: |
-          python -m py_compile scripts/ozon_k_user_single_cover_20261201.py
-          python -u scripts/ozon_k_user_single_cover_20261201.py
-      - name: Save exact readback and release-cache receipt
+          python -m py_compile scripts/ozon_k_single_gallery_finalize_20261201.py
+          python -u scripts/ozon_k_single_gallery_finalize_20261201.py
+      - name: Preserve final Ozon readback
         if: always()
         run: |
-          test ! -f data/ozon_k_user_single_cover_20261201_result.json || bash .github/scripts/save_data.sh data/ozon_k_user_single_cover_20261201_result.json data/photo_upload_cache.json
+          test ! -f data/ozon_k_single_gallery_finalize_20261201_result.json || bash .github/scripts/save_data.sh data/ozon_k_single_gallery_finalize_20261201_result.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ozon-k-exact-single-image-result
-          path: data/ozon_k_user_single_cover_20261201_result.json
+          name: ozon-k-single-gallery-finalization
+          path: data/ozon_k_single_gallery_finalize_20261201_result.json
