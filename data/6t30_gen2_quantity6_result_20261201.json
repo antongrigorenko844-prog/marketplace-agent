@@ -1,19 +1,72 @@
 {
   "channels": {
     "avito": {
-      "status": "intent_persisted"
+      "error": "Avito existing ID not mapped",
+      "status": "blocked_or_uncertain"
     },
     "market": {
-      "status": "intent_persisted"
+      "composition_verified": true,
+      "content_submitted": true,
+      "description_verified": true,
+      "old_gallery": [
+        "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/6t30-solenoids-gen2_1.png?v=4b7c231bfb"
+      ],
+      "photo_submitted": true,
+      "photo_verified": true,
+      "protected_unchanged": false,
+      "quantity": "6",
+      "status": "submitted_pending_readback",
+      "title": "Комплект из 6 соленоидов АКПП 6T30/6T40/6T45/6T50 Gen2",
+      "title_verified": true
     },
     "ozon": {
-      "status": "intent_persisted"
+      "composition_verified": true,
+      "content_submitted": true,
+      "content_task_id": 6176046767,
+      "description_verified": true,
+      "gallery_count": 2,
+      "name_verified": false,
+      "old_gallery": [
+        "https://ir-20.ozone.ru/s3/multimedia-1-0/21622711968.jpg"
+      ],
+      "old_pack_quantity": [
+        "7"
+      ],
+      "old_title": "Соленоиды АКПП 6T30 6T40 6T45 6T50 Gen2, 7 шт",
+      "photo_submitted": true,
+      "photo_task_id": 6176046990,
+      "photo_verified": false,
+      "product_id": "7089359257",
+      "protected_unchanged": true,
+      "quantity": [
+        "6"
+      ],
+      "status": "submitted_pending_readback",
+      "title": "Соленоиды АКПП 6T30 6T40 6T45 6T50 Gen2, 7 шт"
     },
     "tilda": {
-      "status": "intent_persisted"
+      "desired_photo": "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/6t30-solenoids-gen2-six-20261201.png?v=0041def723",
+      "live_title": "Комплект соленоидов АКПП 6T30/6T40/6T45/6T50, второе поколение (Gen2)",
+      "patch": "data/6t30_gen2_tilda_editor_patch_20261201.json",
+      "public_verified": false,
+      "status": "editor_required",
+      "uid": "607233388413"
     },
     "wb": {
-      "status": "intent_persisted"
+      "composition_verified": true,
+      "content_submitted": true,
+      "description_verified": true,
+      "gallery_count": 1,
+      "nmID": "2338952761",
+      "photo_submitted": true,
+      "photo_verified": true,
+      "pin_gallery": [
+        "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/6t30-solenoids-gen2-six-20261201.png?v=0041def723"
+      ],
+      "protected_unchanged": true,
+      "status": "verified",
+      "title": "Соленоиды АКПП 6T30 6T40 6T45 6T50 Gen2, 6 шт",
+      "title_verified": true
     }
   },
   "cover_dimensions": [
@@ -22,6 +75,7 @@
   ],
   "cover_sha256": "0041def723776088ca7c20b946a41a208059eeb822cf211a133e1c204bac20c6",
   "cover_url": "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/6t30-solenoids-gen2-six-20261201.png?v=0041def723",
+  "finished_utc": "2026-12-01T14:17:54.222480+00:00",
   "image_verified": true,
   "other_sku_writes": 0,
   "owner_approved": true,
@@ -60,5 +114,6 @@
   },
   "source_original_sha256": "4b7c231bfb871186aabfb8042c73dd44780345e0f6312324c2b30f09cd5bdaeb",
   "started_utc": "2026-12-01T14:16:42.564537+00:00",
+  "status": "partial_with_channel_status",
   "stock_writes": 0
 }
