@@ -87,6 +87,25 @@ def inventory_and_address(d):
         matched = [r for r in pool
                    if str(r[af.COL_ADDRESS-1] or '').strip() == d['address']
                    and str(r[af.COL_CATEGORY-1] or '').strip() == d['category']]
+        if not matched:
+            relevant = [r for r in all_rows
+                        if 'мехатрон' in str(r[af.COL_TITLE-1] or '').lower()]
+            selected = relevant[:8] if relevant else all_rows[:8]
+            J['canonical_source_diagnostic'] = {
+                'source_rows': len(all_rows),
+                'dq200_or_mechatronic_rows': len(relevant),
+                'address_examples': list(dict.fromkeys(
+                    str(r[af.COL_ADDRESS-1] or '').strip()
+                    for r in selected))[:8],
+                'category_examples': list(dict.fromkeys(
+                    str(r[af.COL_CATEGORY-1] or '').strip()
+                    for r in selected))[:8],
+                'sku_examples': list(dict.fromkeys(
+                    str(r[af.COL_ID-1] or '').strip()
+                    for r in selected))[:8],
+                'draft_address': d['address'],
+                'draft_category': d['category'],
+            }
         require(bool(matched), 'Seller address/category not confirmed by current feed')
     finally:
         book.close()
