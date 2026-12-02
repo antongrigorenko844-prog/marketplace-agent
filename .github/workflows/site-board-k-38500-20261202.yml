@@ -1,0 +1,44 @@
+name: LEOPARTS Tilda board K site-only 38500 20261202
+on:
+  push:
+    branches: [main]
+    paths: ['data/site_board_k_38500_request_20261202.json']
+permissions: {contents: write}
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  exact-site-price:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Publish only Tilda standalone 0AM927769K price
+        env:
+          TILDA_COMMERCEML_URL: ${{ secrets.TILDA_COMMERCEML_URL }}
+          TILDA_COMMERCEML_USER: ${{ secrets.TILDA_COMMERCEML_USER }}
+          TILDA_COMMERCEML_PASSWORD: ${{ secrets.TILDA_COMMERCEML_PASSWORD }}
+        run: |
+          python -m py_compile scripts/site_board_k_only_38500_20261202.py
+          python -u scripts/site_board_k_only_38500_20261202.py
+      - name: Save exact Tilda result and independent website-only price sources
+        if: always()
+        run: |
+          if [ -f data/site_board_k_38500_result_20261202.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('data/site_board_k_38500_result_20261202.json').read_text())
+          if r.get('status') == 'verified' and r.get('site_override_persisted') is True:
+              Path('/tmp/site_board_k_verified_38500').touch()
+          PY
+            if [ -f /tmp/site_board_k_verified_38500 ]; then
+              bash .github/scripts/save_data.sh data/site_board_k_38500_result_20261202.json data/site_prices.json data/site_price_only_overrides.json
+            else
+              bash .github/scripts/save_data.sh data/site_board_k_38500_result_20261202.json
+            fi
+          fi
