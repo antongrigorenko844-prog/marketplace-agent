@@ -1,0 +1,65 @@
+name: LEOPARTS Bosch DQ200 Avito autoload restore preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/leoparts-bosch-avito-revival-audit-20261202.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Inspect old and regenerated Avito autoload feed exact SKU plus native ad
+        env:
+          AVITO_SELLER_ADDRESS: ${{ secrets.AVITO_SELLER_ADDRESS }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json, os, traceback, datetime
+          from pathlib import Path
+          from openpyxl import load_workbook
+          import avito_feed
+          from avito_stock_client import StockClient
+          sku='0am325025x'; ident=8252041186
+          result={'sku':sku,'id':ident,'read_only':True,'api_writes':0,'checked_utc':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+          def rows(file):
+            wb=load_workbook(file,read_only=True,data_only=True)
+            try:
+              sh=wb['Объявления']
+              return {str(r[3]):list(r) for i,r in enumerate(sh.iter_rows(values_only=True),start=1) if i>=5 and r[3] is not None}
+            finally:wb.close()
+          try:
+            old=rows('data/avito_feed.xlsx');result['before_rows']=len(old)
+            result['old_exact_keys']=[k for k in old if k in (sku,sku+'-av')]
+            result['prior_exact_rows']={k:{'avito_id':old[k][8], 'price':old[k][33], 'title':old[k][23]} for k in result['old_exact_keys']}
+            if not os.getenv('AVITO_SELLER_ADDRESS'):raise RuntimeError('Avito seller address not configured')
+            stat=avito_feed.build_avito_feed('data/ozon_catalog.xlsx','data/avito_template.xlsx','/tmp/leoparts_bosch_avito_candidate.xlsx',os.getenv('AVITO_SELLER_ADDRESS'))
+            new=rows('/tmp/leoparts_bosch_avito_candidate.xlsx')
+            result['after_rows']=len(new)
+            result['new_exact_keys']=[k for k in new if k in (sku,sku+'-av')]
+            result['candidate_exact_rows']={k:{'avito_id':new[k][8],'price':new[k][33],'title':new[k][23], 'has_media':bool(new[k][18])} for k in result['new_exact_keys']}
+            result['other_changed_keys']=[k for k in old.keys() & new.keys() if k not in (sku,sku+'-av') and old[k]!=new[k]][:35]
+            result['new_unrelated_keys']=[k for k in new.keys()-old.keys() if k not in (sku,sku+'-av')][:35]
+            result['deleted_unrelated_keys']=[k for k in old.keys()-new.keys() if k not in (sku,sku+'-av')][:35]
+            result['feed_generation_stats']={k:v if k=='written' else len(v) for k,v in stat.items()}
+          except Exception as ex:result['feed_error']=str(ex)[:300]
+          try:
+            c=StockClient()
+            result['link_issues']=c.link_issues()
+            row=c._request('GET',f'/core/v1/accounts/{c._account}/items/{ident}/')
+            result['native_ad']={k:row.get(k) for k in ('id','title','price','status','autoload_item_id','url','is_available')}
+          except Exception as ex:result['native_ad_error']=str(ex)[:330]
+          Path('data/leoparts_bosch_avito_revival_audit_20261202.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,default=str)+'\n')
+          print('AVITO_BOSCH_PREFLIGHT',json.dumps(result,ensure_ascii=False)[:8500])
+          PY
+      - name: Save preflight
+        if: always()
+        run: |
+          test ! -f data/leoparts_bosch_avito_revival_audit_20261202.json || bash .github/scripts/save_data.sh data/leoparts_bosch_avito_revival_audit_20261202.json
