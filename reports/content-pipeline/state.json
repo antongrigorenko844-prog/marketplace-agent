@@ -12,8 +12,7 @@
     },
     "ozon": {
       "not_applicable": 29,
-      "prepared": 1,
-      "verified": 139
+      "verified": 140
     },
     "tilda": {
       "blocked": 166,
@@ -307,10 +306,10 @@
   },
   "master_count": 159,
   "ozon_strict_coverage": {
-    "already_matching_no_write": 12,
+    "already_matching_no_write": 13,
     "exact_protection_verified": 2,
     "protected_fields_normalized": 125,
-    "text_verified": 139
+    "text_verified": 140
   },
   "paused_channels": {
     "market": "Protected-field drift: 0am325025Y"
@@ -7450,16 +7449,21 @@
         "updated_utc": "2026-12-02T02:34:05.320331+00:00"
       },
       "ozon": {
+        "after_hash": "4892b25de1307fb0dc262edee0625d7bd0d993c686cbb63056f1d6fc7e44760d",
         "attempts": 0,
         "card_id": "7089359257",
         "channel": "ozon",
         "error": null,
+        "last_checked_utc": "2026-12-02T02:34:17.778449+00:00",
+        "next_attempt_utc": null,
         "polls": 0,
+        "protection_verified": false,
         "read_failures": 0,
         "sku": "6t30-solenoids-gen2",
-        "status": "prepared",
+        "status": "verified",
         "target_hash": "4892b25de1307fb0dc262edee0625d7bd0d993c686cbb63056f1d6fc7e44760d",
-        "updated_utc": "2026-12-02T02:34:05.320317+00:00"
+        "updated_utc": "2026-12-02T02:34:17.778463+00:00",
+        "verification_basis": "already_matching_live_text_no_write"
       },
       "tilda": {
         "attempts": 0,
@@ -14478,6 +14482,6 @@
     }
   },
   "run_id": "46795931003-1",
-  "updated_utc": "2026-12-02T02:34:14.862261+00:00",
+  "updated_utc": "2026-12-02T02:34:17.778468+00:00",
   "version": 1
 }
