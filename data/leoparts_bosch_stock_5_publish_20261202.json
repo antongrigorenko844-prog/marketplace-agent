@@ -1,0 +1,112 @@
+{
+  "offer_id": "0am325025x",
+  "physical_stock_confirmed_by_owner": 5,
+  "source": "LEOPARTS master/canonical + live seller APIs",
+  "created_utc": "2026-12-02T06:01:19.744733+00:00",
+  "scope": "single exact SKU",
+  "price_writes": 0,
+  "description_writes": 0,
+  "photo_writes": 0,
+  "other_sku_writes": 0,
+  "channels": {
+    "ozon": {
+      "status": "verified",
+      "target": 5,
+      "writes": 1,
+      "before_stock": [
+        {
+          "type": "fbs",
+          "present": 0,
+          "reserved": 0,
+          "sku": 3260518430,
+          "shipment_type": "SHIPMENT_TYPE_GENERAL",
+          "warehouse_ids": []
+        }
+      ],
+      "stock_before_total": 0,
+      "stock_fbo": 0,
+      "target_fbs": 5,
+      "warehouse_id": 1020005000134164,
+      "write_ack": {
+        "result": [
+          {
+            "warehouse_id": 1020005000134164,
+            "product_id": 3262840663,
+            "offer_id": "0am325025x",
+            "updated": true,
+            "errors": []
+          }
+        ]
+      },
+      "readback_attempt": 1,
+      "after_stock": [
+        {
+          "type": "fbs",
+          "present": 5,
+          "reserved": 0,
+          "sku": 3260518430,
+          "shipment_type": "SHIPMENT_TYPE_GENERAL",
+          "warehouse_ids": []
+        }
+      ],
+      "verified_total": 5
+    },
+    "wb": {
+      "status": "verified",
+      "target": 5,
+      "writes": 1,
+      "nm_id": 1949823890,
+      "warehouse": 1627258,
+      "stock_before": 0,
+      "write_ack": {},
+      "readback_attempt": 1,
+      "stock_after": 5
+    },
+    "market": {
+      "status": "verified",
+      "target": 5,
+      "writes": 1,
+      "before_status": "NO_STOCKS",
+      "campaign_price": {
+        "value": 78850.0,
+        "currencyId": "RUR",
+        "discountBase": 90000.0,
+        "updatedAt": "2026-12-02T01:06:24+03:00"
+      },
+      "warnings": [
+        {
+          "message": "Не заполнено обязательное поле",
+          "comment": "Укажите код ТН ВЭД"
+        }
+      ],
+      "stock_before": [],
+      "accepted_count": 1,
+      "write_failures": {},
+      "stock_after": [
+        {
+          "type": "FIT",
+          "count": 5
+        },
+        {
+          "type": "AVAILABLE",
+          "count": 5
+        }
+      ],
+      "readback_attempt": 2,
+      "campaign_status": "PUBLISHED",
+      "warnings_after": [
+        {
+          "message": "Не заполнено обязательное поле",
+          "comment": "Укажите код ТН ВЭД"
+        }
+      ]
+    },
+    "avito": {
+      "status": "blocked_or_uncertain",
+      "error_type": "StockError",
+      "error": "listing_not_active"
+    }
+  },
+  "canonical_verified": true,
+  "finished_utc": "2026-12-02T06:02:01.271335+00:00"
+}
