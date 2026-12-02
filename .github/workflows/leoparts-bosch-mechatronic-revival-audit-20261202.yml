@@ -1,0 +1,33 @@
+name: LEOPARTS Bosch DQ200 revive audit all channels 20261202
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/leoparts_bosch_revive_audit_20261202.py']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Check x Bosch SKU all sales channels, inventory and paused flags
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python -m py_compile scripts/leoparts_bosch_revive_audit_20261202.py
+          python -u scripts/leoparts_bosch_revive_audit_20261202.py
+      - name: Save exact audit result
+        if: always()
+        run: |
+          test ! -f data/leoparts_bosch_revive_audit_20261202.json || bash .github/scripts/save_data.sh data/leoparts_bosch_revive_audit_20261202.json
