@@ -1,12 +1,12 @@
 {
-  "status": "verified_no_changes",
-  "started_utc": "2026-12-02T05:47:39.408945+00:00",
+  "status": "submitted_pending_processing",
+  "started_utc": "2026-12-03T07:19:14.040744+00:00",
   "campaign": 716316525,
   "feed": 4061297,
   "site_writes": 0,
   "marketplace_writes": 0,
   "ad_setting_writes": 0,
-  "feed_refresh_attempted": false,
+  "feed_refresh_attempted": true,
   "errors": [],
   "feed_before": {
     "Id": 4061297,
@@ -24,7 +24,16 @@
       ]
     }
   },
-  "changes": {},
+  "changes": {
+    "0am927769k": {
+      "price_before": "39500.00",
+      "price_after": "38500.0000",
+      "stock_before": "5",
+      "stock_after": 4,
+      "available_before": "true",
+      "available_after": true
+    }
+  },
   "blocked": {},
   "checked": {
     "0am325025h": {
@@ -95,23 +104,26 @@
     },
     "0am927769k": {
       "uid": "234667588903",
-      "price": "39500.0000",
-      "stock": 5,
+      "price": "38500.0000",
+      "stock": 4,
       "approved_source": "protected_site_override"
     }
   },
   "sku_count": 12,
   "source_before_sha256": "05337c1f9ec465ddc2b4d7dc6a4a4536469f6334399f1cef99163d4437f2e608",
-  "source_after_sha256": "05337c1f9ec465ddc2b4d7dc6a4a4536469f6334399f1cef99163d4437f2e608",
+  "source_after_sha256": "866bf804c7df853aa801339df8a8359a02084f0999a1541575e0870cda3242b2",
+  "source_published": true,
+  "intended_url": "https://raw.githubusercontent.com/antongrigorenko844-prog/marketplace-agent/main/feeds/dq200_candidate.yml?copy_rev=auto_5338eb399a7a064d25cf05864c7db6394a9bbb0c",
+  "api_accepted": true,
   "feed_after": {
     "Id": 4061297,
     "Name": "Leoparts DQ200 — проверка.",
     "SourceType": "URL",
-    "UpdatedAt": "2026-12-01T19:33:44",
+    "UpdatedAt": "2026-12-03T10:19:42",
     "NumberOfItems": 12,
-    "Status": "DONE",
+    "Status": "UPDATING",
     "UrlFeed": {
-      "Url": "https://raw.githubusercontent.com/antongrigorenko844-prog/marketplace-agent/main/feeds/dq200_candidate.yml?copy_rev=auto_026667dfe862171c650c472ecae017b1ba6cdbc4"
+      "Url": "https://raw.githubusercontent.com/antongrigorenko844-prog/marketplace-agent/main/feeds/dq200_candidate.yml?copy_rev=auto_5338eb399a7a064d25cf05864c7db6394a9bbb0c"
     },
     "TitleAndTextSources": {
       "Items": [
@@ -139,5 +151,5 @@
       "processing": "PROCESSED"
     }
   },
-  "finished_utc": "2026-12-02T05:48:10.749635+00:00"
+  "finished_utc": "2026-12-03T07:20:35.190922+00:00"
 }
