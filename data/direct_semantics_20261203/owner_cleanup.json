@@ -4,8 +4,8 @@
   "approved_by_owner": true,
   "campaign": 716316525,
   "started_utc": "2026-12-03T03:58:34.657028+00:00",
-  "status": "keywords_write_intent",
-  "mutations_verified": 2,
+  "status": "applied_verified",
+  "mutations_verified": 5,
   "baseline": {
     "campaign_state": "ON",
     "campaign_neg_count": 700,
@@ -1986,7 +1986,7 @@
   ],
   "reused_existing_negative": "\"контрактные запчасти кемерово\"",
   "notes": "No broad exclusions, no landing changes, no new keywords.",
-  "updated_utc": "2026-12-03T03:59:05.180401+00:00",
+  "updated_utc": "2026-12-03T03:59:15.972588+00:00",
   "started_apply_utc": "2026-12-03T03:58:44.211375+00:00",
   "groups_acknowledged": true,
   "group_warnings": [
@@ -2012,5 +2012,53 @@
     "campaign_preserved": true,
     "ads_preserved": true,
     "keywords_preserved": true
-  }
+  },
+  "keyword_api_results": [
+    {
+      "Id": 58544149377,
+      "warning_codes": []
+    },
+    {
+      "Id": 58545151245,
+      "warning_codes": []
+    },
+    {
+      "Id": 58545169890,
+      "warning_codes": []
+    }
+  ],
+  "keyword_readback": {
+    "untouched_keywords_unchanged": true,
+    "ads_unchanged": true,
+    "campaign_unchanged": true,
+    "adgroups_unchanged": true,
+    "new_phrases": {
+      "58544149377": {
+        "target": "мехатроник dq200 без платы -электронный -сбор",
+        "matched_active_ids": [
+          58544149377
+        ],
+        "result_id": 58544149377,
+        "correct": true
+      },
+      "58545151245": {
+        "target": "мехатроник dq200 с платой -электронный -сбор",
+        "matched_active_ids": [
+          58545151245
+        ],
+        "result_id": 58545151245,
+        "correct": true
+      },
+      "58545169890": {
+        "target": "плата мехатроника dq200 -электронный",
+        "matched_active_ids": [
+          58545169890
+        ],
+        "result_id": 58545169890,
+        "correct": true
+      }
+    },
+    "all_verified": true
+  },
+  "finished_utc": "2026-12-03T03:59:15.972571+00:00"
 }
