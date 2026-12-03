@@ -1,0 +1,46 @@
+name: LEOPARTS approved DQ200 semantic cleanup 20261203
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/direct-owner-semantics-cleanup-20261203.yml'
+permissions:
+  contents: write
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  owner-surgical:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+      YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify script syntax and exact owner-approved scope
+        run: python -m py_compile .github/scripts/direct_owner_semantics_cleanup_20261203.py
+      - name: Read-only preflight and durable plan
+        run: python -u .github/scripts/direct_owner_semantics_cleanup_20261203.py check
+      - name: Apply exact two group-negative updates and three inline keyword repairs
+        run: python -u .github/scripts/direct_owner_semantics_cleanup_20261203.py apply
+      - name: Preserve receipt even when Direct update fails
+        if: always()
+        run: |
+          if test -f data/direct_semantics_20261203/owner_cleanup.json; then
+            bash .github/scripts/save_data.sh data/direct_semantics_20261203/owner_cleanup.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-semantic-cleanup-${{ github.run_id }}
+          path: data/direct_semantics_20261203/owner_cleanup.json
+          if-no-files-found: warn
+          retention-days: 30
