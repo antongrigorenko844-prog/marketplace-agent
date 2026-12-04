@@ -172,7 +172,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: direct-search-review-${{ github.run_id }}
+          name: direct-search-review-${{ github.run_id }}-${{ github.run_attempt }}
           path: data/direct_search_review_20261204.json
           if-no-files-found: error
           retention-days: 14
