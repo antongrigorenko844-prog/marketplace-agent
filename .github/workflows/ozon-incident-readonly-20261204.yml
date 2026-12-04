@@ -1,0 +1,44 @@
+name: Ozon Dec 4 incident live evidence read only
+on:
+  push:
+    branches: [audit/ozon-prices-20261204]
+    paths:
+      - scripts/ozon_incident_readonly_20261204.py
+      - .github/workflows/ozon-incident-readonly-20261204.yml
+permissions:
+  contents: read
+concurrency:
+  group: ozon-incident-readonly-20261204
+  cancel-in-progress: false
+jobs:
+  read_only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Read catalogue and sanitized financial evidence
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          PYTHONPATH: .
+        run: |
+          result=0
+          python -u scripts/ozon_incident_readonly_20261204.py --output "$RUNNER_TEMP/ozon-incident-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || result=$?
+          case "$result" in
+            0|2) ;;
+            *) exit "$result" ;;
+          esac
+      - name: Preserve sanitized read-only evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ozon-incident-readonly-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ozon-incident-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          retention-days: 14
