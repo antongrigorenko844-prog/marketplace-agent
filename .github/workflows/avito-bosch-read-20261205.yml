@@ -1,0 +1,87 @@
+name: Verify Avito Bosch solenoid DQ200 listing and available warehouse stock
+on:
+  push:
+    branches: [ops/verify-avito-dq200-bosch-stock-20261205]
+    paths: ['.github/workflows/avito-bosch-read-20261205.yml']
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Read exact Bosch kit link, current availability, active offers, reserves and feed
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,re,time,io
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen,Request
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient,LISTINGS
+          sku='0am325025x'
+          ident=8252041186
+          def emit(tag,x):print(tag,json.dumps(x,ensure_ascii=False),flush=True)
+          c=StockClient()
+          def link():
+              return c._request('GET','/autoload/v2/items/avito_ids?'+urlencode({'query':sku+','+sku+'-av'})).get('items')
+          def detail():
+              return c._request('GET',f'/core/v1/accounts/{c._account}/items/{ident}/')
+          def stock():
+              return c._request('POST','/stock-management/1/info',{'item_ids':[ident],'strong_consistency':True}).get('stocks')
+          def offers():
+              found=[]
+              for p in range(1,41):
+                  req=c._request('GET',f'/core/v1/items?per_page=25&page={p}')
+                  batch=req.get('resources') or req.get('items') or []
+                  for d in batch:
+                      title=str(d.get('title','')).casefold()
+                      if d.get('id')==ident or any(k in title for k in ['bosch','бош','новыми соленоид','0am325025x','0ам325025х']):
+                          found.append({k:d.get(k) for k in ('id','title','price','status','url')})
+                  if len(batch)<25:break
+              return found
+          def orders():
+              order_states=[]
+              active_status={'on_confirmation','confirmed','paid','ready_to_ship','in_transit','delivered','created','pending','reserved','awaiting_shipment','awaiting_confirmation'}
+              for p in range(1,60):
+                  q=c._request('GET',f'/order-management/1/orders?limit=20&page={p}&dateFrom='+str(int(time.time()-90*86400)))
+                  batch=q.get('orders') or q.get('result') or []
+                  for o in batch:
+                      matching=[x for x in o.get('items',[]) if str(x.get('avitoId',''))==str(ident)]
+                      if matching:order_states.append((o.get('status'),sum(x['count'] for x in matching)))
+                  if len(batch)<20:break
+              return order_states
+          emit('SOURCE_MAP',{'managed':LISTINGS.get(sku),'history':json.loads(Path('data/avito_stock_state.json').read_bytes())['source_targets'][sku]})
+          for file,col in [('master_control.xlsx',9),('ozon_catalog.xlsx',7)]:
+              b=load_workbook(Path('data')/file,data_only=True,read_only=True);sheet=b['Товары'] if file.startswith('master') else b.active
+              emit('SOURCE_UNITS',[file,[r[col] for r in sheet.values if r[0]==sku]])
+              b.close()
+          emit('LINK',link())
+          d=detail();emit('DETAIL',{k:d[k] for k in ('status','id','title','autoload_item_id','url') if k in d})
+          emit('STOCK',stock())
+          found=offers();emit('OFFER',found)
+          emit('ORDER_STATES',orders())
+          profile=c._request('GET','/autoload/v2/profile')
+          def field_urls(o):
+              if isinstance(o,str) and o.startswith('https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/'):yield o
+              if isinstance(o,dict):
+                  for v in o.values():yield from field_urls(v)
+              if isinstance(o,list):
+                  for v in o:yield from field_urls(v)
+          base=next(u for u in field_urls(profile) if u.endswith('/avito_feed.xlsx'))
+          with urlopen(Request(base+'?t='+str(time.time_ns()),headers={'User-Agent':'LEOPARTS-feed-readback'}),timeout=40) as resp:
+              feed=load_workbook(io.BytesIO(resp.read(2000000)),data_only=True,read_only=True)
+          values=list(feed['Объявления'].values);feed.close()
+          hdr=values[1]
+          match=[]
+          for row in values[4:]:
+              r=dict(zip(hdr,row))
+              if r.get('Уникальный идентификатор объявления')==sku or 'bosch' in str(r.get('Название объявления')).casefold() or 'бош' in str(r.get('Название объявления')).casefold():
+                  match.append([r.get(k) for k in ('Уникальный идентификатор объявления','Название объявления','Цена','Доступность')])
+          emit('FEED',match)
+          PY
