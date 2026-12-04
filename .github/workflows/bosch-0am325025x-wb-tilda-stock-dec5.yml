@@ -1,0 +1,32 @@
+name: Bosch DQ200 exact five on WB and site
+on:
+  push:
+    branches: ["launch/dq250-exchange-wb-tilda-20261205"]
+    paths: [".github/workflows/bosch-0am325025x-wb-tilda-stock-dec5.yml"]
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix: {channel: [wb,tilda]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - name: Set or verify one existing FBS stock
+        if: matrix.channel == 'wb'
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: python scripts/bosch_0am325025x_wb_tilda_stock_dec5.py wb
+      - name: Set or verify one existing site stock
+        if: matrix.channel == 'tilda'
+        env:
+          TILDA_COMMERCEML_URL: ${{ secrets.TILDA_COMMERCEML_URL }}
+          TILDA_COMMERCEML_USER: ${{ secrets.TILDA_COMMERCEML_USER }}
+          TILDA_COMMERCEML_PASSWORD: ${{ secrets.TILDA_COMMERCEML_PASSWORD }}
+        run: python scripts/bosch_0am325025x_wb_tilda_stock_dec5.py tilda
