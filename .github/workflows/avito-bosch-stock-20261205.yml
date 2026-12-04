@@ -1,0 +1,142 @@
+name: Restore five units on the existing DQ200 Bosch Avito offer
+on:
+  push:
+    branches: [ops/verify-avito-dq200-bosch-stock-20261205]
+    paths: ['.github/workflows/avito-bosch-stock-20261205.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  check:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: pip install -q openpyxl
+      - name: Validate exclusive SKU, restore via native managed stock policy and read back
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,re,time,io
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import urlopen,Request
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient,LISTINGS
+          sku='0am325025x'
+          ident=8252041186
+          def emit(tag,x):print(tag,json.dumps(x,ensure_ascii=False),flush=True)
+          c=StockClient()
+          def link():
+              return c._request('GET','/autoload/v2/items/avito_ids?'+urlencode({'query':sku+','+sku+'-av'})).get('items')
+          def detail():
+              return c._request('GET',f'/core/v1/accounts/{c._account}/items/{ident}/')
+          def stock():
+              return c._request('POST','/stock-management/1/info',{'item_ids':[ident],'strong_consistency':True}).get('stocks')
+          def offers():
+              found=[]
+              for p in range(1,41):
+                  req=c._request('GET',f'/core/v1/items?per_page=25&page={p}')
+                  batch=req.get('resources') or req.get('items') or []
+                  for d in batch:
+                      title=str(d.get('title','')).casefold()
+                      if d.get('id')==ident or any(k in title for k in ['bosch','бош','новыми соленоид','0am325025x','0ам325025х']):
+                          found.append({k:d.get(k) for k in ('id','title','price','status','url')})
+                  if len(batch)<25:break
+              return found
+          def orders():
+              order_states=[]
+              active_status={'on_confirmation','confirmed','paid','ready_to_ship','in_transit','delivered','created','pending','reserved','awaiting_shipment','awaiting_confirmation'}
+              for p in range(1,60):
+                  q=c._request('GET',f'/order-management/1/orders?limit=20&page={p}&dateFrom='+str(int(time.time()-90*86400)))
+                  batch=q.get('orders') or q.get('result') or []
+                  for o in batch:
+                      matching=[x for x in o.get('items',[]) if str(x.get('avitoId',''))==str(ident)]
+                      if matching:order_states.append((o.get('status'),sum(x['count'] for x in matching)))
+                  if len(batch)<20:break
+              return order_states
+          emit('SOURCE_MAP',{'managed':LISTINGS.get(sku),'history':json.loads(Path('data/avito_stock_state.json').read_bytes())['source_targets'][sku]})
+          for file,col in [('master_control.xlsx',9),('ozon_catalog.xlsx',7)]:
+              b=load_workbook(Path('data')/file,data_only=True,read_only=True);sheet=b['Товары'] if file.startswith('master') else b.active
+              emit('SOURCE_UNITS',[file,[r[col] for r in sheet.values if r[0]==sku]])
+              b.close()
+          emit('LINK',link())
+          d=detail();emit('DETAIL',{k:d[k] for k in ('status','id','title','autoload_item_id','url') if k in d})
+          emit('STOCK',stock())
+          found=offers();emit('OFFER',found)
+          emit('ORDER_STATES',orders())
+          profile=c._request('GET','/autoload/v2/profile')
+          def field_urls(o):
+              if isinstance(o,str) and o.startswith('https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/'):yield o
+              if isinstance(o,dict):
+                  for v in o.values():yield from field_urls(v)
+              if isinstance(o,list):
+                  for v in o:yield from field_urls(v)
+          base=next(u for u in field_urls(profile) if u.endswith('/avito_feed.xlsx'))
+          with urlopen(Request(base+'?t='+str(time.time_ns()),headers={'User-Agent':'LEOPARTS-feed-readback'}),timeout=40) as resp:
+              feed=load_workbook(io.BytesIO(resp.read(2000000)),data_only=True,read_only=True)
+          values=list(feed['Объявления'].values);feed.close()
+          hdr=values[1]
+          match=[]
+          for row in values[4:]:
+              r=dict(zip(hdr,row))
+              if r.get('Уникальный идентификатор объявления')==sku or 'bosch' in str(r.get('Название объявления')).casefold() or 'бош' in str(r.get('Название объявления')).casefold():
+                  match.append([r.get(k) for k in ('Уникальный идентификатор объявления','Название объявления','Цена','Доступность')])
+          emit('FEED',match)
+          from avito_stock import prepare,apply,load_state,targets
+          from avito_stock_client import StockError
+          import os,subprocess
+          from collections import Counter
+          def require(out,msg):
+              if not out:raise ValueError(msg)
+          def main_same():
+              subprocess.run(['git','fetch','--quiet','--no-tags','origin','refs/heads/main'],check=True)
+              paths=['data/orders_seen.db','data/ozon_catalog.xlsx','data/master_control.xlsx','data/kits.xlsx','data/avito_stock_state.json','avito_stock_client.py','avito_stock.py']
+              subprocess.run(['git','diff','--quiet','FETCH_HEAD','--',*paths],check=True)
+          def save():
+              subprocess.run(['bash','.github/scripts/save_data.sh','data/avito_stock_state.json'],check=True,env={**os.environ,'GITHUB_REF_NAME':'main'})
+          def no_open_order():
+              states=orders()
+              require(all(s in ('closed','canceled','cancelled','returned') for s,n in states),'Reservation or unfinalized order; preserve its quantity')
+          wanted_title='Мехатроник DQ200 с новыми соленоидами Bosch'
+          require(len(match)==1 and match[0][0]==sku and match[0][1]==wanted_title and match[0][2]==38500,'Feed identity no longer unique')
+          relevant=[r for r in found if r['status']=='active' and ('мехатроник ' in r['title'].casefold() or r['id']==ident)]
+          require(len(relevant)==1 and relevant[0]['id']==ident and relevant[0]['title']==wanted_title,'Another Bosch mechatronic listing or identity changed')
+          require(LISTINGS[sku]==ident and d.get('status')=='active' and d.get('autoload_item_id')==sku,'Native listing changed')
+          no_open_order()
+          class Selected:
+              def verify_listing(self,key):
+                  if key!=sku:raise StockError('unknown_listing')
+                  return c.verify_listing(key)
+              def read(self,key):
+                  require(key==sku,'Out of scope read');return c.read(key)
+              def set_quantity(self,key,n):
+                  require(key==sku and n==5,'Out of scope write')
+                  no_open_order()
+                  live=c.read(sku)
+                  require(live in (0,None) or (type(live) is int and live>5),'Concurrent reservation or quantity change')
+                  return c.set_quantity(key,n)
+          data=Path('data')
+          main_same()
+          levels,_=targets(data);require(levels[sku]==5,'Quantity changed on master')
+          before,curr=load_state(data),c.read(sku)
+          require(before['source_targets'][sku] in (0,5),'Baseline changed')
+          require(curr in (0,5,None) or (type(curr) is int and curr>5),'Lower available quantity must be preserved')
+          path=Path(os.environ['RUNNER_TEMP'])/'avito_bosch_scope_plan.json'
+          scope=Selected()
+          pre=prepare(data,path,scope)
+          emit('PREPARED',pre['items'][sku])
+          require(pre['items'][sku].get('status') in ('cap','increase','exact'),'Source policy retains reserved quantity; no write')
+          require({k:v for k,v in load_state(data)['source_targets'].items() if k!=sku}=={k:v for k,v in before['source_targets'].items() if k!=sku},'Watermark outside scope')
+          save()
+          main_same()
+          result=apply(data,path,scope)
+          emit('APPLY',result['items'][sku])
+          save()
+          final=stock()
+          emit('READBACK',{'stock':final,'status':detail().get('status'),'managed_target':load_state(data)['source_targets'][sku],'url':d['url']})
+          require(result['items'][sku]['status'] in ('confirmed','exact') and len(final)==1 and final[0]['quantity']==5 and final[0]['is_unlimited'] is False and final[0]['is_out_of_stock'] is False and final[0]['item_id']==ident,'Five saleable units unconfirmed')
+          PY
