@@ -1,0 +1,63 @@
+name: DQ250 bare unit read-only visibility, price and category fields
+on:
+  push:
+    branches: [launch/dq250-exchange-ozon-ym-20261205]
+    paths: ['.github/workflows/dq250-bare-readonly.yml']
+permissions: {contents: read}
+concurrency:
+  group: dq250-bare-exchange-market
+  cancel-in-progress: false
+jobs:
+  catalog:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read new Market offer availability and Ozon schema
+        env:
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python -u - <<'PY'
+          import json
+          from pathlib import Path
+          import ozon_client as ozon
+          import yandex_market_client as ym
+          
+          sku = "dq250-02e-bez-platy"
+          campaign = 141377963
+          business = 194752944
+          if ym.get_business_id() != business:
+              raise RuntimeError("Unexpected business")
+          result = {}
+          for key, endpoint, body in [
+              ("stock", f"/v2/campaigns/{campaign}/offers/stocks", {"offerIds":[sku]}),
+              ("publication", f"/v2/campaigns/{campaign}/offers", {"offerIds":[sku]}),
+              ("card", f"/v2/businesses/{business}/offer-cards", {"offerIds":[sku]}),
+              ("price", f"/v2/businesses/{business}/offer-prices", {"offerIds":[sku]}),
+          ]:
+              code, data = ym._request("POST", endpoint, json_body=body)
+              result[key] = {"http":code, "result":data.get("result"), "errors":data.get("errors")}
+              print(key, json.dumps(result[key],ensure_ascii=False)[:3400])
+          attrs = ozon.get_category_attributes(17028756,971100605)
+          result["ozon_required_attributes"] = [
+              {k:r.get(k) for k in ("id","name","type","is_required","description","dictionary_id") if k != "description"}
+              for r in attrs if r.get("is_required")
+          ]
+          print("ozon_attributes",len(attrs),json.dumps(result["ozon_required_attributes"],ensure_ascii=False))
+          Path("dq250-market-readback.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dq250-bare-market-${{ github.run_id }}
+          path: dq250-market-readback.json
+          retention-days: 30
