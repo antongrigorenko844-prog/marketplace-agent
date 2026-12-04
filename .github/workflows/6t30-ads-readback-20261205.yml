@@ -1,0 +1,77 @@
+name: Verify current 6T30 Avito listing identities
+on:
+  push:
+    branches: [ops/6t30-ads-readback-20261205]
+    paths: ['.github/workflows/6t30-ads-readback-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            avito_stock_client.py
+          sparse-checkout-cone-mode: false
+      - name: Read active and archived matches and current import rows
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json, re, time
+          from urllib.parse import urlencode
+          from avito_stock_client import StockClient
+          c = StockClient()
+          ids = {'8425207775'}
+          skus = {'6t30', '6t30-solenoids-gen2'}
+          def read(path, **params):
+              for attempt in range(4):
+                  try:
+                      return c._request('GET', path + (('?' + urlencode(params)) if params else ''))
+                  except Exception as e:
+                      if attempt == 3 or not any(term in str(e) for term in ('429','502','503','504')): raise
+                      time.sleep(4 * (attempt + 1))
+          def emit(k, v):
+              print('OBS', k, json.dumps(v, ensure_ascii=False, separators=(',',':')), flush=True)
+          for sku in sorted(skus):
+              try:
+                  response = read('/autoload/v2/items/avito_ids', query=sku)
+                  hits = [v for v in response.get('items',[]) if v.get('ad_id') == sku]
+                  emit('binding', [sku, hits])
+                  ids.update(str(v['avito_id']) for v in hits if v.get('avito_id'))
+              except Exception as e:
+                  emit('binding_error', [sku, str(e)[:200]])
+          for status in ('active','removed','old','blocked','rejected'):
+              try:
+                  total = 0
+                  for page in range(1,151):
+                      resp = read('/core/v1/items',page=page,per_page=25,status=status)
+                      batch = resp.get('resources') or resp.get('items') or []
+                      total += len(batch)
+                      for row in batch:
+                          title = str(row.get('title') or '').lower().replace('т', 't').replace(' ', '')
+                          if str(row.get('id')) in ids or ('соленоид' in title and any(name in title for name in ('6t30','6t40','6t45','6t50'))):
+                              emit('offer', {k:row.get(k) for k in ['id','title','price','status','url']})
+                      if len(batch)<25: break
+                  emit('total',[status,total])
+              except Exception as e:
+                  emit('status_error',[status,str(e)[:200]])
+          for kind in ('current','last_successful'):
+              try:
+                  path='/autoload/v4/uploads/'+kind
+                  head=read(path)
+                  emit('report',[kind, head.get('upload_id'),head.get('status')])
+                  for page in range(1,101):
+                      data=read(path+'/items',page=page,perPage=50)
+                      batch=data.get('items') or []
+                      for row in batch:
+                          if str(row.get('avito_id')) in ids or str(row.get('ad_id','')) in skus:
+                              emit('report_item',[kind,{k:row.get(k) for k in ('ad_id','avito_id','section','avito_status')},[{k:x.get(k) for k in ('code','title','description','type')} for x in row.get('messages',[])]])
+                      if len(batch)<50 or page >= int((data.get('meta') or {}).get('pages') or 100): break
+              except Exception as e:
+                  emit('report_error',[kind,str(e)[:250]])
+          PY
