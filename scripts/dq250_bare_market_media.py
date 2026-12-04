@@ -39,7 +39,7 @@ def main():
     if SKU != "dq250-02e-bez-platy" or ym.get_business_id() != BIZ:
         raise ValueError("Out of scope")
     before = offer()
-    if (before.get("name") not in (PRODUCT["original_title"], PRODUCT["title"]) or get_price() != 29500 or
+    if (before.get("name") not in (PRODUCT["original_title"], PRODUCT["title"]) or get_price() != PRODUCT["prices_rub"]["yandex_market"] or
         before.get("description") not in (PRODUCT["original_description"], PRODUCT["description"])):
         raise ValueError("Product identity or terms differ")
     req = {"offerId": SKU, "name": PRODUCT["title"], "description": PRODUCT["description"], "condition": PRODUCT["market_condition"]}
@@ -76,7 +76,7 @@ def main():
     all_stocks = query(f"/v2/campaigns/{CAM}/offers/stocks", {"offerIds": [SKU]})["warehouses"]
     if PRODUCT.get("set_fbs_quantity") is not None:
         if (current.get("description") != PRODUCT["description"] or
-            get_price() != 29500 or current.get("condition", {}).get("type") != "RENOVATED"):
+            get_price() != PRODUCT["prices_rub"]["yandex_market"] or current.get("condition", {}).get("type") != "RENOVATED"):
             raise ValueError("Price, exchange or condition not yet confirmed")
         if str(ym._creds()[1]) != str(CAM):
             raise ValueError("Wrong campaign")
