@@ -51,3 +51,29 @@ jobs:
               print('PREFLIGHT_PROFILE',json.dumps({'autoload_enabled':prof.get('autoload_enabled'),'feeds':len(prof.get('feeds_data') or []),'has_tools':any('avito_tools_feed.xml' in str(z.get('feed_url','')) for z in (prof.get('feeds_data') or []))},ensure_ascii=False))
           except Exception as e:print('PREFLIGHT_PROFILE_ERROR',type(e).__name__,str(e)[:150])
           PY
+      - name: Verify new super ad live status and services
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json
+          from scripts import avito_boards_listing_20261127 as b
+          import avito_client as av
+          key='leoparts-avito-6t30-super-20261205-01'
+          mapping=b.autoload_read('/autoload/v2/items/avito_ids',params={'query':key})
+          rows=[x for x in mapping.get('items',[]) if x.get('ad_id')==key]
+          print('SUPER_BINDING',json.dumps(rows,ensure_ascii=False))
+          for kind in ('current','last_successful'):
+              try:
+                  report,items=b.report_items(kind)
+                  print('SUPER_REPORT',kind,report.get('status'),json.dumps([x for x in items if str(x.get('ad_id'))==key],ensure_ascii=False))
+              except Exception as e: print('SUPER_REPORT_ERROR',kind,type(e).__name__)
+          for row in rows:
+              ident=row.get('avito_id')
+              if not ident:continue
+              uid=av._request('GET','/core/v1/accounts/self',retries=1)['id']
+              live=av._request('GET',f'/core/v1/accounts/{uid}/items/{ident}/',retries=1)
+              print('SUPER_LIVE',json.dumps({k:live.get(k) for k in ('id','title','price','status','url','vas')},ensure_ascii=False))
+              print('SUPER_BIDS',json.dumps(av._request('GET',f'/cpxpromo/1/getBids/{ident}',retries=1),ensure_ascii=False))
+          PY
