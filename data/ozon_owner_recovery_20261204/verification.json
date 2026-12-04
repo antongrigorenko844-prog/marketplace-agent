@@ -323,5 +323,47 @@
   "workflow_run": "https://github.com/antongrigorenko844-prog/marketplace-agent/actions/runs/47275880127",
   "artifact_id": 15812364451,
   "artifact_sha256": "6f8ded40f3a0ccab83e073459de129c24c95d3ca93632245c0430d0090f87653",
-  "full_evidence": "The original execution_report.json in the Actions artifact includes both full 147-product live responses. catalogue.csv contains all 147 verified seller prices. The cost field is the recorded procurement cost, not a profit calculation."
+  "full_evidence": "The original execution_report.json in the Actions artifact includes both full 147-product live responses. catalogue.csv contains all 147 verified seller prices. The cost field is the recorded procurement cost, not a profit calculation.",
+  "independent_followup": {
+    "run": "https://github.com/antongrigorenko844-prog/marketplace-agent/actions/runs/47275116652/attempts/2",
+    "artifact_id": 15813523138,
+    "observed_at_utc": "2026-12-04T05:49:37Z/2026-12-04T05:49:42Z",
+    "catalogue_identities_verified": 147,
+    "all_seller_prices_match_baseline": true,
+    "all_marketing_seller_prices_match_baseline": true,
+    "remaining_seller_price_differences": [],
+    "target_items": [
+      {
+        "sku": "0AM325467J",
+        "seller_price": 1850,
+        "marketing_seller_price": 1850,
+        "listed_boosting_promotions": [
+          {
+            "title": "Эластичный бустинг. Без ограничения срока действия",
+            "value": 1850,
+            "date_from": "2025-03-19T21:00:44Z",
+            "date_to": "2026-12-31T20:59:59Z"
+          }
+        ]
+      },
+      {
+        "sku": "122390AKAF",
+        "seller_price": 1850,
+        "marketing_seller_price": 1850,
+        "listed_boosting_promotions": []
+      },
+      {
+        "sku": "gidroakkumulyator-orig",
+        "seller_price": 8850,
+        "marketing_seller_price": 8850,
+        "listed_boosting_promotions": []
+      },
+      {
+        "sku": "prokladka-vtulki-verh-dq200",
+        "seller_price": 950,
+        "marketing_seller_price": 950,
+        "listed_boosting_promotions": []
+      }
+    ]
+  }
 }
