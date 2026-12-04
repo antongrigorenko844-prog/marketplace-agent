@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   sync-prices:
+    # Owner requested price recovery on 2026-12-04; retain stock and approval guards.
+    if: ${{ false }}
     uses: ./.github/workflows/run-command.yml
     secrets: inherit
     with:

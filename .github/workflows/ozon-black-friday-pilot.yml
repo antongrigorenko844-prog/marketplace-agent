@@ -56,7 +56,8 @@ jobs:
           PY
   apply:
     needs: tests
-    if: github.event_name != 'pull_request' && github.ref_name == 'main'
+    # Owner requested price recovery on 2026-12-04; approval plans and guards remain enabled.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     concurrency:
