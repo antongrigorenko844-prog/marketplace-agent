@@ -1,0 +1,327 @@
+{
+  "decision_id": "ozon-owner-recovery-20261204",
+  "started_at": "2026-12-04T05:43:10.356680+00:00",
+  "mode": "EXECUTE",
+  "catalogue_count": 147,
+  "baseline_commit": "30038d98854d21850549f88cbae9ea67b1242c44",
+  "preflight_price_differences": [
+    {
+      "sku": "0AM325467J",
+      "baseline": 1850,
+      "current": 1843
+    },
+    {
+      "sku": "122390AKAF",
+      "baseline": 1850,
+      "current": 1757
+    },
+    {
+      "sku": "gidroakkumulyator-orig",
+      "baseline": 8850,
+      "current": 8540
+    },
+    {
+      "sku": "prokladka-vtulki-verh-dq200",
+      "baseline": 950,
+      "current": 940
+    }
+  ],
+  "marketplace_write_attempts": 4,
+  "items": [
+    {
+      "sku": "0AM325467J",
+      "product_id": 2646654575,
+      "target_price": 1850,
+      "before": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:10.764475+00:00",
+        "product_id": 2646654575,
+        "fields": {
+          "price": 1843,
+          "min_price": 1843,
+          "old_price": 3500,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "status": "VERIFIED",
+      "write_attempts": 1,
+      "request": {
+        "request_id": "restore-0AM325467J",
+        "sku": "0AM325467J",
+        "operation": "price",
+        "action_id": null,
+        "path": "/v1/product/import/prices",
+        "payload": {
+          "prices": [
+            {
+              "offer_id": "0AM325467J",
+              "product_id": 2646654575,
+              "price": "1850",
+              "min_price": "1850",
+              "old_price": "3500",
+              "currency_code": "RUB",
+              "auto_action_enabled": "DISABLED",
+              "auto_add_to_ozon_actions_list_enabled": "DISABLED"
+            }
+          ]
+        },
+        "payload_sha256": "44d4bd375dd21c9344262ad70e7cd6863f2b9a047ce3f0988d8be3a9d6a22f16"
+      },
+      "response": {
+        "result": [
+          {
+            "product_id": 2646654575,
+            "offer_id": "0AM325467J",
+            "updated": true,
+            "errors": [],
+            "warnings": []
+          }
+        ]
+      },
+      "after": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:11.681692+00:00",
+        "product_id": 2646654575,
+        "fields": {
+          "price": 1850,
+          "min_price": 1850,
+          "old_price": 3500,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "completed_at": "2026-12-04T05:43:11.682734+00:00"
+    },
+    {
+      "sku": "122390AKAF",
+      "product_id": 3243081282,
+      "target_price": 1850,
+      "before": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:12.106852+00:00",
+        "product_id": 3243081282,
+        "fields": {
+          "price": 1757,
+          "min_price": 1757,
+          "old_price": 2500,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "status": "VERIFIED",
+      "write_attempts": 1,
+      "request": {
+        "request_id": "restore-122390AKAF",
+        "sku": "122390AKAF",
+        "operation": "price",
+        "action_id": null,
+        "path": "/v1/product/import/prices",
+        "payload": {
+          "prices": [
+            {
+              "offer_id": "122390AKAF",
+              "product_id": 3243081282,
+              "price": "1850",
+              "min_price": "1850",
+              "old_price": "2500",
+              "currency_code": "RUB",
+              "auto_action_enabled": "DISABLED",
+              "auto_add_to_ozon_actions_list_enabled": "DISABLED"
+            }
+          ]
+        },
+        "payload_sha256": "2deae8253812f26af2feabe1019f6fca95343dd95266edef64396e0d1c5c81cc"
+      },
+      "response": {
+        "result": [
+          {
+            "product_id": 3243081282,
+            "offer_id": "122390AKAF",
+            "updated": true,
+            "errors": [],
+            "warnings": []
+          }
+        ]
+      },
+      "after": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:13.017616+00:00",
+        "product_id": 3243081282,
+        "fields": {
+          "price": 1850,
+          "min_price": 1850,
+          "old_price": 2500,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "completed_at": "2026-12-04T05:43:13.018843+00:00"
+    },
+    {
+      "sku": "gidroakkumulyator-orig",
+      "product_id": 6287286253,
+      "target_price": 8850,
+      "before": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:13.447767+00:00",
+        "product_id": 6287286253,
+        "fields": {
+          "price": 8540,
+          "min_price": 8540,
+          "old_price": 12000,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "status": "VERIFIED",
+      "write_attempts": 1,
+      "request": {
+        "request_id": "restore-gidroakkumulyator-orig",
+        "sku": "gidroakkumulyator-orig",
+        "operation": "price",
+        "action_id": null,
+        "path": "/v1/product/import/prices",
+        "payload": {
+          "prices": [
+            {
+              "offer_id": "gidroakkumulyator-orig",
+              "product_id": 6287286253,
+              "price": "8850",
+              "min_price": "8850",
+              "old_price": "12000",
+              "currency_code": "RUB",
+              "auto_action_enabled": "DISABLED",
+              "auto_add_to_ozon_actions_list_enabled": "DISABLED"
+            }
+          ]
+        },
+        "payload_sha256": "6a95490b6854365d6196b37e291918ec1c3c8783927fa07bc3a954a1da5a411b"
+      },
+      "response": {
+        "result": [
+          {
+            "product_id": 6287286253,
+            "offer_id": "gidroakkumulyator-orig",
+            "updated": true,
+            "errors": [],
+            "warnings": []
+          }
+        ]
+      },
+      "after": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:14.366666+00:00",
+        "product_id": 6287286253,
+        "fields": {
+          "price": 8850,
+          "min_price": 8850,
+          "old_price": 12000,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "completed_at": "2026-12-04T05:43:14.367979+00:00"
+    },
+    {
+      "sku": "prokladka-vtulki-verh-dq200",
+      "product_id": 6447289548,
+      "target_price": 950,
+      "before": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:14.799360+00:00",
+        "product_id": 6447289548,
+        "fields": {
+          "price": 940,
+          "min_price": 940,
+          "old_price": 0,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "status": "VERIFIED",
+      "write_attempts": 1,
+      "request": {
+        "request_id": "restore-prokladka-vtulki-verh-dq200",
+        "sku": "prokladka-vtulki-verh-dq200",
+        "operation": "price",
+        "action_id": null,
+        "path": "/v1/product/import/prices",
+        "payload": {
+          "prices": [
+            {
+              "offer_id": "prokladka-vtulki-verh-dq200",
+              "product_id": 6447289548,
+              "price": "950",
+              "min_price": "950",
+              "old_price": "0",
+              "currency_code": "RUB",
+              "auto_action_enabled": "DISABLED",
+              "auto_add_to_ozon_actions_list_enabled": "DISABLED"
+            }
+          ]
+        },
+        "payload_sha256": "92604f046117cc5acedfbb4871fb1c74e75810437545757bdcc5d335c82ddf05"
+      },
+      "response": {
+        "result": [
+          {
+            "product_id": 6447289548,
+            "offer_id": "prokladka-vtulki-verh-dq200",
+            "updated": true,
+            "errors": [],
+            "warnings": []
+          }
+        ]
+      },
+      "after": {
+        "decision_id": "ozon-owner-recovery-20261204",
+        "source": "live_Ozon_API_readback",
+        "verified": true,
+        "observed_at": "2026-12-04T05:43:15.701274+00:00",
+        "product_id": 6447289548,
+        "fields": {
+          "price": 950,
+          "min_price": 950,
+          "old_price": 0,
+          "currency_code": "RUB",
+          "auto_action_enabled": false,
+          "auto_add_to_ozon_actions_list_enabled": false
+        }
+      },
+      "completed_at": "2026-12-04T05:43:15.702587+00:00"
+    }
+  ],
+  "final_catalogue_count": 147,
+  "final_identity_verified": true,
+  "unexpected_commercial_changes": [],
+  "final_price_differences": [],
+  "completed_at": "2026-12-04T05:43:16.213624+00:00",
+  "all_prices_match_baseline": true,
+  "verified_count": 4,
+  "workflow_run": "https://github.com/antongrigorenko844-prog/marketplace-agent/actions/runs/47275880127",
+  "artifact_id": 15812364451,
+  "artifact_sha256": "6f8ded40f3a0ccab83e073459de129c24c95d3ca93632245c0430d0090f87653",
+  "full_evidence": "The original execution_report.json in the Actions artifact includes both full 147-product live responses. catalogue.csv contains all 147 verified seller prices. The cost field is the recorded procurement cost, not a profit calculation."
+}
