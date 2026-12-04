@@ -1,0 +1,22 @@
+name: Tilda verify DQ250 product attributes
+on:
+  push:
+    branches: ["launch/dq250-exchange-wb-tilda-20261205"]
+    paths: [".github/workflows/dq250-site-public-inspect.yml"]
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - run: pip install -q -r requirements.txt
+      - name: Read current public title, freight, pictures and description
+        run: |
+          python - <<'PY'
+          import json
+          from scripts.leoparts_direct_operation_nov21 import site_records
+          row=site_records()["672605533533"]
+          print("DQ250_TILDA_READ",json.dumps({k:v for k,v in row.items() if k in ("sku","externalid","uid","url","title","text","descr","description","gallery","quantity","pack_m","pack_x","pack_y","pack_z","editions","characteristics","price")},ensure_ascii=False))
+          PY
