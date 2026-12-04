@@ -1,0 +1,41 @@
+name: Read current Gen1 promotion eligibility and quote
+on:
+  push:
+    branches: [ops/avito-6t30-gen1-live-quote-20261205]
+    paths: ['.github/workflows/avito-solenoids-quote-20261205.yml']
+permissions: {contents: read}
+jobs:
+  quote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false, sparse-checkout: '.', sparse-checkout-cone-mode: true}
+      - run: pip install -q requests python-dotenv
+      - name: Read owned item, native rates, quote and category options
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json
+          from avito_client import _request
+          def show(k,v):print("AUDIT",k,json.dumps(v,ensure_ascii=False,separators=(',',':')),flush=True)
+          item = 8425207775
+          account = _request('GET','/core/v1/accounts/self')['id']
+          listing = _request('GET', f'/core/v1/accounts/{account}/items/{item}/')
+          show('item', {k:listing.get(k) for k in ('status','autoload_item_id','vas','url')})
+          rates = _request('GET',f'/cpxpromo/1/getBids/{item}')
+          manual=rates.get('manual') or {}
+          show('rates', {'action_type':rates.get('actionTypeID'),'minimum_kopecks':manual.get('minBidPenny'), 'manual_keys':list(manual)})
+          quote = _request('POST', f'/core/v1/accounts/{account}/vas/prices',json={'itemIds':[item]})
+          show('quote', [{'id':x.get('itemId'),'xl':[z for z in x.get('vas',[]) if z.get('slug')=='xl']} for x in quote if x.get('itemId')==item])
+          services = _request('POST','/promotion/v1/items/services/get',json={'itemIds':[item]})
+          show('services',services)
+          cpx = _request('POST','/cpxpromo/1/getPromotionsByItemIds',json={'itemIDs':[item]})
+          show('current_promotion',cpx)
+          schema = _request('GET','/autoload/v1/user-docs/node/transmissiia_i_privod/fields')
+          for f in schema.get('fields',[]):
+              if f.get('tag') in ('Promo','PromoManualOptions','PromoBidcorrectionsPlacement'):
+                  show('category_field',{'tag':f.get('tag'),'details':str(f.get('content') or f.get('description') or f.get('label') or '')[:2500]})
+          PY
