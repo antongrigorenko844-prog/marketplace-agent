@@ -53,12 +53,11 @@ jobs:
               else:
                   b=load_workbook(io.BytesIO(data),read_only=True,data_only=True)
                   rows=[]
-                  for sh in b:
-                      it=iter(sh.values);hdr=next(it,())
-                      if 'Id' not in hdr or 'Title' not in hdr:continue
-                      for row in it:
-                          d=dict(zip(hdr,row))
-                          rows.append((d.get('Id'),d.get('Title'),d.get('Price')))
+                  sh=b['Объявления']
+                  it=iter(sh.values);next(it);hdr=next(it);next(it);next(it)
+                  for row in it:
+                      d=dict(zip(hdr,row))
+                      rows.append((d.get('Уникальный идентификатор объявления'),d.get('Название объявления'),d.get('Цена')))
                   b.close()
               relevant=[r for r in rows if r[0] and (has(r[0]) or has(r[1]))]
               display('FEED',[name,len(rows),relevant])
