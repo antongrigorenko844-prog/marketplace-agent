@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
-      - run: pip install -q openpyxl requests
+      - run: pip install -q -r requirements.txt pillow openpyxl
       - name: Read original product identity and exact Avito schema
         env:
           AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
