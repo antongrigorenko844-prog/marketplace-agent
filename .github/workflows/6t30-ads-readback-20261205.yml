@@ -55,28 +55,44 @@ jobs:
                   for child in val.values():
                       if isinstance(child,(dict,list)):
                           yield from walk(child)
-          nodes=[]
-          for node in walk(tree):
-              words=' '.join(str(i) for i in node.values() if isinstance(i,(str,int)))
-              if '5540' in words or 'Трансмиссия и привод' in words:
-                  flat={k:v for k,v in node.items() if isinstance(v,(str,int))}
-                  emit('relevant_node',flat)
-                  if 'slug' in flat:nodes.append(flat['slug'])
-          for slug in sorted(set(nodes)):
+          from urllib.parse import urlsplit
+          from urllib.request import HTTPRedirectHandler, build_opener
+          class AuthSafe(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  redirected=super().redirect_request(req, fp, code, msg, headers, newurl)
+                  if redirected is not None and urlsplit(newurl).netloc != 'api.avito.ru':
+                      redirected.remove_header('Authorization')
+                  return redirected
+          opener=build_opener(AuthSafe())
+          def trace(node,trail):
+              if isinstance(node,list):
+                  for v in node: yield from trace(v,trail)
+              elif isinstance(node,dict):
+                  route=trail + [str(node.get('name',''))]
+                  if node.get('name')=='Трансмиссия и привод': yield (route,node.get('slug'))
+                  for v in node.values():
+                      if isinstance(v,(dict,list)):yield from trace(v,route)
+          for route,slug in trace(tree,[]):
+              emit('trail',[route,slug])
+              if not any('для автомобилей' in s.lower() for s in route): continue
               fields=get_docs('/autoload/v1/user-docs/node/'+quote(str(slug),safe='')+'/fields')
-              emit('fields_shape',list(fields)[:18] if isinstance(fields,dict) else str(type(fields)))
-              for node in walk(fields):
-                  nm={str(v).lower() for k,v in node.items() if isinstance(v,(str,int)) and k.lower() in ('name','fieldname','slug','code','title','id','tag','label','tagname','field_name')}
-                  allowed={'brand','oem','multiitem','multiitemname','производитель','номер детали oem','оригинальность','originality','запасные части','alternativeoem','alternativenumber','partnumber'}
-                  if any(n in allowed or 'мультиобъяв' in n or 'multiitem' in n for n in nm):
-                      trimmed={}
-                      for k,v in node.items():
-                          if isinstance(v,str):trimmed[k]=v[:6700]
-                          elif isinstance(v,list):trimmed[k]={'count':len(v),'preview':str(v)[:850], 'specific': [str(a)[:140] for a in v if str(a).lower() in ('без бренда','без производителя','unbranded','no name','нет бренда','универсальный','другое')][:8]}
-                          elif isinstance(v,dict):trimmed[k]=str(v)[:1600]
-                          else:trimmed[k]=v
-                      emit('field',trimmed)
-              if isinstance(fields,dict):
-                  rows=next((v for v in fields.values() if isinstance(v,list) and v),[])
-                  emit('field_sample',str(rows[:1])[:1400])
+              emit('official_node',fields.get('node'))
+              rows=fields['fields']
+              emit('official_tags',[f.get('tag') for f in rows])
+              for f in rows:
+                  if f.get('tag') not in ('Brand','Originality','OEM','MultiItem','MultiItemName'):continue
+                  emit('official_field',f)
+                  if f['tag']!='Brand':continue
+                  u=f['content'][0]['values_link_json']
+                  assert urlsplit(u).netloc=='api.avito.ru'
+                  with opener.open(Request(u,headers={'Authorization':'Bearer '+c._token}),timeout=40) as rr:
+                      values=json.load(rr)
+                  def strings(z):
+                      if isinstance(z,str):yield z
+                      elif isinstance(z,dict):
+                          for v in z.values():yield from strings(v)
+                      elif isinstance(z,list):
+                          for v in z:yield from strings(v)
+                  terms=list(strings(values)); relevant = [v for v in terms if re.search(r'без бренд|без произв|^нет бренд|неизвестн|без марк|no.?name|^unbranded$|^друг.+$|^универсальн.+$|^leoparts$|^general motors$|^gm$|^не указан',v.lower())]
+                  emit('brand_catalog_matches',[len(terms),relevant])
           PY
