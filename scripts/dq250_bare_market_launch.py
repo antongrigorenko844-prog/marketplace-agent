@@ -54,12 +54,12 @@ def run_market():
     before = entries.get(SKU)
     if before and (before["offer"].get("name"), before["offer"].get("description")) != (PRODUCT["title"], PRODUCT["description"]):
         return {"state": "existing_different", "offerId": SKU}
-    result = {"business_id": BIZ, "offer_id": SKU, "price_requested": PRODUCT["price"],
+    result = {"business_id": BIZ, "offer_id": SKU, "price_requested": PRODUCT["prices_rub"]["yandex_market"],
               "checked_active": len(active), "checked_archived": len(archived),
               "reference_category": category, "wrote_stocks": False}
     if not before:
         offer = {"offerId": SKU, "name": PRODUCT["title"], "description": PRODUCT["description"],
-                 "marketCategoryId": category, "basicPrice": {"value": PRODUCT["price"], "currencyId": "RUR"}}
+                 "marketCategoryId": category, "vendor": PRODUCT["brand"], "basicPrice": {"value": PRODUCT["prices_rub"]["yandex_market"], "currencyId": "RUR"}}
         response = {}
         try:
             code, response = market._request("POST", f"/v2/businesses/{BIZ}/offer-mappings/update",
