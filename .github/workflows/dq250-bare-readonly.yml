@@ -90,6 +90,8 @@ jobs:
               print("CANDIDATE_PRICES",level,stat,json.dumps(prices,ensure_ascii=False)[:13500],flush=True)
           stat,docs=ym._request("POST",f"/v1/businesses/{business}/offers/documents",json_body={"documentNumbers":["№ 40221/НМ42","40221/НМ42"]})
           print("EXACT_DOC",stat,"response",json.dumps(docs,ensure_ascii=False)[:2000],flush=True)
+          stat,hold=ym._request("POST",f"/v2/businesses/{business}/price-quarantine",json_body={"offerIds":[sku]})
+          print("PRICE_QUARANTINE",stat,json.dumps(hold,ensure_ascii=False)[:1800])
           Path("dq250-market-readback.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
           
           PY
