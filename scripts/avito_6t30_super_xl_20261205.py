@@ -60,7 +60,12 @@ def main():
     if info.get("status")!="active":
         print("XL_PENDING_NOT_ACTIVE",item_id,info.get("status"),flush=True)
         return 0
-    check(int(info.get("price") or 0)==11850,"New listing price mismatched")
+    # Item detail supplies status/services; the seller listing supplies title/price.
+    seller=b.listing_snapshot().get(item_id)
+    check(seller and seller.get("status")=="active" and
+          int(seller.get("price") or 0)==11850 and
+          seller.get("title")=="Соленоиды и блоки АКПП 6T30 6T40 Gen1 Gen2",
+          "New seller listing identity or price mismatched")
     # A newly bound ID and 11850 price identify the one approved listing, not the older Gen1 ad.
     check(item_id!=8425207775 and item_id not in (8580863654,8608623767,8312205273,8477970233),
           "Protected existing listing ID")
