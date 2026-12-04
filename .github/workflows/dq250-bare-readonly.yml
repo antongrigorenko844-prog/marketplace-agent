@@ -48,10 +48,12 @@ jobs:
               print(key, json.dumps(result[key],ensure_ascii=False)[:3400])
           attrs = ozon.get_category_attributes(17028756,971100605)
           result["ozon_required_attributes"] = [
-              {k:r.get(k) for k in ("id","name","type","is_required","description","dictionary_id") if k != "description"}
-              for r in attrs if r.get("is_required")
+              {k:r.get(k) for k in ("id","name","type","is_required","description","dictionary_id")}
+              for r in attrs if r.get("is_required") or
+                any(word in r.get("name","").lower() for word in ("состояни","уцен","восстан","недостат","износ","бывш"))
           ]
           print("ozon_attributes",len(attrs),json.dumps(result["ozon_required_attributes"],ensure_ascii=False))
+          print("All category attributes", [(r.get("id"),r.get("name")) for r in attrs])
           Path("dq250-market-readback.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
           
           PY
