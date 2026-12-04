@@ -60,6 +60,11 @@ jobs:
                   response.raise_for_status()
                   root=ET.fromstring(response.content)
                   print('MISSING_RECEIVED_XML_KEYS',json.dumps([ad.findtext('Id') for ad in root.findall('Ad')],ensure_ascii=False))
+                  for ad in root.findall('Ad'):
+                      if ad.findtext('Id') not in keys:continue
+                      details={k:ad.findtext(k) for k in ('Id','Title','Price','OEM','Condition','Promo','PromoBidcorrectionsPlacement')}
+                      details.update(photo_count=len(ad.findall('Images/Image')),promo_options_count=len(ad.findall('PromoManualOptions/Item')))
+                      print('MISSING_RECEIVED_DETAIL',json.dumps(details,ensure_ascii=False))
           except Exception as ex: print('MISSING_REPORT_ERROR',json.dumps(b.read_error_details(ex),ensure_ascii=False))
           response=requests.get(b.URL,timeout=40)
           response.raise_for_status()
