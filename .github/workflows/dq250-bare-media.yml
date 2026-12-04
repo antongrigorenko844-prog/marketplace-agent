@@ -1,0 +1,31 @@
+name: DQ250 exchange card approved photos and specifications
+on:
+  push:
+    branches: [launch/dq250-exchange-ozon-ym-20261205]
+    paths: ['.github/workflows/dq250-bare-media.yml']
+permissions: {contents: read}
+concurrency:
+  group: dq250-bare-exchange-market
+  cancel-in-progress: false
+jobs:
+  catalog:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Update and verify the exact Market catalog card
+        env:
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+        run: python -u scripts/dq250_bare_market_media.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dq250-bare-market-${{ github.run_id }}
+          path: dq250-market-readback.json
+          retention-days: 30
