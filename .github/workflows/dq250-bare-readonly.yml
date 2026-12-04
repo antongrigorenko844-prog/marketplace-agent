@@ -79,6 +79,17 @@ jobs:
           code,data=ym._request("POST",f"/v2/businesses/{business}/offer-mappings",json_body={"offerIds":related})
           rows=[{"sku":r["offer"]["offerId"],"tariff":r["offer"].get("commodityCodes"),"legacy_tariff":r["offer"].get("customsCommodityCode"),"documents":r["offer"].get("certificates"),"vendor":r["offer"].get("vendor")} for r in data.get("result",{}).get("offerMappings",[])]
           print("FAMILY_DOCUMENTS",json.dumps(rows,ensure_ascii=False)[:2200],flush=True)
+          cand=[o["sku"] for o in ym.get_all_offers() if "мехатроник" in o["name"].casefold() and ("dq200" in o["name"].casefold() or "dsg7" in o["name"].casefold()) and ("сборе" in o["name"].casefold() or o["name"].casefold().startswith("мехатроник"))]
+          cand=list(dict.fromkeys(cand+["0am325025H","0am325025x",sku]))
+          status,info=ym._request("POST",f"/v2/businesses/{business}/offer-mappings",json_body={"offerIds":cand})
+          for m in info.get("result",{}).get("offerMappings",[]):
+              o=m["offer"]
+              print("PRICE_CANDIDATE",json.dumps({"id":o["offerId"],"name":o.get("name"),"description":o.get("description","")[:1300],"basic":o.get("basicPrice")},ensure_ascii=False),flush=True)
+          for level,num in [("campaigns",campaign),("businesses",business)]:
+              stat,prices=ym._request("POST",f"/v2/{level}/{num}/offer-prices",json_body={"offerIds":cand})
+              print("CANDIDATE_PRICES",level,stat,json.dumps(prices,ensure_ascii=False)[:13500],flush=True)
+          stat,docs=ym._request("POST",f"/v1/businesses/{business}/offers/documents",json_body={"documentNumbers":["№ 40221/НМ42","40221/НМ42"]})
+          print("EXACT_DOC",stat,"response",json.dumps(docs,ensure_ascii=False)[:2000],flush=True)
           Path("dq250-market-readback.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
           
           PY
