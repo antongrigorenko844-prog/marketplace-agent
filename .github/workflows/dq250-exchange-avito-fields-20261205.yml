@@ -1,0 +1,48 @@
+name: Read Avito native DQ250 applicable spare-parts template rules
+on:
+  push:
+    branches: [launch/dq250-exchange-avito-20261205]
+    paths: ['.github/workflows/dq250-exchange-avito-fields-20261205.yml']
+permissions: {contents: read}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Read official Avito parts template OEM, brand and package rules
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,re,io,time
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlencode, urlsplit, unquote
+          from urllib.request import urlopen,Request
+          from avito_stock_client import StockClient
+          from openpyxl import load_workbook
+          c=StockClient()
+          def details(path):
+              req=Request('https://api.avito.ru'+path,headers={'Authorization':'Bearer '+c._token})
+              with c._opener.open(req,timeout=40) as r:return json.load(r)
+          def printout(key,r):
+              print(key,json.dumps(r,ensure_ascii=False),flush=True)
+          slug='zapchasti_i_aksessuary'
+          reply=details(f'/autoload/v1/user-docs/node/{slug}/fields')
+          printout('SCHEMA',list(reply.keys()) if isinstance(reply,dict) else type(reply).__name__)
+          def walk(r):
+              if isinstance(r,list):
+                  for v in r:yield from walk(v)
+              if isinstance(r,dict):
+                  yield r
+                  for v in r.values():yield from walk(v)
+          for f in walk(reply):
+              if any(f.get(k) in ('OEM','Brand','ListingFee','TransmissionSparePartType','AdStatus','ItemId','GoodsType','SparesOEM','SparePartType') for k in ('name','field','tag','slug','xml_tag','field_name','xml_name','attribute','label','code','title','tag_name','key')):
+                  printout('FIELD',[(k,str(v)[:14000]) for k,v in f.items() if k not in ('values','description')]+[('description',str(f.get('description',''))[:6000]),('values',str(f.get('values',''))[:1000])])
+          for d in list(walk(reply))[:5]:
+              printout('FIELD_KEYS',list(d.keys())[:40])
+              printout('FIELD_SAMPLE',[(k,str(v)[:155]) for k,v in d.items() if isinstance(v,(str,int))][:14])
+          PY
