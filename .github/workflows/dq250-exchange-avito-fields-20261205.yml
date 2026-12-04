@@ -30,7 +30,21 @@ jobs:
               with c._opener.open(req,timeout=40) as r:return json.load(r)
           def printout(key,r):
               print(key,json.dumps(r,ensure_ascii=False),flush=True)
-          slug='zapchasti_i_aksessuary'
+          import re
+          def nodes(obj,trail=()):
+              if isinstance(obj,list):
+                  for v in obj:yield from nodes(v,trail)
+              if isinstance(obj,dict):
+                  name=next((str(obj[k]) for k in ('name','title','label') if obj.get(k)), '')
+                  trail=trail+(name,) if name else trail
+                  if obj.get('slug') and ('трансмиссия и привод' in ' '.join(trail).lower() or str(obj.get('slug'))=='103807'):yield obj['slug'],trail
+                  for v in obj.values():
+                      if isinstance(v,(list,dict)):yield from nodes(v,trail)
+          tree=details('/autoload/v1/user-docs/tree')
+          found=list(nodes(tree))
+          printout('CATALOG',found[:40])
+          if not found:printout('TREE_SHAPE',str(tree)[:1300])
+          slug=next((x[0] for x in found if x[1] and x[1][-1].lower()=='трансмиссия и привод'),found[0][0] if found else '103807')
           reply=details(f'/autoload/v1/user-docs/node/{slug}/fields')
           printout('SCHEMA',list(reply.keys()) if isinstance(reply,dict) else type(reply).__name__)
           def walk(r):
@@ -40,7 +54,7 @@ jobs:
                   yield r
                   for v in r.values():yield from walk(v)
           for f in walk(reply):
-              if any(f.get(k) in ('OEM','Brand','ListingFee','TransmissionSparePartType','AdStatus','ItemId','GoodsType','SparesOEM','SparePartType') for k in ('name','field','tag','slug','xml_tag','field_name','xml_name','attribute','label','code','title','tag_name','key')):
+              if any(f.get(k) in ('OEM','Brand','ListingFee','TransmissionSparePartType','AdStatus','ItemId','GoodsType','SparesOEM','SparePartType','CompatibleCars') for k in ('name','field','tag','slug','xml_tag','field_name','xml_name','attribute','label','code','title','tag_name','key')):
                   printout('FIELD',[(k,str(v)[:14000]) for k,v in f.items() if k not in ('values','description')]+[('description',str(f.get('description',''))[:6000]),('values',str(f.get('values',''))[:1000])])
           for d in list(walk(reply))[:5]:
               printout('FIELD_KEYS',list(d.keys())[:40])
