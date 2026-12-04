@@ -1,0 +1,45 @@
+name: DQ250 Ozon price reference and required field verification
+on:
+  push:
+    branches: [launch/dq250-exchange-ozon-ym-20261205]
+    paths: ['.github/workflows/dq250-ozon-seller-price-reference.yml']
+permissions: {contents: read}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read Ozon prices, category and exact unbranded value
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python -u - <<'PY'
+          import json
+          import ozon_client as oz
+          def emit(key, value):
+              print('VERIFIED_'+key, json.dumps(value,ensure_ascii=False), flush=True)
+          standard='0am325025H'
+          existing=[standard, '0am325025x', '02E927770AL']
+          prices=oz.get_prices_and_stocks(existing)
+          for row in prices:
+              if row.get('offer_id') in existing:
+                  p=row['price']
+                  emit('PRICE',{k:row[k] for k in ['offer_id','product_id'] if k in row} |
+                       {k:p.get(k) for k in ['price','currency_code','old_price','marketing_seller_price','min_price','auto_action_enabled','auto_add_to_ozon_actions_list_enabled']})
+          for row in oz.get_product_names(existing):
+              if row.get('offer_id') not in existing: continue
+              vals=[v.get('value','') for a in row.get('attributes',[]) if a['id']==4191 for v in a['values']]
+              emit('IDENTITY',{'offer_id':row['offer_id'],'sku':row.get('sku'),'name':row['name'],'desc':str(vals)[:1400]})
+          schema=oz.get_category_attributes(17028756,971100605)
+          for a in schema:
+              if a['id'] in (7236,7324,85,8229):
+                  emit('FIELD',{k:a.get(k) for k in ['id','name','description','is_required','dictionary_id']})
+          brand=oz.search_attribute_values(17028756,971100605,85,'Нет бренда',100)
+          emit('BRAND',[v for v in brand if v.get('value','').casefold()=='нет бренда'])
+          PY
