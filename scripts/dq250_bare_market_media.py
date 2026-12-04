@@ -54,7 +54,7 @@ def main():
             raise ValueError("Image checksum differs")
     if media:
         urls = [item["url"] for item in media]
-        if before.get("pictures", []) not in ([], urls):
+        if before.get("pictures", []) != urls[:len(before.get("pictures", []))]:
             raise ValueError("Unexpected image gallery; refusing to replace")
         req["pictures"] = urls
     if PRODUCT.get("brand"):
