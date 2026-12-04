@@ -1,0 +1,33 @@
+name: LEOPARTS December 4 group search exclusions
+on:
+  push:
+    branches: [audit/direct-search-20261204]
+    paths: ['.github/workflows/direct-query-exclusions-20261204.yml']
+permissions:
+  contents: read
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Apply selected negatives and verify all six groups
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python .github/scripts/direct_group_fix_20261204.py data/direct_semantics_20261204/selections.json data/direct_semantics_20261204/verification.json --apply
+      - name: Retain Direct readback and query evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: direct-dec4-exclusions-${{ github.run_id }}
+          path: data/direct_semantics_20261204/
+          if-no-files-found: error
+          retention-days: 30
