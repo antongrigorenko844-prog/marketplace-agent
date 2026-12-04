@@ -1,0 +1,39 @@
+name: Publish and verify DQ250 exchange product photos
+on:
+  push:
+    branches: [launch/dq250-exchange-avito-20261205]
+    paths: ['assets/product-intake-v2/bridge/dq250-02e-bez-platy/*.jpg', 'assets/product-intake-v2/bridge/dq250-02e-bez-platy/media.sha256']
+permissions:
+  contents: write
+concurrency:
+  group: dq250-exchange-media
+  cancel-in-progress: false
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Verify selected photos, publish missing assets and verify anonymous downloads
+        working-directory: assets/product-intake-v2/bridge/dq250-02e-bez-platy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict media.sha256
+          while read -r digest asset; do
+            [[ "$digest" =~ ^[[:xdigit:]]{64}$ ]]
+            [[ "$asset" =~ ^dq250-02e-bez-platy-(original|clean|design)-[[:xdigit:]]{12}\.jpg$ ]]
+            [[ "$asset" == *"${digest:0:12}.jpg" ]]
+            [[ "$(file --brief --mime-type "$asset")" == image/jpeg ]]
+            url="https://github.com/${GITHUB_REPOSITORY}/releases/download/product-photos/${asset}"
+            destination="$RUNNER_TEMP/$asset"
+            if ! curl --silent --fail --location "$url" --output "$destination"; then
+              gh release upload product-photos "$asset" --repo "$GITHUB_REPOSITORY"
+            fi
+            curl --silent --show-error --fail --location --retry 6 --retry-all-errors "$url?rev=$digest" --output "$destination"
+            printf '%s  %s\n' "$digest" "$destination" | sha256sum --check --strict
+            echo "Verified public JPEG: $url"
+          done < media.sha256
