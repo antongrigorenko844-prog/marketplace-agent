@@ -50,13 +50,13 @@ jobs:
           if before_b[target]["value"] != baseline:
               update=api(account+"/updates",{"offers":[{"offerId":target,"price":{"value":baseline,"currencyId":"RUR"}}]})
               print("BUSINESS_UPDATE",update,flush=True)
-          if prices(shop)[target]["value"] != baseline:
-              qty,failed=ym.update_prices({target:(baseline,None)},single_attempt=True)
-              assert qty==1 and not failed, (qty, failed)
-          for i in range(10):
+          # This store inherits the cabinet price. A previous per-store read was briefly stale.
+          # The store API explicitly reports LOCKED: Partner use only default price.
+          for i in range(24):
               after_b,after_c=prices(account),prices(shop)
               if after_b[target]["value"]==after_c[target]["value"]==baseline:break
               time.sleep(3)
+          print("PRICE_READBACK",after_b[target],after_c[target],flush=True)
           assert after_b[target]["value"]==after_c[target]["value"]==baseline
           print("PRICES_VERIFIED",source,before_c[source],target,after_b[target],after_c[target],flush=True)
           for label,path,key in [("CARD",f"/v2/businesses/{business}/offer-cards","offerCards"),("STORE",f"/v2/campaigns/{campaign}/offers","offers")]:
