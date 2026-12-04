@@ -1,0 +1,30 @@
+name: DQ250 exact product readback
+on:
+  push:
+    branches: ["launch/dq250-exchange-wb-tilda-20261205"]
+    paths: [".github/workflows/dq250-exchange-readback-20261205.yml"]
+permissions: {contents: read}
+concurrency: {group: dq250-exchange-readback, cancel-in-progress: false}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [wb, tilda]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - name: Check Wildberries seller and public card
+        if: matrix.channel == 'wb'
+        env:
+          WB_WAREHOUSE_ID: ${{ secrets.WB_WAREHOUSE_ID }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: python scripts/dq250_exchange_readback_20261205.py wb
+      - name: Check exact public gallery on Tilda
+        if: matrix.channel == 'tilda'
+        run: python scripts/dq250_exchange_readback_20261205.py tilda
