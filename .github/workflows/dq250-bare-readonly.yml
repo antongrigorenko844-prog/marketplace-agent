@@ -37,43 +37,28 @@ jobs:
           if ym.get_business_id() != business:
               raise RuntimeError("Unexpected business")
           result = {}
-          for key, endpoint, body in [
-              ("stock", f"/v2/campaigns/{campaign}/offers/stocks", {"offerIds":[sku]}),
-              ("publication", f"/v2/campaigns/{campaign}/offers", {"offerIds":[sku]}),
-              ("card", f"/v2/businesses/{business}/offer-cards", {"offerIds":[sku]}),
-              ("price", f"/v2/businesses/{business}/offer-prices", {"offerIds":[sku]}),
-          ]:
-              code, data = ym._request("POST", endpoint, json_body=body)
-              result[key] = {"http":code, "result":data.get("result"), "errors":data.get("errors")}
-              print(key, json.dumps(result[key],ensure_ascii=False)[:3400])
-          def candidate(x):
-              txt=str(x).lower()
-              return ("мехатрон" in txt or "гидроблок" in txt) and any(term in txt for term in ["dq250","dq 250","02e","дк250"])
-          result["market_candidate_offers"] = [r for r in ym.get_all_offers() if candidate(r.get("name"))]
-          code, data = ym._request("POST",f"/v2/businesses/{business}/offer-mappings",json_body={"offerIds":[sku]})
-          rows=(data.get("result") or {}).get("offerMappings",[])
-          if code != 200 or len(rows)!=1:
-              raise RuntimeError("Market mapping read incomplete")
-          row=rows[0]["offer"]
-          view={k:row.get(k) for k in ("offerId","name","description","vendor","weightDimensions","pictures","condition")}
-          view["mapping"]=rows[0].get("mapping")
-          result["market_exact"]=view
-          print("YM_EXACT",json.dumps(view,ensure_ascii=False),flush=True)
-          print("YM_MATCHES",json.dumps(result["market_candidate_offers"],ensure_ascii=False)[:2400],flush=True)
-          all_ids=ozon.list_products()
-          active_rows=ozon.get_product_names()
-          if not all_ids or not active_rows:
-              raise RuntimeError("Ozon live catalog incomplete")
-          matches=[r for r in active_rows if candidate(r.get("name")) or r.get("offer_id")==sku]
-          exact=[r for r in all_ids if r.get("offer_id")==sku]
-          o={"catalog_count":len(all_ids),"catalog_names_checked":len(active_rows),"exact":exact,
-             "related":[{k:r.get(k) for k in ("offer_id","name","id","sku")} for r in matches]}
-          if exact:
-              info=ozon.get_product_info_list([sku]); p=ozon.get_prices_and_stocks([sku]); stocks=ozon.get_stocks([sku])
-              o["product_info"]=[{k:r.get(k) for k in ("id","sku","name","statuses","visible","errors")} for r in info]
-              o["price"]=[r.get("price") for r in p];o["stock"]=stocks
-          result["ozon"]=o
-          print("OZON_CURRENT",json.dumps(o,ensure_ascii=False),flush=True)
+          ids = ["02E927770AL",sku]
+          for key, endpoint in [("YM_MAPPINGS",f"/v2/businesses/{business}/offer-mappings"),("YM_CARDS",f"/v2/businesses/{business}/offer-cards"),("YM_SALES",f"/v2/campaigns/{campaign}/offers")]:
+              code, data = ym._request("POST",endpoint,json_body={"offerIds":ids})
+              if code!=200 or data.get("status")!="OK":raise ValueError((key,code))
+              data=data["result"]
+              if key=="YM_MAPPINGS":
+                  rows=[{"id":m["offer"].get("offerId"),"vendor":m["offer"].get("vendor"),"vendorCode":m["offer"].get("vendorCode"),"manufacturerCountries":m["offer"].get("manufacturerCountries"),"mapping":m.get("mapping"),"name":m["offer"].get("name")} for m in data["offerMappings"]]
+              elif key=="YM_CARDS":
+                  rows=[{k:r.get(k) for k in ("offerId","mapping","cardStatus","errors","warnings")} for r in data["offerCards"]]
+              else:
+                  rows=[{k:r.get(k) for k in ("offerId","status","errors","warnings")} for r in data["offers"]]
+              result[key]=rows
+              print(key,json.dumps(rows,ensure_ascii=False)[:6500],flush=True)
+          all_items=ozon.list_products()
+          known={r.get("offer_id") for r in all_items}
+          attrs=ozon.get_product_names([x for x in ids if x in known])
+          rows=[{"id":r.get("offer_id"),"sku":r.get("sku"),"name":r.get("name"),"attributes":[a for a in r.get("attributes",[]) if a.get("id") in (85,7236,7324,4389,9024)]} for r in attrs if r.get("offer_id") in ids]
+          schema=ozon.get_category_attributes(17028756,971100605)
+          result["oz_fields"]=[{k:a.get(k) for k in ("id","name","description","is_required")} for a in schema if a.get("id") in (85,7236)]
+          result["oz_items"]=rows
+          print("OZ_ITEMS",json.dumps(rows,ensure_ascii=False),flush=True)
+          print("OZ_FIELDS",json.dumps(result["oz_fields"],ensure_ascii=False),flush=True)
           Path("dq250-market-readback.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
           
           PY
