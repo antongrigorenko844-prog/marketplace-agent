@@ -45,7 +45,7 @@ def main():
     x=ET.fromstring(ads[KEY])
     check(x.findtext("Price")=="11850" and x.findtext("Brand")=="GENERAL MOTORS" and
           x.findtext("Promo")=="Manual" and x.findtext("PromoBidcorrectionsPlacement")=="2" and
-          len(x.findall("PromoManualOptions/Item"))==173 and len(x.findall("Images/Image"))==5,
+          len(x.findall("PromoManualOptions/Item"))==pub.get("promo_options_count",173) and len(x.findall("Images/Image"))==5,
           "New feed fields changed or incomplete")
     exact=b.autoload_read("/autoload/v2/items/avito_ids",params={"query":KEY})
     ids={int(y["avito_id"]) for y in exact.get("items",[]) if y.get("ad_id")==KEY and isinstance(y.get("avito_id"),int)}

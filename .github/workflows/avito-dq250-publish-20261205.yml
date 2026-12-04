@@ -1,0 +1,24 @@
+name: Publish owner-approved DQ250 and validate 6T30 regional coverage
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq250-publish-20261205.yml']
+permissions: {contents: write}
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - run: pip install -q -r requirements.txt pillow openpyxl
+      - run: python -m py_compile scripts/avito_dq250_publish_20261205.py scripts/avito_6t30_super_xl_20261205.py
+      - name: Publish only the requested DQ250 and an equivalent valid 6T30 regional map
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u -m scripts.avito_dq250_publish_20261205
