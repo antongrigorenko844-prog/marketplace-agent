@@ -1,0 +1,61 @@
+name: Market DQ200 Bosch availability and reconcile
+on:
+  push:
+    branches: [stock/dq200-bosch-yandex-20261205]
+    paths: ['.github/workflows/market-dq200-bosch-stock.yml']
+permissions: {contents: read}
+concurrency:
+  group: market-dq200-bosch-availability
+  cancel-in-progress: false
+jobs:
+  availability:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Verify existing exact Bosch listing and outstanding commitments
+        env:
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+        run: |
+          python -u - <<'PY'
+          import collections
+          import json
+          import yandex_market_client as ym
+
+          SKU = "0am325025x"
+          BIZ, CAM, WAREHOUSE = 194752944, 141377963, 1772205
+          assert ym.get_business_id() == BIZ
+          def read(path):
+              code,response = ym._request("POST",path,json_body={"offerIds":[SKU]})
+              assert code==200 and response["status"]=="OK", (code,response.get("errors"))
+              return response["result"]
+          m=read(f"/v2/businesses/{BIZ}/offer-mappings")["offerMappings"]
+          assert len(m)==1 and m[0]["offer"]["offerId"]==SKU
+          ms=m[0]["offer"]
+          assert "Bosch" in ms["name"] and "DQ200" in ms["name"] and "без электронной платы" in ms["description"]
+          print("IDENTITY",json.dumps({"name":ms["name"],"mapping":m[0]["mapping"],"archived":ms.get("archived")},ensure_ascii=False))
+          def stock():
+              return read(f"/v2/campaigns/{CAM}/offers/stocks")["warehouses"]
+          def status():
+              card=read(f"/v2/businesses/{BIZ}/offer-cards")["offerCards"][0]
+              sell=read(f"/v2/campaigns/{CAM}/offers")["offers"][0]
+              print("STATUS",json.dumps({"card":{k:card.get(k) for k in ("cardStatus","errors","warnings","mapping")},"sell":{k:sell.get(k) for k in ("offerId","status","errors","warnings")}},ensure_ascii=False))
+              return sell["status"]
+          initial=stock()
+          print("WAREHOUSE",json.dumps(initial,ensure_ascii=False))
+          status()
+          orders=ym.get_orders_since(29)
+          matching=collections.Counter()
+          for o in orders:
+              if o.get("fake"): continue
+              for it in o.get("items",[]):
+                  if it.get("offerId") == SKU:
+                      matching[o.get("status","unknown"),o.get("substatus","unknown")]+=int(it.get("count",0))
+          print("ORDER_COUNTS",json.dumps([{"status":k[0],"substatus":k[1],"qty":v} for k,v in matching.items()],ensure_ascii=False))
+          PY
