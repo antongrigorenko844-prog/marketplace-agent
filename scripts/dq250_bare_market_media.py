@@ -39,10 +39,10 @@ def main():
     if SKU != "dq250-02e-bez-platy" or ym.get_business_id() != BIZ:
         raise ValueError("Out of scope")
     before = offer()
-    if (before.get("name") != PRODUCT["title"] or get_price() != 29500 or
+    if (before.get("name") not in (PRODUCT["original_title"], PRODUCT["title"]) or get_price() != 29500 or
         before.get("description") not in (PRODUCT["original_description"], PRODUCT["description"])):
         raise ValueError("Product identity or terms differ")
-    req = {"offerId": SKU, "description": PRODUCT["description"], "condition": PRODUCT["market_condition"]}
+    req = {"offerId": SKU, "name": PRODUCT["title"], "description": PRODUCT["description"], "condition": PRODUCT["market_condition"]}
     media = PRODUCT["photos"]
     for item in media:
         url = item["url"]
