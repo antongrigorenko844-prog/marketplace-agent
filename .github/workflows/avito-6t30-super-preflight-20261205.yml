@@ -26,6 +26,7 @@ jobs:
           keys=('leoparts-avito-6t30-super-20261205-01','leoparts-avito-dq200-no-exchange-34900-20261203-01','dq250-02e-bez-platy')
           print('MISSING_CHECK_UTC',datetime.now(timezone.utc).isoformat())
           uid=av._request('GET','/core/v1/accounts/self',retries=1)['id']
+          seller_rows=b.listing_snapshot()
           for key in keys:
               try:
                   got=b.autoload_read('/autoload/v2/items/avito_ids',params={'query':key})
@@ -36,6 +37,10 @@ jobs:
                       if not ident:continue
                       live=av._request('GET',f'/core/v1/accounts/{uid}/items/{ident}/',retries=1)
                       print('MISSING_CORE',key,json.dumps({k:live.get(k) for k in ('id','title','price','status','url','vas')},ensure_ascii=False))
+                      print('MISSING_SELLER',key,json.dumps(seller_rows.get(ident),ensure_ascii=False))
+                      if key==keys[0]:
+                          bids=av._request('GET',f'/cpxpromo/1/getBids/{ident}',retries=1)
+                          print('MISSING_6T30_BIDS',json.dumps(bids,ensure_ascii=False))
               except Exception as ex: print('MISSING_BINDING_ERROR',key,json.dumps(b.read_error_details(ex),ensure_ascii=False))
           try:
               prof=b.autoload_read('/autoload/v2/profile')
