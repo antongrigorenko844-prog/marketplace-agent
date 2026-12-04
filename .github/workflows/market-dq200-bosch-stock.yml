@@ -58,4 +58,21 @@ jobs:
                   if it.get("offerId") == SKU:
                       matching[o.get("status","unknown"),o.get("substatus","unknown")]+=int(it.get("count",0))
           print("ORDER_COUNTS",json.dumps([{"status":k[0],"substatus":k[1],"qty":v} for k,v in matching.items()],ensure_ascii=False))
+          import requests
+          from html import unescape
+          import re
+          from urllib.parse import urlparse
+          for link in [
+              "https://market.yandex.ru/card/mekhatronik-dsg7-dq200-0am-s-novymi-solenoidami-bosch/4903580771?businessId=194752944",
+              "https://market.yandex.ru/product--mekhatronik-dsg7-dq200-0am-s-novymi-solenoidami-bosch/4903580770?sku=4903580771&businessId=194752944",
+          ]:
+              try:
+                  resp=requests.get(link,timeout=15,headers={"User-Agent":"Mozilla/5.0","Accept-Language":"ru-RU,ru;q=0.9"})
+                  title=re.search(r"<title[^>]*>([^<]*)</title>",resp.text,re.I)
+                  name=unescape(title.group(1)[:230]) if title else ""
+                  public=urlparse(resp.url)
+                  print("PUBLIC_LINK",resp.status_code,public.hostname,public.path,name)
+                  if "bosch" in name.casefold(): break
+              except requests.exceptions.RequestException as ex:
+                  print("PUBLIC_LINK_UNAVAILABLE",type(ex).__name__)
           PY
