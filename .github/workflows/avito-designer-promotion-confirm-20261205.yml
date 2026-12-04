@@ -1,0 +1,66 @@
+name: Verify current Avito native promotion services and last autoload results
+on:
+  push:
+    branches: [ops/avito-designer-gallery-20261205]
+    paths: ['.github/workflows/avito-designer-promotion-confirm-20261205.yml']
+permissions: {contents: read}
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Read active offers, native paid services, active CPX settings and public media
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,time,io,concurrent.futures as cf,hashlib,re
+          from urllib.request import urlopen,Request
+          from urllib.parse import urlparse
+          from xml.etree import ElementTree as ET
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient
+          c=StockClient()
+          def emit(k,x):print(k,json.dumps(x,ensure_ascii=False,separators=(',',':')),flush=True)
+          def safe(m,p,b=None):
+              for a in range(4):
+                  try:return c._request(m,p,b)
+                  except Exception as e:
+                      msg=str(e)
+                      if a==3 or not ('429' in msg or 'transport' in msg or '50' in msg):raise
+                      time.sleep(3*(a+1))
+          base={}
+          for page in range(1,100):
+              q=safe('GET',f'/core/v1/items?per_page=25&page={page}&status=active');batch=q.get('resources') or q.get('items') or []
+              for r in batch:
+                  if r.get('status')=='active':base[r['id']]=r
+              if len(batch)<25:break
+          emit('TOTAL',len(base))
+          ids=list(base)
+          services={}
+          for n in range(0,len(ids),75):
+              q=safe('POST','/promotion/v1/items/services/get',{'itemIds':ids[n:n+75]})
+              for v in q.get('items',[]):
+                  if v.get('services'):services[v.get('itemId')]=v['services']
+              if q.get('errors'):emit('SERVICE_ERRORS',q['errors'])
+          emit('MODERN',services)
+          try:
+              q=safe('POST','/autostrategy/v1/campaigns',{'page':1,'perPage':100})
+              emit('AGENCY_CAMPAIGNS',{'keys':list(q),'count':len(q.get('campaigns') or []),'safe_sample':[{k:v for k,v in r.items() if k in ('status','id','itemIds','active')} for r in (q.get('campaigns') or [])[:10]]})
+          except Exception as e:emit('AGENCY_STATUS',str(e))
+          known={str(x) for x in (8312205273,8477970233,8580863654,8608623767)}
+          try:
+              rep=safe('GET','/autoload/v2/reports?per_page=2')
+              for rr in rep.get('reports',[])[:2]:
+                  rid=rr.get('id') or rr.get('report_id') or rr.get('upload_id')
+                  if not rid:continue
+                  qq=safe('GET',f'/autoload/v2/reports/{rid}/items?page=0&per_page=200')
+                  for z in qq.get('items',[]):
+                      if str(z.get('avito_id')) in known:
+                          emit('CURRENT_IMPORT',[rid,z.get('avito_id'),z.get('section'),[(x.get('code'),str(x.get('title',''))[:120]) for x in z.get('messages',[])]] )
+          except Exception as e:emit('REPORT_STATUS',str(e))
+          PY
