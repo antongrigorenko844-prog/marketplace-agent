@@ -27,7 +27,7 @@ jobs:
           from avito_stock_client import StockClient
           c = StockClient()
           ids = {'8425207775'}
-          skus = {'6t30', '6t30-solenoids-gen2'}
+          skus = {'6t30', '6t30-solenoids-gen2', '6t30-tcm-gen2'}
           def read(path, **params):
               for attempt in range(4):
                   try:
@@ -54,7 +54,7 @@ jobs:
                       total += len(batch)
                       for row in batch:
                           title = str(row.get('title') or '').lower().replace('т', 't').replace(' ', '')
-                          if str(row.get('id')) in ids or ('соленоид' in title and any(name in title for name in ('6t30','6t40','6t45','6t50'))):
+                          if str(row.get('id')) in ids or any(name in title for name in ('6t30','6t40','6t45','6t50')):
                               emit('offer', {k:row.get(k) for k in ['id','title','price','status','url']})
                       if len(batch)<25: break
                   emit('total',[status,total])
