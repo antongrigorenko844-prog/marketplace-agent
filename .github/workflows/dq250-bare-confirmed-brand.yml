@@ -1,0 +1,60 @@
+name: DQ250 Market owner-confirmed unbranded listing
+on:
+  push:
+    branches: [launch/dq250-exchange-ozon-ym-20261205]
+    paths: ['.github/workflows/dq250-bare-confirmed-brand.yml']
+permissions: {contents: read}
+concurrency:
+  group: dq250-bare-exchange-market
+  cancel-in-progress: false
+jobs:
+  vendor:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Set only the brand field and verify the underlying offer
+        env:
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+        run: |
+          python -u - <<'PY'
+          import json
+          import time
+          import yandex_market_client as ym
+
+          sku = "dq250-02e-bez-platy"
+          business = 194752944
+          assert ym.get_business_id() == business
+          mappings = f"/v2/businesses/{business}/offer-mappings"
+          def request(path, payload):
+              code, response = ym._request("POST", path, json_body=payload)
+              assert code == 200 and response.get("status") == "OK", (code, response.get("errors"))
+              return response.get("result", {})
+          def get_offer():
+              entries = request(mappings, {"offerIds": [sku]})["offerMappings"]
+              assert len(entries) == 1 and entries[0]["offer"]["offerId"] == sku
+              return entries[0]["offer"]
+          before = get_offer()
+          assert before.get("vendor") in (None, "", "Нет бренда")
+          if before.get("vendor") != "Нет бренда":
+              result = request(mappings + "/update", {"offerMappings": [{"offer": {"offerId": sku, "vendor": "Нет бренда"}}]})
+              print("VENDOR_UPDATE", json.dumps(result, ensure_ascii=False)[:1000])
+          for attempt in range(8):
+              after = get_offer()
+              if after.get("vendor") == "Нет бренда":
+                  break
+              time.sleep(2)
+          assert after.get("vendor") == "Нет бренда"
+          preserved = ["name", "description", "basicPrice", "pictures", "weightDimensions", "condition", "commodityCodes", "certificates", "marketCategoryId"]
+          assert all(before.get(k) == after.get(k) for k in preserved)
+          print("VENDOR_VERIFIED", after["vendor"], after.get("name"), "content preserved", preserved)
+          for label, path, key in [("CARD",f"/v2/businesses/{business}/offer-cards","offerCards"),("STORE","/v2/campaigns/141377963/offers","offers")]:
+              item=request(path,{"offerIds":[sku]})[key][0]
+              print(label, json.dumps({k:item.get(k) for k in ("offerId","cardStatus","status","errors","warnings","mapping")},ensure_ascii=False))
+          PY
