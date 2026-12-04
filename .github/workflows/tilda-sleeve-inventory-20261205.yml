@@ -1,0 +1,123 @@
+name: Verify LEOPARTS sleeve quantities on Tilda
+on:
+  push:
+    branches: ['ops/tilda-sleeve-1-20261205']
+    paths: ['.github/workflows/tilda-sleeve-inventory-20261205.yml']
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  tilda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Clamp the six identified offers to counted stock and verify public quantities
+        env:
+          TILDA_COMMERCEML_URL: ${{ secrets.TILDA_COMMERCEML_URL }}
+          TILDA_COMMERCEML_USER: ${{ secrets.TILDA_COMMERCEML_USER }}
+          TILDA_COMMERCEML_PASSWORD: ${{ secrets.TILDA_COMMERCEML_PASSWORD }}
+        run: |
+          python -u - <<'PY'
+          from decimal import Decimal
+          import json
+          import os
+          import time
+          import xml.etree.ElementTree as ET
+          from openpyxl import load_workbook
+          from kits import load_bom
+          from scripts.leoparts_direct_operation_nov21 import site_records
+          from scripts.tilda_price_pipeline_v1 import STABLE_FIELDS
+          import tilda_commerceml as tc
+          
+          SLEEVE = "0am325025D"
+          UID = {
+              SLEEVE: "731536345633",
+              "0am325025u": "646625764263",
+              "0am325025z": "326440620133",
+              "0am325091e-set": "652485070143",
+              "0am325091f-set": "563938649593",
+              "vtulki-shtokov-2sht": "240012566993",
+          }
+          expected = {sku: 1 if sku in (SLEEVE,"0am325025u","0am325025z") else 0 for sku in UID}
+          with open("data/ozon_catalog.xlsx","rb") as f:
+              book=load_workbook(f,read_only=True,data_only=True)
+              levels={r[0]:r[7] for r in book.active.iter_rows(min_row=2, values_only=True)}
+              book.close()
+          assert all(levels.get(s)==q for s,q in expected.items()), "Canonical availability changed since sleeve count; stop."
+          for sku,parts in load_bom(strict=True).items():
+              if any(c==SLEEVE for c,n in parts):
+                  assert sku in expected and min(int(levels[c])//n for c,n in parts)==expected[sku]
+          
+          def q(row):
+              if 'quantity' not in row: raise ValueError("Quantity field missing for "+str(row.get("uid")))
+              val=row["quantity"]
+              if val in (None,""): return None
+              num=Decimal(str(val))
+              assert num.is_finite() and num >= 0 and num==int(num)
+              return int(num)
+          
+          def inspect(records):
+              assert len(records)>100
+              read={}
+              for sku,uid in UID.items():
+                  possible=[key for key,row in records.items() if row.get("sku")==sku or row.get("externalid", row.get("external_id"))==sku]
+                  assert possible==[uid], (sku,possible)
+                  row=records[uid]
+                  assert row["sku"]==sku and row.get("externalid",row.get("external_id"))==sku
+                  ed=row.get("editions") or []
+                  assert len(ed)<=1 and all(str(x.get("uid"))==uid and x.get("sku")==sku for x in ed)
+                  vals=[q(row)]+[q(x) for x in ed]
+                  assert len(set(vals))==1, (sku,vals)
+                  read[sku]=vals[0]
+              return read
+          
+          def content_fingerprint(record):
+              keep={k:record.get(k) for k in (*STABLE_FIELDS,"price") if k not in ('quantity','inv')}
+              keep["editions"]=[{k:x.get(k) for k in ("uid","sku","externalid","price","priceold","title","img","options")} for x in record.get("editions") or []]
+              return keep
+          
+          before=site_records()
+          old=inspect(before)
+          print("SLEEVE_SITE_INITIAL",json.dumps(old,sort_keys=True),flush=True)
+          wants={sku:cap if old[sku] is None else min(old[sku],cap) for sku,cap in expected.items()}
+          change={sku:q for sku,q in wants.items() if old[sku]!=q}
+          if change:
+              items=[dict(id=sku,title=before[UID[sku]]["title"],price=None,qty=count) for sku,count in change.items()]
+              offers=ET.fromstring(tc.build_offers_xml(items))
+              package=offers.find("ПакетПредложений")
+              package.set("СодержитТолькоИзменения","true")
+              package.remove(package.find("ТипыЦен"))
+              imported=ET.Element("КоммерческаяИнформация",offers.attrib)
+              cat=ET.SubElement(imported,"Каталог",{"СодержитТолькоИзменения":"true"})
+              ET.SubElement(cat,"Ид").text=tc.CATALOG_ID
+              ET.SubElement(cat,"ИдКлассификатора").text=tc.CLASSIFIER_ID
+              products=ET.SubElement(cat,"Товары")
+              for item in items:
+                  prod=ET.SubElement(products,"Товар")
+                  for name,value in (("Ид",item["id"]),("Артикул",item["id"]),("Наименование",item["title"])):
+                      ET.SubElement(prod,name).text=value
+              assert {e.findtext("Ид"):int(e.findtext("Количество")) for e in offers.findall(".//Предложение")}==change
+              for tag in ("Цена","Цены","Картинка","Описание","ПометкаУдаления"):
+                  assert offers.find(".//"+tag) is None and imported.find(".//"+tag) is None
+              xml=lambda e: ET.tostring(e,encoding="utf-8",xml_declaration=True).decode()
+              fresh=site_records()
+              assert inspect(fresh)==old and all(content_fingerprint(before[uid])==content_fingerprint(fresh[uid]) for uid in UID.values()),"Storefront changed during snapshot"
+              status=tc.push(os.environ["TILDA_COMMERCEML_URL"],os.environ["TILDA_COMMERCEML_USER"],
+                             os.environ["TILDA_COMMERCEML_PASSWORD"],xml(imported),xml(offers),timeout=70)
+              assert any(l.startswith("import offers0_1.xml: success") for l in status), "No stock upload receipt"
+              print("SLEEVE_SITE_SUBMITTED",json.dumps(change,sort_keys=True),flush=True)
+          for i in range(8):
+              after=site_records()
+              read=inspect(after)
+              assert all(content_fingerprint(before[uid])==content_fingerprint(after[uid]) for uid in UID.values()),"Unexpected product metadata difference"
+              print("SLEEVE_SITE_READBACK",json.dumps(read,sort_keys=True),flush=True)
+              if all(isinstance(read[s],int) and read[s]<=wants[s] for s in UID):
+                  print("SLEEVE_SITE_VERIFIED",json.dumps(read,sort_keys=True),flush=True)
+                  break
+              time.sleep(7)
+          else: raise RuntimeError("Public quantity still differs")
+          PY
