@@ -1,10 +1,10 @@
 {
-  "draft_status": "awaiting_brand_and_part_number",
+  "draft_status": "unpublished_awaiting_manufacturer_part_number_or_confirmation_none",
   "items": [
     {
       "offer_id": "dq250-02e-bez-platy",
       "name": "Мехатроник DSG6 DQ250 02E",
-      "price": "29500",
+      "price": "68850",
       "currency_code": "RUB",
       "weight": 8000,
       "weight_unit": "g",
@@ -35,6 +35,16 @@
               "value": "Мехатроник без электронной платы — 1 шт."
             }
           ]
+        },
+        {
+          "id": 85,
+          "complex_id": 0,
+          "values": [
+            {
+              "dictionary_value_id": 126745801,
+              "value": "Нет бренда"
+            }
+          ]
         }
       ],
       "width": 250,
@@ -47,8 +57,7 @@
     }
   ],
   "missing_inputs": [
-    "actual product brand (or explicitly unbranded)",
-    "manufacturer part number for the supplied hydraulic unit"
+    "Manufacturer part number for this DQ250 hydraulic unit, or confirmation that this unit has no manufacturer part number. Ozon attribute 7236 permits the seller code in the latter case."
   ],
   "category_source": "Seller catalogue, same DQ250 mechatronic type 17028756/971100605; only the category and type are taken from the with-board reference",
   "required_category_attributes": [
@@ -59,5 +68,14 @@
     22232
   ],
   "condition": "восстановленный",
-  "physical_stock_confirmed": 10
+  "physical_stock_confirmed": 10,
+  "ozon_price_reference": {
+    "offer_id": "0am325025H",
+    "seller_product_id": 3171023605,
+    "sku": 3190533531,
+    "field": "/v5/product/info/prices → price.price",
+    "amount_rub": 68850,
+    "checked_at_utc": "2026-12-04T18:11:03Z",
+    "evidence": "https://github.com/antongrigorenko844-prog/marketplace-agent/actions/runs/47394862673"
+  }
 }
