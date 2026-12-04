@@ -1,0 +1,178 @@
+name: LEOPARTS search queries and current exclusions 2026-12-04
+on:
+  push:
+    branches: [audit/direct-search-20261204]
+    paths: ['.github/workflows/direct-query-review-20261204.yml']
+permissions: {contents: read}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: LIVE READ ONLY Yandex Direct campaign, queries, targeting, protected phrases
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: |
+          python - <<'PY'
+          import os,json,re,sys,time,collections,decimal,hashlib
+          from datetime import datetime,timedelta,timezone
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          sys.path.insert(0,'.github/scripts')
+          import direct_preflight_20261120 as api
+          import direct_performance_deep_20261125 as deep
+          CID=716316525
+          OUT=Path('data/direct_search_review_20261204.json')
+          today=datetime.now(ZoneInfo('Europe/Moscow')).date()
+          start=today-timedelta(days=6)
+          api.ALLOWED=('campaigns','adgroups','keywords','ads','reports')
+          deep.CID=CID
+          doc={'campaign_id':CID,'mode':'read_only','mutations':0,'checked_utc':datetime.now(timezone.utc).isoformat(),
+               'dates_msk':{'from':start.isoformat(),'to':today.isoformat(),'incomplete_today':True},
+               'sections':{},'errors':{}}
+          def save():
+            OUT.write_text(json.dumps(doc,ensure_ascii=False,indent=2,default=str)+'\n')
+            print('DIRECT_SEMANTIC_AUDIT',json.dumps({'status':doc.get('status'),'sections':list(doc['sections']),'errors':doc['errors']},ensure_ascii=False)[:1600],flush=True)
+          def section(key,run):
+            try:doc['sections'][key]={'status':'ok','result':run()}
+            except Exception as e:doc['errors'][key]=api.scrub(e);doc['sections'][key]={'status':'error','error':api.scrub(e)}
+            save()
+          def num(x):
+            if x in (None,'','--','-'):return 0.
+            try:return float(str(x).replace(',','.'))
+            except ValueError:return 0.
+          def tokens(text):
+            return re.findall(r'[a-zа-яё0-9]+',re.sub(r'[+"!\[\](){}]',' ',str(text).lower()))
+          def simple_overlap(neg,search):
+            # Approximation only. Real Direct operators/morphology/lemmas differ.
+            n=tokens(neg);q=tokens(search)
+            if not n:return False
+            count=collections.Counter(q)
+            if any(count[t]<c for t,c in collections.Counter(n).items()):return False
+            # for exact quoted negatives, token count must match
+            return not ('"' in neg and len(q)!=len(n))
+          camp=None;groups=[];keywords=[];ads=[]
+          def campaign():
+            global camp
+            camp=api.campaign()
+            ns=(camp.get('NegativeKeywords') or {}).get('Items') or []
+            return {'id':camp.get('Id'),'name':camp.get('Name'),'state':camp.get('State'),
+                    'status':camp.get('Status'),'type':camp.get('Type'),
+                    'campaign_negatives':ns,'campaign_negatives_count':len(ns),'campaign_negatives_sha256':hashlib.sha256(json.dumps(ns,ensure_ascii=False).encode()).hexdigest(),
+                    'campaign_negatives_char_length':len(''.join(ns)),
+                    'latest_three_present':{t:t in ns for t in ['"куплю платы"','"клонирование платы 0am"','"шкода йети мехатроник что это"']},
+                    'hydro_negative_rows':[x for x in ns if re.search(r'гидроаккумулятор|гидроплит|аккумулятор давления',x,re.I)],
+                    'service_rules_sample':[x for x in ns if re.search(r'ремонт мехатроник|диагностика мехатроник|клон|прошив',x,re.I)][:30],
+                    'dangerously_generic_unquoted':[x for x in ns if not x.startswith('"') and (len(tokens(x))<=1 or x in ('плата','мехатроник','купить','соленоид','гидроблок','запчасти','гидроаккумулятор'))][:45],
+                    'original_2dec_negative_mutation_diff':0}
+          section('campaign',campaign)
+          def inv():
+            nonlocal_dummy=None
+            global groups,keywords,ads
+            groups=api.groups()
+            keywords=api.keywords()
+            ads=api.get('ads',{'SelectionCriteria':{'CampaignIds':[CID]},
+                 'FieldNames':['Id','CampaignId','AdGroupId','Type','State','Status'],
+                 'Page':{'Limit':1000}},'Ads')
+            by_group=collections.defaultdict(list)
+            for x in keywords:by_group[x.get('AdGroupId')].append(x)
+            adg=collections.defaultdict(list)
+            for x in ads:adg[x.get('AdGroupId')].append(x)
+            out=[]
+            for g in groups:
+              neg=(g.get('NegativeKeywords') or {}).get('Items') or []
+              ks=by_group[g['Id']]
+              out.append({'group_id':g['Id'],'group_name':g['Name'],'group_status':g.get('Status'),
+                 'negative_count':len(neg),'group_negatives':neg,'manual_keys':sum(k.get('Keyword')!='---autotargeting' for k in ks),
+                 'autotargeting':sum(k.get('Keyword')=='---autotargeting' for k in ks),
+                 'ads':len(adg[g['Id']]),'active_ads':sum(x.get('State')=='ON' for x in adg[g['Id']]),
+                 'keys_with_inline_minus':[{'id':k['Id'],'keyword':k['Keyword']} for k in ks if ' -' in k.get('Keyword','')][:12],
+                 'sample_keywords':[{'id':k['Id'],'keyword':k['Keyword'],'state':k.get('State'),'serving':k.get('ServingStatus')} for k in ks if k.get('Keyword')!='---autotargeting']})
+            return {'groups':out,'manual_keyword_count':sum(x.get('Keyword')!='---autotargeting' for x in keywords),
+                    'autotargeting_condition_count':sum(x.get('Keyword')=='---autotargeting' for x in keywords),
+                    'keywords_total':len(keywords),'ads_total':len(ads),
+                    'all_inline_minus':[{'id':k['Id'],'group_id':k['AdGroupId'],'keyword':k['Keyword']} for k in keywords if ' -' in k.get('Keyword','')][:60]}
+          section('inventory',inv)
+          def reports():
+            queried=[];chunks=[];errs=[]
+            for lo,hi in [(start,today-timedelta(days=3)),(today-timedelta(days=2),today)]:
+              if lo>hi:continue
+              try:
+                r=deep.report(lo,hi,'SEARCH_QUERY_PERFORMANCE_REPORT',
+                  ['Date','CampaignId','AdGroupId','Query','CriterionType','MatchedKeyword','Impressions','Clicks','Cost','Conversions'],
+                  'semantics-'+lo.isoformat())
+                queried.extend(r)
+                chunks.append({'from':lo.isoformat(),'to':hi.isoformat(),'rows':len(r)})
+              except Exception as ex:errs.append({'from':lo.isoformat(),'to':hi.isoformat(),'error':api.scrub(ex)})
+            groups_byid={g.get('Id'):g.get('Name') for g in groups}
+            paid=[q for q in queried if num(q.get('Cost'))>0 or num(q.get('Clicks'))>0]
+            overall=lambda arr:{'cost_rub':round(sum(num(x.get('Cost')) for x in arr),2),
+                                'clicks':int(sum(num(x.get('Clicks')) for x in arr)),
+                                'impressions':int(sum(num(x.get('Impressions')) for x in arr)),
+                                'conversions_reported':round(sum(num(x.get('Conversions')) for x in arr),2)}
+            buckets=collections.defaultdict(list)
+            for x in paid:buckets[(x.get('Query'),x.get('AdGroupId'),x.get('CriterionType'))].append(x)
+            ranked=[]
+            for (q,g,c),items in buckets.items():
+                ranked.append({'query':q,'group_id':g,'group':groups_byid.get(int(g)) if str(g).isdigit() else None,
+                               'criterion_type':c,'matched_keywords':list(dict.fromkeys(x.get('MatchedKeyword') for x in items)),
+                               'dates':sorted({x.get('Date') for x in items}),**overall(items)})
+            ranked.sort(key=lambda x:(-x['cost_rub'],-x['clicks'],x['query']))
+            byday={}
+            for date in sorted({x['Date'] for x in queried}):byday[date]=overall([x for x in paid if x['Date']==date])
+            bycrit={}
+            for typ in sorted({x.get('CriterionType','') for x in paid}):bycrit[typ]=overall([x for x in paid if x.get('CriterionType','')==typ])
+            bygroup={}
+            for g in groups:
+                ss=[x for x in paid if str(x.get('AdGroupId'))==str(g['Id'])]
+                bygroup[str(g['Id'])]={'name':g['Name'],**overall(ss)}
+            never_commercial=re.compile(r'(?:^|\W)(?:форум|скачать|прошивк|мануал|своими руками|видео|обучение|вакансии|работа|как разобрать|сколько масла|замена масла|как снять|как установить|цена ремонта|устройство|схема|болезни|отзывы)(?:\W|$)',re.I)
+            unrelated=re.compile(r'купить машину|дром запчасти|автозапчасти [а-я]+|контрактные запчасти|плата ноутбук|автосалон|коробка [а-я ]*в сборе',re.I)
+            flagged=[{'reason':'informational_or_service','row':x} for x in ranked if never_commercial.search(x['query'])]
+            flagged +=[{'reason':'possible_unrelated','row':x} for x in ranked if unrelated.search(x['query']) and x not in [z['row'] for z in flagged]]
+            flagged.sort(key=lambda x:-x['row']['cost_rub'])
+            protected=[
+                'гидроаккумулятор мехатроник дсг7 усиленный',
+                'гидроаккумулятор мехатроник дсг 7 усиленный',
+                'мехатроник dq200 купить','мехатроник dq200 с платой купить','мехатроник dq200 без платы купить',
+                'купить плату мехатроника 0am927769k','купить плату мехатроника 0am927769f',
+                'плата мехатроника dq200 купить','гидроплита мехатроника dq200 купить','шток мехатроника dq200 купить']
+            campneg=(camp.get('NegativeKeywords') or {}).get('Items') or []
+            collisions=[]
+            for q in protected:
+                c=[n for n in campneg if simple_overlap(n,q)]
+                dg=[{'group_id':g['Id'],'group':g['Name'],'negative':n}
+                    for g in groups for n in ((g.get('NegativeKeywords') or {}).get('Items') or []) if simple_overlap(n,q)]
+                collisions.append({'query':q,'campaign_possible_collision':c[:15],
+                      'group_possible_collision':dg[:12],'heuristic_only':True})
+            return {'date_window':{'from':start.isoformat(),'to':today.isoformat()},
+                    'chunks':chunks,'errors':errs,'coverage_complete':not errs,
+                    'rows_total':len(queried),'paid_rows':len(paid),'unique_paid_queries':len({x['Query'] for x in paid}),
+                    'sum_paid':overall(paid),'by_date':byday,'by_targeting':bycrit,'by_group':bygroup,
+                    'daily_raw':queried,'most_expensive_queries':ranked,'suspect_paid_queries':flagged,
+                    'protected_query_lexical_screen':collisions,
+                    'note':'Lexical overlap is not exact Yandex Direct matching; negative phrases do not prove blocked impressions.'}
+          section('search_queries',reports)
+          def campaign_daily():
+            r=deep.report(start,today,'CAMPAIGN_PERFORMANCE_REPORT',
+              ['Date','CampaignId','Impressions','Clicks','Cost','Conversions'],'summary')
+            return {'rows':r}
+          section('campaign_day_performance',campaign_daily)
+          doc['status']='complete' if not doc['errors'] else 'partial'
+          doc['finished_utc']=datetime.now(timezone.utc).isoformat()
+          save()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: direct-search-review-${{ github.run_id }}
+          path: data/direct_search_review_20261204.json
+          if-no-files-found: error
+          retention-days: 14
