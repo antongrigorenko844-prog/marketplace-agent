@@ -1,0 +1,34 @@
+name: DQ250 board-free exchange gallery WB and Tilda
+on:
+  push:
+    branches: ["launch/dq250-exchange-wb-tilda-20261205"]
+    paths: [".github/workflows/dq250-exchange-wb-tilda-media.yml"]
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [wb, tilda]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - name: Publish or verify one DQ250 card on Wildberries
+        if: matrix.channel == 'wb'
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          WB_WAREHOUSE_ID: ${{ secrets.WB_WAREHOUSE_ID }}
+        run: python scripts/dq250_exchange_media_wb_tilda.py wb ${{ github.run_attempt == 1 && 'apply' || 'verify' }}
+      - name: Publish or verify one DQ250 card on Tilda
+        if: matrix.channel == 'tilda'
+        env:
+          TILDA_COMMERCEML_URL: ${{ secrets.TILDA_COMMERCEML_URL }}
+          TILDA_COMMERCEML_USER: ${{ secrets.TILDA_COMMERCEML_USER }}
+          TILDA_COMMERCEML_PASSWORD: ${{ secrets.TILDA_COMMERCEML_PASSWORD }}
+        run: python scripts/dq250_exchange_media_wb_tilda.py tilda ${{ github.run_attempt == 1 && 'apply' || 'verify' }}
