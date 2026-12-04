@@ -1,0 +1,65 @@
+name: Match bare DQ250 to the standard DQ200 price on Yandex Market
+on:
+  push:
+    branches: [launch/dq250-exchange-ozon-ym-20261205]
+    paths: ['.github/workflows/dq250-bare-market-price.yml']
+permissions: {contents: read}
+concurrency:
+  group: dq250-bare-exchange-market
+  cancel-in-progress: false
+jobs:
+  price:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Set and verify the seller price of the bare DQ250
+        env:
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+        run: |
+          python -u - <<'PY'
+          import json
+          import time
+          import yandex_market_client as ym
+
+          source = "0am325025H"
+          target = "dq250-02e-bez-platy"
+          business = 194752944
+          campaign = 141377963
+          assert ym.get_business_id() == business
+          def api(path, payload):
+              code, result = ym._request("POST", path, json_body=payload)
+              assert code == 200 and result.get("status") == "OK" and not result.get("errors"), (code, result)
+              return result.get("result", {})
+          def prices(path):
+              return {i["offerId"]:i["price"] for i in api(path,{"offerIds":[source,target]})["offers"]}
+          account=f"/v2/businesses/{business}/offer-prices"
+          shop=f"/v2/campaigns/{campaign}/offer-prices"
+          before_b, before_c = prices(account), prices(shop)
+          baseline = before_c[source]["value"]
+          assert baseline == 68850 and before_b[source]["value"] == baseline
+          assert all(x[target]["value"] in (29500, baseline) for x in [before_b, before_c])
+          listing=api(f"/v2/businesses/{business}/offer-mappings",{"offerIds":[target]})["offerMappings"][0]["offer"]
+          assert listing["vendor"]=="Нет бренда" and "на обмен" in listing["description"] and "Электронная плата в комплект не входит" in listing["description"]
+          if before_b[target]["value"] != baseline:
+              update=api(account+"/updates",{"offers":[{"offerId":target,"price":{"value":baseline,"currencyId":"RUR"}}]})
+              print("BUSINESS_UPDATE",update,flush=True)
+          if prices(shop)[target]["value"] != baseline:
+              qty,failed=ym.update_prices({target:(baseline,None)},single_attempt=True)
+              assert qty==1 and not failed, (qty, failed)
+          for i in range(10):
+              after_b,after_c=prices(account),prices(shop)
+              if after_b[target]["value"]==after_c[target]["value"]==baseline:break
+              time.sleep(3)
+          assert after_b[target]["value"]==after_c[target]["value"]==baseline
+          print("PRICES_VERIFIED",source,before_c[source],target,after_b[target],after_c[target],flush=True)
+          for label,path,key in [("CARD",f"/v2/businesses/{business}/offer-cards","offerCards"),("STORE",f"/v2/campaigns/{campaign}/offers","offers")]:
+              item=api(path,{"offerIds":[target]})[key][0]
+              print(label,json.dumps({k:item.get(k) for k in ("cardStatus","status","mapping","warnings","errors")},ensure_ascii=False))
+          PY
