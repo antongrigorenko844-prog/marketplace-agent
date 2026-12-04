@@ -37,62 +37,10 @@ jobs:
                       time.sleep(4 * (attempt + 1))
           def emit(k, v):
               print('OBS', k, json.dumps(v, ensure_ascii=False, separators=(',',':')), flush=True)
-          from urllib.request import Request, urlopen
-          from urllib.parse import quote
-          import re
-          def get_docs(path):
-              assert path.startswith('/autoload/v1/user-docs/')
-              with urlopen(Request('https://api.avito.ru'+path,headers={'Authorization':'Bearer '+c._token}),timeout=40) as response:
-                  return json.load(response)
-          tree=get_docs('/autoload/v1/user-docs/tree')
-          emit('tree_shape',list(tree)[:18] if isinstance(tree,dict) else type(tree[0]).__name__)
-          def walk(val):
-              if isinstance(val,list):
-                  for child in val:
-                      yield from walk(child)
-              elif isinstance(val,dict):
-                  yield val
-                  for child in val.values():
-                      if isinstance(child,(dict,list)):
-                          yield from walk(child)
-          from urllib.parse import urlsplit
-          from urllib.request import HTTPRedirectHandler, build_opener
-          class AuthSafe(HTTPRedirectHandler):
-              def redirect_request(self, req, fp, code, msg, headers, newurl):
-                  redirected=super().redirect_request(req, fp, code, msg, headers, newurl)
-                  if redirected is not None and urlsplit(newurl).netloc != 'api.avito.ru':
-                      redirected.remove_header('Authorization')
-                  return redirected
-          opener=build_opener(AuthSafe())
-          def trace(node,trail):
-              if isinstance(node,list):
-                  for v in node: yield from trace(v,trail)
-              elif isinstance(node,dict):
-                  route=trail + [str(node.get('name',''))]
-                  if node.get('name')=='Трансмиссия и привод': yield (route,node.get('slug'))
-                  for v in node.values():
-                      if isinstance(v,(dict,list)):yield from trace(v,route)
-          for route,slug in trace(tree,[]):
-              emit('trail',[route,slug])
-              if not any('для автомобилей' in s.lower() for s in route): continue
-              fields=get_docs('/autoload/v1/user-docs/node/'+quote(str(slug),safe='')+'/fields')
-              emit('official_node',fields.get('node'))
-              rows=fields['fields']
-              emit('official_tags',[f.get('tag') for f in rows])
-              for f in rows:
-                  if f.get('tag') not in ('Brand','Originality','OEM','MultiItem','MultiItemName'):continue
-                  emit('official_field',f)
-                  if f['tag']!='Brand':continue
-                  u=f['content'][0]['values_link_json']
-                  assert urlsplit(u).netloc=='api.avito.ru'
-                  with opener.open(Request(u,headers={'Authorization':'Bearer '+c._token}),timeout=40) as rr:
-                      values=json.load(rr)
-                  def strings(z):
-                      if isinstance(z,str):yield z
-                      elif isinstance(z,dict):
-                          for v in z.values():yield from strings(v)
-                      elif isinstance(z,list):
-                          for v in z:yield from strings(v)
-                  terms=list(strings(values)); relevant = [v for v in terms if re.search(r'без бренд|без произв|^нет бренд|неизвестн|без марк|no.?name|^unbranded$|^друг.+$|^универсальн.+$|^leoparts$|^general motors$|^gm$|^не указан',v.lower())]
-                  emit('brand_catalog_matches',[len(terms),relevant])
+          for aid in (8425207775,4125257871,3964915138):
+              detail=read(f'/core/v1/accounts/{c._account}/items/{aid}/')
+              print('DETAIL',aid, sorted(detail.keys()),flush=True)
+              for k in ('title','description','params','parameters','item_params','characteristics','partNumber','vendorCode','brand','oem','images'):
+                  if k in detail:
+                      print('PRODUCT',aid,k,json.dumps(detail[k],ensure_ascii=False)[:2500],flush=True)
           PY
