@@ -1,0 +1,87 @@
+name: Apply one-time zero availability to four identified Avito bushing pair listings
+on:
+  push:
+    branches: [ops/avito-bushing-feed-stocktake-20261205]
+    paths: ['.github/workflows/avito-bushing-zero-20261205.yml']
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  zero:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Verify owner scope, set four pair quantities to zero and read back each
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,hashlib,time
+          from pathlib import Path
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient
+          ids={8345137262:'0am325091e-set',8415982473:'0am325091f-set',8349295933:'vtulki-shtokov-2sht',4125069388:None}
+          want={'0am325025D':1,'0am325025u':1,'0am325025z':1,'0am325091e-set':0,'0am325091f-set':0,'vtulki-shtokov-2sht':0}
+          def require(cond,msg):
+              if not cond:raise ValueError(msg)
+          for name,col in [('master_control.xlsx',9),('ozon_catalog.xlsx',7)]:
+              b=load_workbook(Path('data')/name,data_only=True,read_only=True)
+              sheet=b['Товары'] if name=='master_control.xlsx' else b.active
+              values={r[0]:r[col] for r in sheet.values if r[0] in want}
+              require(values==want,'Recount changed')
+              b.close()
+          index=json.loads(Path('data/avito_legacy_catalog_candidates_20261124.json').read_bytes())
+          def dicts(o):
+              if isinstance(o,dict):
+                  yield o
+                  for v in o.values():yield from dicts(v)
+              if isinstance(o,list):
+                  for v in o:yield from dicts(v)
+          proof=[r for r in dicts(index) if r.get('avito_id')==4125069388 and r.get('owner_confirmed_related_master_skus')==['vtulki-shtokov-2sht'] and r.get('owner_information_status')=='composition_verified_from_user_description']
+          require(len(proof)==1,'Owner mapping unavailable')
+          c=StockClient()
+          def detail(i):
+              return c._request('GET',f'/core/v1/accounts/{c._account}/items/{i}/')
+          def stock(i):
+              res=c._request('POST','/stock-management/1/info',{'item_ids':[i],'strong_consistency':True}).get('stocks',[])
+              require(len(res)==1 and res[0].get('item_id')==i,'Stock readback identity mismatch')
+              return res[0]
+          def inactive(s):
+              return s.get('is_unlimited') is False and s.get('is_out_of_stock') is True and s.get('quantity')==0
+          before={}; needed=[]
+          for i,sku in ids.items():
+              d=detail(i); match=d.get('autoload_item_id') or None
+              require(match==sku,'Native item mapping changed')
+              status=d.get('status')
+              require(status in ('active','old','removed'),'Unexpected status')
+              b=stock(i) if status=='active' else None
+              if b is not None:
+                  require(b.get('is_multiple') is True,'Multi-quantity mode changed')
+                  if not inactive(b):needed.append(i)
+              before[i]={'status':status,'stock':b}
+          print('BEFORE',json.dumps(before),flush=True)
+          receipt=None
+          if needed:
+              require(set(needed)<=set(ids),'Outside approved scope')
+              try:
+                  response=c._request('PUT','/stock-management/1/stocks',{'stocks':[{'item_id':i,'quantity':0} for i in needed]})
+                  receipt=response.get('stocks',[])
+                  print('RECEIPT',json.dumps(receipt),flush=True)
+              except Exception as exc:
+                  print('UNCERTAIN',str(exc)[:180],flush=True)
+          for attempt in range(6):
+              after={}
+              for i in ids:
+                  d=detail(i);status=d.get('status')
+                  after[i]={'status':status,'stock':stock(i) if status in ('active','old') else None}
+              ok=all(inactive(after[i]['stock'] or {}) or (before[i]['status']!='active' and after[i]['status'] in ('old','removed')) for i in ids)
+              if ok:break
+              time.sleep(3)
+          print('AFTER',json.dumps(after),flush=True)
+          require(ok,'Availability readback pending or item rejected; no automatic re-send')
+          print('CONFIRMED_ZERO',sorted(i for i in ids if inactive(after[i]['stock'] or {})))
+          PY
