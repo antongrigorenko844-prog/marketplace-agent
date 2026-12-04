@@ -1,0 +1,27 @@
+name: Inspect exact regional minima coverage for 6T30
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-6t30-region-scan-20261205.yml']
+permissions: {contents: read}
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - name: Decode owner-provided 174 regional rows
+        run: |
+          python - <<'PY'
+          import json,base64,zlib,re
+          d=json.load(open('data/avito_two_dq200_regional_minima_20261130.json'))
+          o=json.loads(zlib.decompress(base64.b64decode(d['data'])))
+          entries=o['r']
+          print('REGION_SOURCE',len(entries),len({x[0] for x in entries}))
+          for i,x in enumerate(entries):print('REGION_ENTRY',i,repr(x))
+          regional=lambda x: bool(re.search(r'(область|край|республика|автономн|Москва|Санкт-Петербург|Севастополь|Республика)',x,re.I))
+          primary=[x for x in entries if regional(x[0]) and x[0]!='другой регион']
+          secondary=[x for x in entries if x not in primary and x[0]!='другой регион']
+          print('PRIMARY_REGIONS',len(primary),repr([x[0] for x in primary]))
+          print('SECONDARY',len(secondary),repr([x[0] for x in secondary]))
+          PY
