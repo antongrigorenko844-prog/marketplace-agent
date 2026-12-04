@@ -4,7 +4,7 @@ on:
     branches: [operations/dq200-sleeve-stock-20261205]
     paths: ['.github/workflows/dq200-sleeve-stock-live.yml']
 permissions: {contents: read}
-concurrency: {group: marketplace-agent, cancel-in-progress: false}
+concurrency: {group: seller-stock-dq200-sleeve-correction, cancel-in-progress: false}
 jobs:
   availability:
     runs-on: ubuntu-latest
@@ -25,6 +25,8 @@ jobs:
           YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
           YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
         run: |
+          git fetch -q --depth=1 origin refs/heads/main
+          git checkout -q FETCH_HEAD -- data/ozon_catalog.xlsx data/master_control.xlsx data/kits.xlsx
           python -u - <<'PY'
           """Limit only six DQ200 FBS offers to the freshly counted quantities."""
           import json
