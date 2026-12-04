@@ -1,0 +1,61 @@
+name: Verify DQ200 Bosch offer and five available units on Ozon
+on:
+  push:
+    branches: ['check/bosch-dq200-stock-20261205']
+    paths: ['.github/workflows/check-dq200-bosch-stock-20261205.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Verify or reconcile the existing exact Ozon listing
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          OZON_WAREHOUSE_ID: ${{ secrets.OZON_WAREHOUSE_ID }}
+        run: |
+          python -u - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+          import ozon_client as oz
+          from scripts import leoparts_bosch_stock_5_publish_20261202 as original
+          
+          sku = original.SKU
+          original.is_canonical_five()
+          print("CANONICAL", sku, "5 in catalog and master", flush=True)
+          
+          def status():
+              info = original.one(oz.get_product_info_list([sku]))
+              assert info["id"] == original.OZ_PID and info["sku"] == original.OZ_SKU
+              assert "Bosch" in info["name"] and "DQ200" in info["name"]
+              st = original.one(oz.get_stocks([sku]))["stocks"]
+              result = {k:info.get(k) for k in ("name","sku","offer_id","statuses","is_archived","visibility_details")}
+              result["stocks"] = [{k:s.get(k) for k in ("type","present","reserved")} for s in st]
+              print("OZON_READBACK", json.dumps(result,ensure_ascii=False),flush=True)
+              return st
+          
+          levels = status()
+          before = sum(row["present"] for row in levels)
+          if before != 5:
+              now = datetime.now(timezone.utc)
+              since = (now-timedelta(days=29)).strftime("%Y-%m-%dT%H:%M:%SZ")
+              pending = {}
+              for post in oz.get_fbs_orders_since(since,now.strftime("%Y-%m-%dT%H:%M:%SZ")):
+                  state = post["status"]
+                  for item in post.get("products",[]):
+                      if item.get("offer_id")==sku and state.startswith("awaiting_"):
+                          pending[state] = pending.get(state,0)+item.get("quantity",0)
+              print("PENDING",json.dumps(pending),flush=True)
+              if sum(pending.values()) and before < 5:
+                  raise ValueError("Outstanding commitments with lower stock require reconciliation")
+              assert not any(s.get("reserved") for s in levels)
+              print("OZON_CHANGE",json.dumps(original.ozon(),ensure_ascii=False),flush=True)
+              levels = status()
+          assert sum(row["present"] for row in levels) == 5
+          PY
