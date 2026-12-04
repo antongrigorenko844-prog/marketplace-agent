@@ -1,0 +1,21 @@
+name: DQ250 WB align price to standard DQ200
+on:
+  push:
+    branches: ["launch/dq250-exchange-wb-tilda-20261205"]
+    paths: [".github/workflows/dq250-wb-match-standard-dq200-price.yml"]
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - name: Set and verify single DQ250 WB seller price
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: python scripts/dq250_wb_match_standard_dq200_price.py ${{ github.run_attempt == 1 && 'apply' || 'verify' }}
