@@ -59,6 +59,26 @@ jobs:
           result["oz_items"]=rows
           print("OZ_ITEMS",json.dumps(rows,ensure_ascii=False),flush=True)
           print("OZ_FIELDS",json.dumps(result["oz_fields"],ensure_ascii=False),flush=True)
+          # Scoped listing of any existing evidence; document files and temporary URLs stay private.
+          signed=[]
+          page_token=None
+          for page in range(30):
+              code, docs=ym._request("POST",f"/v1/businesses/{business}/offers/documents",
+                                 params={"limit":100,**({"pageToken":page_token} if page_token else {})},json_body={})
+              if code!=200:
+                  print("DOCS_UNAVAILABLE",code,docs.get("errors"),flush=True)
+                  break
+              b=docs.get("result",{})
+              rows=b.get("documents",[])
+              for d in rows:
+                  signed.append({k:d[k] for k in ("documentNumber","documentType","documentStatus","name","productName","validFrom","validTo","documentName") if k in d})
+              page_token=b.get("paging",{}).get("nextPageToken")
+              if not page_token: break
+          print("DOCUMENTS_COUNT",len(signed), "sample",json.dumps(signed[:15],ensure_ascii=False)[:2200],flush=True)
+          related=["02E927770AL","0am325025H","0am325025x",sku]
+          code,data=ym._request("POST",f"/v2/businesses/{business}/offer-mappings",json_body={"offerIds":related})
+          rows=[{"sku":r["offer"]["offerId"],"tariff":r["offer"].get("commodityCodes"),"legacy_tariff":r["offer"].get("customsCommodityCode"),"documents":r["offer"].get("certificates"),"vendor":r["offer"].get("vendor")} for r in data.get("result",{}).get("offerMappings",[])]
+          print("FAMILY_DOCUMENTS",json.dumps(rows,ensure_ascii=False)[:2200],flush=True)
           Path("dq250-market-readback.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
           
           PY
