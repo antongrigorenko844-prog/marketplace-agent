@@ -1,0 +1,20 @@
+name: DQ250 compare DQ200 WB seller prices
+on:
+  push:
+    branches: ["launch/dq250-exchange-wb-tilda-20261205"]
+    paths: [".github/workflows/dq250-wb-dq200-price-reference.yml"]
+permissions: {contents: read}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - name: Read seller prices and kit descriptions
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: python scripts/dq250_wb_compare_dq200_reference.py
