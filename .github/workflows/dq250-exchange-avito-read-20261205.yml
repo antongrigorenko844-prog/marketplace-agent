@@ -1,0 +1,77 @@
+name: Verify Avito DQ250 exchange live feed, native binding and seller listings
+on:
+  push:
+    branches: [launch/dq250-exchange-avito-20261205]
+    paths: ['.github/workflows/dq250-exchange-avito-read-20261205.yml']
+permissions: {contents: read}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Read exact product binding, active sources, and similar seller listings
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,re,io,time
+          import xml.etree.ElementTree as ET
+          from urllib.parse import urlencode, urlsplit, unquote
+          from urllib.request import urlopen,Request
+          from avito_stock_client import StockClient
+          from openpyxl import load_workbook
+          c=StockClient()
+          sku='dq250-02e-bez-platy'
+          def display(label,raw):
+              print(label,json.dumps(raw,ensure_ascii=False),flush=True)
+          def has(t):
+              s=str(t).lower().replace(' ','').replace('-','')
+              return any(x in s for x in ('dq250','дк250','дкю250','dsg6','02e','02е'))
+          m=c._request('GET','/autoload/v2/items/avito_ids?'+urlencode({'query':sku+','+sku+'-av'}))
+          display('BIND',m.get('items',[]))
+          p=c._request('GET','/autoload/v2/profile')
+          def urls(o):
+              if isinstance(o,str) and o.startswith('https://'):yield o
+              if isinstance(o,dict):
+                  for v in o.values():yield from urls(v)
+              if isinstance(o,list):
+                  for v in o:yield from urls(v)
+          sources=list(dict.fromkeys(u for u in urls(p) if 'releases/download/product-photos/' in u and u.startswith('https://github.com/antongrigorenko844-prog/marketplace-agent/')))
+          display('SOURCES',[urlsplit(u).path.rsplit('/',1)[-1] for u in sources])
+          for url in sources:
+              name=urlsplit(url).path.rsplit('/',1)[-1]
+              stamp='?ts='+str(time.time_ns())
+              with urlopen(Request(url+stamp,headers={'User-Agent':'Avito-feed-readback'}),timeout=45) as r:
+                  data=r.read(10_000_000)
+              if name.endswith('xml'):
+                  ads=ET.fromstring(data).findall('Ad')
+                  rows=[(a.findtext('Id'),a.findtext('Title'),a.findtext('Price')) for a in ads]
+              else:
+                  b=load_workbook(io.BytesIO(data),read_only=True,data_only=True)
+                  rows=[]
+                  for sh in b:
+                      it=iter(sh.values);hdr=next(it,())
+                      if 'Id' not in hdr or 'Title' not in hdr:continue
+                      for row in it:
+                          d=dict(zip(hdr,row))
+                          rows.append((d.get('Id'),d.get('Title'),d.get('Price')))
+                  b.close()
+              relevant=[r for r in rows if r[0] and (has(r[0]) or has(r[1]))]
+              display('FEED',[name,len(rows),relevant])
+          known={}
+          for page in range(1,41):
+              q=c._request('GET',f'/core/v1/items?per_page=25&page={page}')
+              rows=q.get('resources') or q.get('items') or []
+              for d in rows:
+                  if has(d.get('title')) or 'мехатроник' in str(d.get('title')).lower() and str(d.get('price')) in ('29500','29500.0'):
+                      known[d['id']]=[d.get('title'),d.get('price'),d.get('status'),d.get('url')]
+              if len(rows)<25:break
+          for i,v in known.items():
+              d=c._request('GET',f'/core/v1/accounts/{c._account}/items/{i}/')
+              display('SELLER',[i,*v,d.get('autoload_item_id')])
+          display('READ_COMPLETE',True)
+          PY
