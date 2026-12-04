@@ -22,10 +22,13 @@ from typing import Any
 
 _DEFAULT_PLAN_PATH = Path(__file__).resolve().parent / "data/ozon_promo_execution_20261127/approved_plan.json"
 _DEFAULT_BF4_PATH = Path(__file__).resolve().parent / "data/ozon_black_friday_pilot_20261127/approved_plan.json"
+_DEFAULT_RECOVERY_PATH = Path(__file__).resolve().parent / "data/ozon_owner_recovery_20261204/approved_plan.json"
 PLAN_PATH = _DEFAULT_PLAN_PATH
 BF4_PATH = _DEFAULT_BF4_PATH
+RECOVERY_PATH = _DEFAULT_RECOVERY_PATH
 LEGACY_DECISION_ID = "ozon-promo-96-20261127"
 BF4_DECISION_ID = "ozon-bf4-20261127"
+RECOVERY_DECISION_ID = "ozon-owner-recovery-20261204"
 EXPECTED_MANAGED_COUNT = 96
 logger = logging.getLogger("marketplace-agent.ozon.control")
 
@@ -129,9 +132,9 @@ def _kind(path: str) -> str | None:
 def _items(plan: dict) -> dict[str, dict]:
     rows = plan.get("items")
     decision = plan.get("decision_id")
-    if decision not in {LEGACY_DECISION_ID, BF4_DECISION_ID}:
+    if decision not in {LEGACY_DECISION_ID, BF4_DECISION_ID, RECOVERY_DECISION_ID}:
         _fail("unregistered_approval_decision")
-    count = 4 if decision == BF4_DECISION_ID else EXPECTED_MANAGED_COUNT
+    count = 4 if decision in {BF4_DECISION_ID, RECOVERY_DECISION_ID} else EXPECTED_MANAGED_COUNT
     if not isinstance(rows, list) or len(rows) != count:
         _fail("approved_scope_must_contain_" + str(count) + "_items")
     result, pids = {}, set()
@@ -172,7 +175,9 @@ def _validate_active(plan: dict):
     # The owner-approved financial/selection manifest has its own canonical
     # validator; no second pricing policy is invented inside the transport.
     try:
-        if plan["decision_id"] == BF4_DECISION_ID:
+        if plan["decision_id"] == RECOVERY_DECISION_ID:
+            from ozon_owner_recovery_20261204 import validate_approved_plan
+        elif plan["decision_id"] == BF4_DECISION_ID:
             from ozon_black_friday_pilot import validate_approved_plan
         else:
             from ozon_promo_batch import validate_approved_plan
@@ -195,6 +200,10 @@ def _registered_path(decision_id: str) -> Path:
         if PLAN_PATH != _DEFAULT_PLAN_PATH and BF4_PATH == _DEFAULT_BF4_PATH:
             return PLAN_PATH.parent / "ozon_black_friday_pilot_20261127/approved_plan.json"
         return BF4_PATH
+    if decision_id == RECOVERY_DECISION_ID:
+        if PLAN_PATH != _DEFAULT_PLAN_PATH and RECOVERY_PATH == _DEFAULT_RECOVERY_PATH:
+            return PLAN_PATH.parent / "ozon_owner_recovery_20261204/approved_plan.json"
+        return RECOVERY_PATH
     _fail("unregistered_approval_decision")
 
 
@@ -233,6 +242,9 @@ def superseding_decision(decision_id: str, sku: str) -> str | None:
     """
     if decision_id != LEGACY_DECISION_ID:
         return None
+    from ozon_owner_recovery_20261204 import FIXED_SCOPE as RECOVERY_SCOPE
+    if sku in RECOVERY_SCOPE and _load_active_plan(RECOVERY_DECISION_ID) is not None:
+        return RECOVERY_DECISION_ID
     from ozon_black_friday_pilot import FIXED_SCOPE
     if sku not in FIXED_SCOPE:
         return None
@@ -248,15 +260,17 @@ def _require_pilot_overlap(legacy: dict | None, pilot: dict):
             _fail("pilot_identity_not_in_frozen_legacy_scope")
 
 
-def _legacy_indices_with_runtime_overlay(legacy: dict, pilot: dict | None):
+def _legacy_indices_with_runtime_overlay(legacy: dict, pilot: dict | None, recovery: dict | None = None):
     by_sku, by_pid = _indices(legacy)
-    if pilot is not None:
-        _require_pilot_overlap(legacy, pilot)
-        for sku, item in _items(pilot).items():
+    for later in (pilot, recovery):
+        if later is None:
+            continue
+        _require_pilot_overlap(legacy, later)
+        for sku, item in _items(later).items():
             copied = deepcopy(by_sku[sku])
             state = item.get("last_verified") or item.get("initial_verified")
             copied["last_verified"] = deepcopy(state) if isinstance(state, dict) else {
-                "decision_id": BF4_DECISION_ID, "verified": False,
+                "decision_id": later["decision_id"], "verified": False,
             }
             by_sku[sku] = copied
     return by_sku, by_pid
@@ -433,7 +447,7 @@ def _new_permit(decision_id: str, sku: str, *, plan: dict | None,
         _fail("permit_sku_outside_approved_scope")
     if superseding_decision(decision_id, sku) is not None:
         _fail("approved_item_superseded_by_later_owner_decision")
-    if decision_id == BF4_DECISION_ID:
+    if decision_id in (BF4_DECISION_ID, RECOVERY_DECISION_ID):
         _require_pilot_overlap(_load_active_plan(), persisted)
     aid = _pid(action_id) if action_id is not None else None
     records = _request_records(runtime, sku)
@@ -489,6 +503,12 @@ def _validate_permitted_payload(permit: _Permit, path: str, payload: dict):
         _fail("payload_differs_from_approved_request_record")
     by_sku, by_pid = _indices(permit.runtime_plan)
     item = by_sku[permit.sku]
+    if permit.decision_id == RECOVERY_DECISION_ID:
+        try:
+            from ozon_owner_recovery_20261204 import validate_recovery_request
+            validate_recovery_request(item, permit.operation, path, payload)
+        except (ValueError, KeyError, TypeError):
+            _fail("owner_recovery_prewrite_evidence_or_payload_mismatch")
     target, floor = _target(item), _money(item["experiment_floor_rub"])
     key, rows, scalar = _list_payload(kind, payload)
     if len(rows) != 1:
@@ -578,11 +598,13 @@ def prepare_request(path: str, payload: dict, *, read_prices=None) -> RequestDec
         return RequestDecision(payload)
     permit = _CURRENT_PERMIT.get()
     plan = _load_active_plan(permit.decision_id if permit is not None else LEGACY_DECISION_ID)
-    pilot = None
+    pilot = recovery = None
     if permit is None:
         pilot = _load_active_plan(BF4_DECISION_ID)
-        if pilot is not None:
-            _require_pilot_overlap(plan, pilot)
+        recovery = _load_active_plan(RECOVERY_DECISION_ID)
+        for later in (pilot, recovery):
+            if later is not None:
+                _require_pilot_overlap(plan, later)
     if plan is None:
         if permit is not None:
             _fail("persisted_approval_removed_during_permit")
@@ -596,12 +618,12 @@ def prepare_request(path: str, payload: dict, *, read_prices=None) -> RequestDec
             _fail("persisted_approval_changed_during_permit")
         if superseding_decision(permit.decision_id, permit.sku) is not None:
             _fail("approved_item_superseded_by_later_owner_decision")
-        if permit.decision_id == BF4_DECISION_ID:
+        if permit.decision_id in (BF4_DECISION_ID, RECOVERY_DECISION_ID):
             _require_pilot_overlap(_load_active_plan(), plan)
         _validate_permitted_payload(permit, path, payload)
         permit.consumed = True
         return RequestDecision(deepcopy(payload), kind, permitted=True)
-    by_sku, by_pid = _legacy_indices_with_runtime_overlay(plan, pilot)
+    by_sku, by_pid = _legacy_indices_with_runtime_overlay(plan, pilot, recovery)
     key, rows, scalar = _list_payload(kind, payload)
     kept, skipped, seen, parsed = [], [], set(), []
     for value in rows:
@@ -629,3 +651,4 @@ def prepare_request(path: str, payload: dict, *, read_prices=None) -> RequestDec
     filtered = deepcopy(payload)
     filtered[key] = kept
     return RequestDecision(filtered if kept else None, kind, skipped)
+
