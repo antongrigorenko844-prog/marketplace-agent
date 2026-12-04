@@ -1,0 +1,20 @@
+name: Publish exact 6T30 super ad (one listing only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-6t30-super-publish-20261205.yml']
+permissions: {contents: write}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - run: pip install -q -r requirements.txt pillow openpyxl
+      - name: Append only the new approved 6T30 advertisement to registered feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u -m scripts.avito_6t30_super_publish_20261205
