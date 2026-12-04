@@ -1,0 +1,73 @@
+name: Cap two verified Avito single-bushing kit stocks at one
+on:
+  push:
+    branches: [ops/avito-bushing-feed-stocktake-20261205]
+    paths: ['.github/workflows/avito-bushing-one-20261205.yml']
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  cap:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Reduce only excess availability of the two one-bushing kits
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient
+          ids={8276593810:'0am325025u',8424998901:'0am325025z'}
+          want={'0am325025D':1,'0am325025u':1,'0am325025z':1,'0am325091e-set':0,'0am325091f-set':0,'vtulki-shtokov-2sht':0}
+          def require(cond,msg):
+              if not cond:raise ValueError(msg)
+          for name,col in [('master_control.xlsx',9),('ozon_catalog.xlsx',7)]:
+              b=load_workbook(Path('data')/name,data_only=True,read_only=True)
+              sheet=b['Товары'] if name=='master_control.xlsx' else b.active
+              values={r[0]:r[col] for r in sheet.values if r[0] in want}
+              require(values==want,'Recount changed')
+              b.close()
+          c=StockClient()
+          def read(i):
+              d=c._request('GET',f'/core/v1/accounts/{c._account}/items/{i}/')
+              require(d.get('autoload_item_id')==ids[i],'Ad identity changed')
+              status=d.get('status')
+              require(status in ('active','old','removed'),'Unknown listing status')
+              if status!='active':return {'status':status,'stock':None}
+              result=c._request('POST','/stock-management/1/info',{'item_ids':[i],'strong_consistency':True})
+              rows=result.get('stocks',[])
+              require(len(rows)==1 and rows[0].get('item_id')==i,'Missing stock')
+              st=rows[0]
+              require(st.get('is_multiple') is True and isinstance(st.get('is_unlimited'),bool) and isinstance(st.get('is_out_of_stock'),bool) and isinstance(st.get('quantity'),int) and st['quantity']>=0,'Unexpected stock state')
+              return {'status':status,'stock':st}
+          def needs_cap(record):
+              st=record['stock']
+              return st is not None and not st['is_out_of_stock'] and (st['is_unlimited'] or st['quantity']>1)
+          before={i:read(i) for i in ids}
+          needed=[i for i in ids if needs_cap(before[i])]
+          print('BEFORE',json.dumps(before),flush=True)
+          if needed:
+              immediate={i:read(i) for i in needed}
+              needed=[i for i in needed if needs_cap(immediate[i])]
+          if needed:
+              try:
+                  receipt=c._request('PUT','/stock-management/1/stocks',{'stocks':[{'item_id':i,'quantity':1} for i in needed]})
+                  print('RECEIPT',json.dumps(receipt.get('stocks',[])),flush=True)
+              except Exception as exc:
+                  print('UNCERTAIN',str(exc)[:165],flush=True)
+          for attempt in range(6):
+              after={i:read(i) for i in ids}
+              ok=all(not needs_cap(state) for state in after.values())
+              if ok:break
+              time.sleep(3)
+          print('AFTER',json.dumps(after),flush=True)
+          require(ok,'Could not verify the caps; no automatic retry')
+          print('CONFIRMED_CAPPED',sorted(needed))
+          PY
