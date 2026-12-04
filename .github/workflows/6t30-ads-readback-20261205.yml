@@ -37,41 +37,46 @@ jobs:
                       time.sleep(4 * (attempt + 1))
           def emit(k, v):
               print('OBS', k, json.dumps(v, ensure_ascii=False, separators=(',',':')), flush=True)
-          for sku in sorted(skus):
-              try:
-                  response = read('/autoload/v2/items/avito_ids', query=sku)
-                  hits = [v for v in response.get('items',[]) if v.get('ad_id') == sku]
-                  emit('binding', [sku, hits])
-                  ids.update(str(v['avito_id']) for v in hits if v.get('avito_id'))
-              except Exception as e:
-                  emit('binding_error', [sku, str(e)[:200]])
-          for status in ('active','removed','old','blocked','rejected'):
-              try:
-                  total = 0
-                  for page in range(1,151):
-                      resp = read('/core/v1/items',page=page,per_page=25,status=status)
-                      batch = resp.get('resources') or resp.get('items') or []
-                      total += len(batch)
-                      for row in batch:
-                          title = str(row.get('title') or '').lower().replace('т', 't').replace(' ', '')
-                          if str(row.get('id')) in ids or any(name in title for name in ('6t30','6t40','6t45','6t50')):
-                              emit('offer', {k:row.get(k) for k in ['id','title','price','status','url']})
-                      if len(batch)<25: break
-                  emit('total',[status,total])
-              except Exception as e:
-                  emit('status_error',[status,str(e)[:200]])
-          for kind in ('current','last_successful'):
-              try:
-                  path='/autoload/v4/uploads/'+kind
-                  head=read(path)
-                  emit('report',[kind, head.get('upload_id'),head.get('status')])
-                  for page in range(1,101):
-                      data=read(path+'/items',page=page,perPage=50)
-                      batch=data.get('items') or []
-                      for row in batch:
-                          if str(row.get('avito_id')) in ids or str(row.get('ad_id','')) in skus:
-                              emit('report_item',[kind,{k:row.get(k) for k in ('ad_id','avito_id','section','avito_status')},[{k:x.get(k) for k in ('code','title','description','type')} for x in row.get('messages',[])]])
-                      if len(batch)<50 or page >= int((data.get('meta') or {}).get('pages') or 100): break
-              except Exception as e:
-                  emit('report_error',[kind,str(e)[:250]])
+          from urllib.request import Request, urlopen
+          from urllib.parse import quote
+          import re
+          def get_docs(path):
+              assert path.startswith('/autoload/v1/user-docs/')
+              with urlopen(Request('https://api.avito.ru'+path,headers={'Authorization':'Bearer '+c._token}),timeout=40) as response:
+                  return json.load(response)
+          tree=get_docs('/autoload/v1/user-docs/tree')
+          emit('tree_shape',list(tree)[:18] if isinstance(tree,dict) else type(tree[0]).__name__)
+          def walk(val):
+              if isinstance(val,list):
+                  for child in val:
+                      yield from walk(child)
+              elif isinstance(val,dict):
+                  yield val
+                  for child in val.values():
+                      if isinstance(child,(dict,list)):
+                          yield from walk(child)
+          nodes=[]
+          for node in walk(tree):
+              words=' '.join(str(i) for i in node.values() if isinstance(i,(str,int)))
+              if '5540' in words or 'Трансмиссия и привод' in words:
+                  flat={k:v for k,v in node.items() if isinstance(v,(str,int))}
+                  emit('relevant_node',flat)
+                  if 'slug' in flat:nodes.append(flat['slug'])
+          for slug in sorted(set(nodes)):
+              fields=get_docs('/autoload/v1/user-docs/node/'+quote(str(slug),safe='')+'/fields')
+              emit('fields_shape',list(fields)[:18] if isinstance(fields,dict) else str(type(fields)))
+              for node in walk(fields):
+                  nm={str(v).lower() for k,v in node.items() if isinstance(v,(str,int)) and k.lower() in ('name','fieldname','slug','code','title','id','tag','label','tagname','field_name')}
+                  allowed={'brand','oem','multiitem','multiitemname','производитель','номер детали oem','оригинальность','originality','запасные части','alternativeoem','alternativenumber','partnumber'}
+                  if any(n in allowed or 'мультиобъяв' in n or 'multiitem' in n for n in nm):
+                      trimmed={}
+                      for k,v in node.items():
+                          if isinstance(v,str):trimmed[k]=v[:6700]
+                          elif isinstance(v,list):trimmed[k]={'count':len(v),'preview':str(v)[:850], 'specific': [str(a)[:140] for a in v if str(a).lower() in ('без бренда','без производителя','unbranded','no name','нет бренда','универсальный','другое')][:8]}
+                          elif isinstance(v,dict):trimmed[k]=str(v)[:1600]
+                          else:trimmed[k]=v
+                      emit('field',trimmed)
+              if isinstance(fields,dict):
+                  rows=next((v for v in fields.values() if isinstance(v,list) and v),[])
+                  emit('field_sample',str(rows[:1])[:1400])
           PY
