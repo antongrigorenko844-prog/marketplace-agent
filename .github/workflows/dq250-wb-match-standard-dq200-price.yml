@@ -18,4 +18,4 @@ jobs:
       - name: Set and verify single DQ250 WB seller price
         env:
           WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
-        run: python scripts/dq250_wb_match_standard_dq200_price.py ${{ github.run_attempt == 1 && 'apply' || 'verify' }}
+        run: python scripts/dq250_wb_match_standard_dq200_price.py ${{ 'apply' }}
