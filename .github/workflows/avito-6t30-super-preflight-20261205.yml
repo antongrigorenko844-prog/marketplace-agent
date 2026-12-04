@@ -1,0 +1,53 @@
+name: Verify 6T30 Super Avito prerequisites
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-6t30-super-preflight-20261205.yml']
+permissions: {contents: read}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: pip install -q openpyxl requests
+      - name: Read original product identity and exact Avito schema
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import io, json
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient
+          c=StockClient()
+          b=load_workbook('data/avito_feed.xlsx',read_only=True,data_only=True)
+          print('PREFLIGHT_SHEET', b.sheetnames)
+          s=b['Объявления']
+          for row in s.iter_rows(min_row=5,values_only=True):
+              id=str(row[3] or '').lower()
+              if id in ('6t30','6t30-solenoids-gen2','6t30-tcm-gen1','6t30-tcm-gen2') or (id.startswith('6t30') and len(id)<36):
+                  keep={f'{j+1}':str(row[j] or '')[:300] for j in [3,8,15,16,23,33,35,36,37,38,39,40,41,42,43,44] if j < len(row)}
+                  print('PREFLIGHT_ROW',id,json.dumps(keep,ensure_ascii=False))
+          b.close()
+          for sku in ('6t30','6t30-solenoids-gen2','6t30-tcm-gen1','6t30-tcm-gen2','leoparts-avito-6t30-super-20261205-01'):
+              try:
+                  data=c._request('GET','/autoload/v2/items/avito_ids?query='+sku)
+                  print('PREFLIGHT_BINDING',sku,json.dumps(data.get('items',[]),ensure_ascii=False)[:800])
+              except Exception as e:print('PREFLIGHT_BINDING_ERROR',sku,type(e).__name__)
+          try:
+              x=c._request('GET','/cpxpromo/1/getBids/8425207775')
+              print('PREFLIGHT_GEN1_MIN',json.dumps({'actionTypeID':x.get('actionTypeID'),'manual':x.get('manual'),'auto_minBudgetPenny':x.get('auto',{}).get('minBudgetPenny')},ensure_ascii=False)[:1600])
+          except Exception as e:print('PREFLIGHT_BID_ERROR',type(e).__name__,str(e)[:140])
+          try:
+              xx=c._request('GET','/autoload/v1/user-docs/node/transmissiia_i_privod/fields')
+              for t in ('Brand','OEM','TransmissionSparePartType','Promo','PromoManualOptions','PromoBidcorrectionsPlacement','Images'):
+                  it=next((y for y in xx.get('fields',[]) if y.get('tag')==t),None)
+                  print('PREFLIGHT_FIELD',t,json.dumps(it,ensure_ascii=False)[:2200])
+          except Exception as e:print('PREFLIGHT_SCHEMA_ERROR',type(e).__name__,str(e)[:140])
+          try:
+              prof=c._request('GET','/autoload/v2/profile')
+              print('PREFLIGHT_PROFILE',json.dumps({'autoload_enabled':prof.get('autoload_enabled'),'feeds':len(prof.get('feeds_data') or []),'has_tools':any('avito_tools_feed.xml' in str(z.get('feed_url','')) for z in (prof.get('feeds_data') or []))},ensure_ascii=False))
+          except Exception as e:print('PREFLIGHT_PROFILE_ERROR',type(e).__name__,str(e)[:150])
+          PY
