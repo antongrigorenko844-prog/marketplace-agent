@@ -37,10 +37,12 @@ jobs:
                       time.sleep(4 * (attempt + 1))
           def emit(k, v):
               print('OBS', k, json.dumps(v, ensure_ascii=False, separators=(',',':')), flush=True)
-          for aid in (8425207775,4125257871,3964915138):
-              detail=read(f'/core/v1/accounts/{c._account}/items/{aid}/')
-              print('DETAIL',aid, sorted(detail.keys()),flush=True)
-              for k in ('title','description','params','parameters','item_params','characteristics','partNumber','vendorCode','brand','oem','images'):
-                  if k in detail:
-                      print('PRODUCT',aid,k,json.dumps(detail[k],ensure_ascii=False)[:2500],flush=True)
+          schema = read('/autoload/v1/user-docs/node/transmissiia_i_privod/fields')
+          for f in schema['fields']:
+              if f['tag'] in ('Promo','PromoManualOptions','PromoBidcorrectionsPlacement'):
+                  print('FORMAT',f['tag'],f.get('label'),f.get('feed_format'),flush=True)
+                  print('FORMAT-DESC',f['tag'],f.get('descriptions'),flush=True)
+                  print('EXTRAS',f['tag'], sorted(f.keys()),flush=True)
+                  for k,v in f.items():
+                      if k not in ('tag','label','feed_format','descriptions','content'): print('EXAMPLE',f['tag'],k,str(v)[:13000],flush=True)
           PY
