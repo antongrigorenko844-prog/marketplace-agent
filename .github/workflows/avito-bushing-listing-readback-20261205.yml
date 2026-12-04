@@ -21,7 +21,7 @@ jobs:
           from urllib.parse import urlencode
           from avito_stock_client import StockClient
           c=StockClient()
-          ids=[3964711787,8276593810,8424998901,8345137262,8415982473,8349295933,4125069388,4445230063]
+          ids=[8349497611,3964711787,8276593810,8424998901,8345137262,8415982473,8349295933,4125069388,4445230063]
           aliases=['0am325025D','0am325025D-av','0am325025u','0am325025z','0am325091e-set','0am325091f-set','vtulki-shtokov-2sht']
           def read(method,path,body=None):
               try:
@@ -33,6 +33,7 @@ jobs:
               print('ITEM',i,json.dumps({k:d[k] for k in ('id','status','title','autoload_item_id','price','read_error') if k in d},ensure_ascii=False))
           m=read('GET','/autoload/v2/items/avito_ids?'+urlencode({'query':','.join(aliases)}))
           print('KNOWN_MAP', json.dumps(m.get('items',m),ensure_ascii=False)[:2600])
-          s=read('POST','/stock-management/1/info',{'item_ids':ids,'strong_consistency':True})
-          print('COUNTS', json.dumps(s.get('stocks',s),ensure_ascii=False)[:3500])
+          for i in (8349497611,3964711787,4125069388,8276593810,8424998901,8345137262,8415982473,8349295933):
+              s=read('POST','/stock-management/1/info',{'item_ids':[i],'strong_consistency':True})
+              print('AVAILABLE',i,json.dumps(s.get('stocks',s),ensure_ascii=False)[:500])
           PY
