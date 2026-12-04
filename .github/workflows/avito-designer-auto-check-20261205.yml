@@ -1,0 +1,96 @@
+name: Verify current Avito native promotion services and last autoload results
+on:
+  push:
+    branches: [ops/avito-designer-gallery-20261205]
+    paths: ['.github/workflows/avito-designer-auto-check-20261205.yml']
+permissions: {contents: read}
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Read active offers, native paid services, active CPX settings and public media
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,time,io,concurrent.futures as cf,hashlib,re
+          from urllib.request import urlopen,Request
+          from urllib.parse import urlparse
+          from xml.etree import ElementTree as ET
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient
+          c=StockClient()
+          def emit(k,x):print(k,json.dumps(x,ensure_ascii=False,separators=(',',':')),flush=True)
+          def safe(m,p,b=None):
+              for a in range(4):
+                  try:return c._request(m,p,b)
+                  except Exception as e:
+                      msg=str(e)
+                      if a==3 or not ('429' in msg or 'transport' in msg or '50' in msg):raise
+                      time.sleep(3*(a+1))
+          base={}
+          for page in range(1,100):
+              q=safe('GET',f'/core/v1/items?per_page=25&page={page}&status=active');batch=q.get('resources') or q.get('items') or []
+              for r in batch:
+                  if r.get('status')=='active':base[r['id']]=r
+              if len(batch)<25:break
+          emit('TOTAL',len(base))
+          ids=list(base)
+          services={}
+          for n in range(0,len(ids),75):
+              q=safe('POST','/promotion/v1/items/services/get',{'itemIds':ids[n:n+75]})
+              for v in q.get('items',[]):
+                  if v.get('services'):services[v.get('itemId')]=v['services']
+              if q.get('errors'):emit('SERVICE_ERRORS',q['errors'])
+          emit('MODERN',services)
+          from urllib.error import HTTPError
+          sc=request_obj=None
+          try:
+              gist=json.load(urlopen(Request('https://api.github.com/gists/7949225cfd406cd8250762de524c151b',headers={'User-Agent':'LEOPARTS-public-schema-read'}),timeout=15))
+              file=next(v for k,v in gist['files'].items() if k.endswith('.json'))
+              src=json.load(urlopen(Request(file['raw_url'],headers={'User-Agent':'LEOPARTS-public-schema-read'}),timeout=30))
+              endpoint=src['paths']['/autostrategy/v1/campaigns']['post']
+              pathref=endpoint['requestBody']['content']['application/json']['schema']
+              def expand(v):
+                  if '$ref' in v:return expand(src['components']['schemas'][v['$ref'].split('/')[-1]])
+                  if 'properties' in v:return {'props':{k:expand(z) for k,z in v['properties'].items()},'required':v.get('required',[])}
+                  return {k:v[k] for k in ('type','enum','default','minimum','maximum','example') if k in v}
+              sc=expand(pathref)
+              emit('PUBLIC_SCHEMA',sc)
+              def values(cfg):
+                  if 'props' in cfg:
+                      return {k:values(cfg['props'][k]) for k in cfg['required']}
+                  if 'default' in cfg:return cfg['default']
+                  if 'example' in cfg:return cfg['example']
+                  if cfg.get('type')=='integer':return cfg.get('minimum',1)
+                  if cfg.get('type')=='array':return []
+                  return None
+              request_obj=values(sc)
+          except Exception as e:emit('SCHEMA_FAILURE',str(e)[:135])
+          if request_obj is not None:
+              try:
+                  emit('PUBLIC_PARAMS',request_obj)
+                  query=safe('POST','/autostrategy/v1/campaigns',request_obj)
+                  def data_only(chunk):
+                      if isinstance(chunk,list):return [data_only(v) for v in chunk[:30]]
+                      if isinstance(chunk,dict):return {k:data_only(v) for k,v in chunk.items() if k not in ('description','name','title','user','userId','clientId')}
+                      return chunk
+                  emit('LIVE_AGENCY',data_only(query))
+              except Exception as e:emit('AGENCY_STATUS',str(e)[:120])
+          known={str(x) for x in (8312205273,8477970233,8580863654,8608623767)}
+          try:
+              rep=safe('GET','/autoload/v2/reports?per_page=2')
+              for rr in rep.get('reports',[])[:2]:
+                  rid=rr.get('id') or rr.get('report_id') or rr.get('upload_id')
+                  if not rid:continue
+                  qq=safe('GET',f'/autoload/v2/reports/{rid}/items?page=0&per_page=200')
+                  for z in qq.get('items',[]):
+                      if str(z.get('avito_id')) in known:
+                          emit('CURRENT_IMPORT',[rid,z.get('avito_id'),z.get('section'),[(x.get('code'),str(x.get('title',''))[:120]) for x in z.get('messages',[])]] )
+          except Exception as e:emit('REPORT_STATUS',str(e))
+          PY
