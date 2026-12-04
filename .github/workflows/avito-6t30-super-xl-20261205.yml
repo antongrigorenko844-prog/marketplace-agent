@@ -1,0 +1,26 @@
+name: One-time XL for new 6T30 super ad after Avito publication
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-6t30-super-xl-20261205.yml']
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency:
+  group: avito-6t30-xl-one-time
+  cancel-in-progress: false
+jobs:
+  xl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - run: pip install -q -r requirements.txt pillow openpyxl
+      - name: Quote and purchase XL only if the exact 6T30 super ad is active
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u -m scripts.avito_6t30_super_xl_20261205
