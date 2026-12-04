@@ -5,7 +5,7 @@ on:
     paths: ['.github/workflows/dq250-bare-media.yml']
 permissions: {contents: read}
 concurrency:
-  group: dq250-bare-exchange-market
+  group: dq250-exchange-market-catalog-writes
   cancel-in-progress: false
 jobs:
   catalog:
