@@ -73,11 +73,37 @@ def main():
         current = offer()
         if all(current.get(k) == v for k,v in req.items()):
             break
+    all_stocks = query(f"/v2/campaigns/{CAM}/offers/stocks", {"offerIds": [SKU]})["warehouses"]
+    if PRODUCT.get("set_fbs_quantity") is not None:
+        if (current.get("description") != PRODUCT["description"] or
+            get_price() != 29500 or current.get("condition", {}).get("type") != "RENOVATED"):
+            raise ValueError("Price, exchange or condition not yet confirmed")
+        if str(ym._creds()[1]) != str(CAM):
+            raise ValueError("Wrong campaign")
+        controls = query(f"/v2/campaigns/{CAM}/offers/stocks", {"offerIds":["02E927770AL","0am325025H","Dq500","0AM325587E"]})["warehouses"]
+        known = {row["warehouseId"] for row in controls}
+        if len(known) != 1 or any(row["warehouseId"] not in known for row in all_stocks):
+            raise ValueError("Expected single seller warehouse")
+        def fit_count(rows):
+            return sum(i["count"] for wh in rows for off in wh.get("offers", [])
+                       if off.get("offerId") == SKU for i in off.get("stocks", [])
+                       if i.get("type") == "FIT")
+        quantity = PRODUCT["set_fbs_quantity"]
+        if fit_count(all_stocks) != quantity:
+            if fit_count(all_stocks) != 0:
+                raise ValueError("Stock changed concurrently")
+            updated, errors = ym.update_stocks({SKU:quantity}, single_attempt=True)
+            print("Stock response:", updated, errors)
+            for delay in (2, 5, 8, 15):
+                time.sleep(delay)
+                all_stocks = query(f"/v2/campaigns/{CAM}/offers/stocks", {"offerIds": [SKU]})["warehouses"]
+                if fit_count(all_stocks) == quantity:
+                    break
     status = query(f"/v2/campaigns/{CAM}/offers",{"offerIds":[SKU]})
     card = query(f"/v2/businesses/{BIZ}/offer-cards",{"offerIds":[SKU]})
     report = {"requested":req, "verified_price":get_price(), "name":current.get("name"),
               "description":current.get("description"), "actual":{k:current.get(k) for k in req},
-              "sales":status, "card":card}
+              "sales":status, "card":card, "warehouse_stock":all_stocks}
     print("READBACK",json.dumps(report, ensure_ascii=False))
     Path("dq250-market-readback.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
 
