@@ -1,0 +1,95 @@
+name: Reduce verified Avito legacy rod kit availability to physical bushing stock
+on:
+  push:
+    branches: [ops/avito-bushing-feed-stocktake-20261205]
+    paths: ['.github/workflows/avito-bushing-legacy-caps-20261205.yml']
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  cap:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Verify legacy compositions and titles, then cap excess availability and verify
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient
+          caps={4445230063:1,4220729305:0}
+          want={'0am325025D':1,'0am325025u':1,'0am325025z':1,'0am325091e-set':0,'0am325091f-set':0,'vtulki-shtokov-2sht':0}
+          def require(cond,msg):
+              if not cond:raise ValueError(msg)
+          for name,col in [('master_control.xlsx',9),('ozon_catalog.xlsx',7)]:
+              b=load_workbook(Path('data')/name,data_only=True,read_only=True)
+              sheet=b['Товары'] if name=='master_control.xlsx' else b.active
+              values={r[0]:r[col] for r in sheet.values if r[0] in want}
+              require(values==want,'Recount changed')
+              b.close()
+          catalog=json.loads(Path('data/avito_legacy_catalog_candidates_20261124.json').read_bytes())
+          rows={row['avito_id']:row for row in catalog['entries'] if row.get('avito_id') in caps}
+          require(set(rows)==set(caps),'Both legacy records required')
+          for i,cap in caps.items():
+              row=rows[i]
+              quantity=1 if cap else 2
+              comp={part['product']:part['qty'] for part in row['owner_confirmed_composition']}
+              require(comp=={'шток мехатроника DQ200':quantity,'гильза (втулка) штока DQ200':quantity},'Composition changed')
+              related=('0am325025u','0am325025z') if cap else ('0am325091e-set','0am325091f-set')
+              require(set(row['owner_confirmed_related_master_skus'])==set(related),'BOM no longer matches')
+              require(row['owner_information_status']=='composition_verified' and row['owner_verified_date']=='2026-11-24','Missing owner approval')
+          c=StockClient()
+          active={}
+          for page in range(1,41):
+              result=c._request('GET',f'/core/v1/items?per_page=25&page={page}')
+              items=result.get('resources') or result.get('items') or []
+              for item in items:
+                  i=int(item['id'])
+                  if i in caps:
+                      require(i not in active,'Duplicate reference')
+                      active[i]=item
+              if len(active)==len(caps) or len(items)<25:break
+          def read(i):
+              detail=c._request('GET',f'/core/v1/accounts/{c._account}/items/{i}/')
+              status=detail.get('status')
+              require(isinstance(status,str) and status,'Native status missing')
+              if status!='active':return {'status':status,'stock':None}
+              item=active.get(i) or {}
+              require(item.get('title')==rows[i]['live_title'] and item.get('status')=='active','Listing title or native status differs')
+              require(not detail.get('autoload_item_id'),'Legacy listing bound to a different stock route')
+              result=c._request('POST','/stock-management/1/info',{'item_ids':[i],'strong_consistency':True})
+              stocks=result.get('stocks',[])
+              require(len(stocks)==1 and stocks[0].get('item_id')==i,'Missing stock')
+              st=stocks[0]
+              require(st.get('is_multiple') is True and type(st.get('is_unlimited')) is bool and type(st.get('is_out_of_stock')) is bool and type(st.get('quantity')) is int and st['quantity']>=0,'Unexpected stock state')
+              if not st['is_unlimited']:require((st['quantity']==0)==st['is_out_of_stock'],'Inconsistent availability')
+              return {'status':status,'title':item['title'],'stock':st}
+          def excess(i,record):
+              st=record['stock']
+              return st is not None and not st['is_out_of_stock'] and (st['is_unlimited'] or st['quantity']>caps[i])
+          before={i:read(i) for i in caps}
+          needed=[i for i in caps if excess(i,before[i])]
+          print('BEFORE',json.dumps(before,ensure_ascii=False),flush=True)
+          needed=[i for i in needed if excess(i,read(i))]
+          if needed:
+              try:
+                  reply=c._request('PUT','/stock-management/1/stocks',{'stocks':[{'item_id':i,'quantity':caps[i]} for i in needed]})
+                  print('RECEIPT',json.dumps(reply.get('stocks',[])),flush=True)
+              except Exception as exc:
+                  print('UNCERTAIN',str(exc)[:165],flush=True)
+          for attempt in range(6):
+              after={i:read(i) for i in caps}
+              ok=all(not excess(i,state) for i,state in after.items())
+              if ok:break
+              time.sleep(3)
+          print('AFTER',json.dumps(after,ensure_ascii=False),flush=True)
+          require(ok,'One or more readbacks exceeded physical availability')
+          print('CONFIRMED_LEGACY',sorted(needed))
+          PY
