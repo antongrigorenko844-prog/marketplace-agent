@@ -25,6 +25,8 @@ from scripts.ozon_profit_snapshot import (
 TARGETS = {
     "0107756406-0461-1", "0103215771-0147-1", "38004482-0380-1",
     "47553715-0985-1", "0206237438-0092-1",
+    "0267161392-0022-1", "0121299813-0138-1", "48502965-0107-3",
+    "68006429-0039-2", "38004482-0380-2",
 }
 PREFIX = "0207293146-"
 DATES = ("2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04")
@@ -88,12 +90,16 @@ def financial_only(value):
 
 def target(row):
     ident = str(row.get("posting_number") or row.get("number") or "")
-    return ident in TARGETS or ident.startswith(PREFIX)
+    return (ident in TARGETS or ident.startswith(PREFIX)
+            or any(p.get("offer_id") == "0AM325025B" for p in row.get("products", []) if isinstance(p, dict)))
 
 
-def posting_request(body, calls):
-    """Only this fixed, read-only listing endpoint is reachable in this helper."""
-    path = "/v4/posting/fbs/list"
+def posting_request(body, calls, scheme="FBS"):
+    """Only two existing, verified read-only listing endpoints are reachable."""
+    paths = {"FBS": "/v4/posting/fbs/list", "FBO": "/v3/posting/fbo/list"}
+    if scheme not in paths:
+        raise SnapshotError("posting_scheme_not_allowlisted")
+    path = paths[scheme]
     for attempt in range(3):
         event = {"endpoint": path, "started_at": stamp()}
         calls.append(event)
@@ -123,17 +129,19 @@ def posting_request(body, calls):
     raise SnapshotError("posting_retry_limit")
 
 
-def collect_postings(to, calls):
+def collect_postings(to, calls, scheme="FBS"):
     rows, seen, cursors = [], set(), set()
     cursor, offset, complete = "", 0, False
     for page in range(10):  # bounded at 1,000 returned postings
         body = {"filter": {"since": SINCE, "to": to}, "limit": 100,
                 "with": {"analytics_data": False, "financial_data": True}}
+        if scheme == "FBO":
+            body["with"]["legal_info"] = False
         if cursor:
             body["cursor"] = cursor
         elif offset:
             body["offset"] = offset
-        raw = posting_request(body, calls)
+        raw = posting_request(body, calls, scheme=scheme)
         env = raw.get("result", raw) if isinstance(raw, dict) else raw
         part = env if isinstance(env, list) else env.get("postings", [])
         if not isinstance(part, list):
@@ -164,6 +172,7 @@ def collect_postings(to, calls):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--fbo-only", action="store_true")
     args = parser.parse_args()
     out = args.output.resolve()
     if out.exists():
@@ -174,6 +183,22 @@ def main():
         raise SystemExit("One-shot Dec 4 diagnostic window expired")
     doc = {"mode": "READ_ONLY", "marketplace_mutations": 0, "started_at": stamp(), "sections": {}, "errors": []}
     write_json(out / "manifest.json", doc)
+    if args.fbo_only:
+        calls, postings = [], []
+        try:
+            postings, meta = collect_postings(now.isoformat().replace("+00:00", "Z"), calls, scheme="FBO")
+            doc["sections"]["fbo_postings"] = meta
+        except Exception as exc:
+            doc["errors"].append({"section": "fbo_postings", **safe_error(exc)})
+        doc["requests"] = calls
+        doc["completed_at"] = stamp()
+        doc["complete"] = not doc["errors"] and doc["sections"].get("fbo_postings", {}).get("complete") is True
+        write_json(out / "fbo_postings_financial_sanitized.json", postings)
+        write_json(out / "manifest.json", doc)
+        summary = {"manifest": doc, "target_postings": [p for p in postings if target(p)]}
+        write_json(out / "summary.json", summary)
+        print("OZON_INCIDENT_FBO_SUMMARY=" + json.dumps(summary, ensure_ascii=False))
+        return 0 if doc["complete"] else 2
     client = ReadOnlyOzonClient(os.environ.get("OZON_CLIENT_ID", ""), os.environ.get("OZON_API_KEY", ""))
     products, meta = read_pages(client, "/v3/product/list", {"filter": {"visibility": "ALL"}, "last_id": "", "limit": 100}, max_pages=20)
     doc["sections"]["products"] = meta

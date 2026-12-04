@@ -22,14 +22,14 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q -r requirements.txt
-      - name: Read catalogue and sanitized financial evidence
+      - name: Read FBO financial evidence only
         env:
           OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
           OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
           PYTHONPATH: .
         run: |
           result=0
-          python -u scripts/ozon_incident_readonly_20261204.py --output "$RUNNER_TEMP/ozon-incident-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || result=$?
+          python -u scripts/ozon_incident_readonly_20261204.py --fbo-only --output "$RUNNER_TEMP/ozon-incident-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" || result=$?
           case "$result" in
             0|2) ;;
             *) exit "$result" ;;
