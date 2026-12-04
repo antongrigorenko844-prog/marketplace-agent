@@ -1,0 +1,29 @@
+name: DQ250 replace exact confirmed cover
+on:
+  push:
+    branches: ["launch/dq250-exchange-wb-tilda-20261205"]
+    paths: [".github/workflows/dq250-exchange-wb-tilda-cover-v2.yml"]
+permissions: {contents: read}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [wb, tilda]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - name: Publish or verify one DQ250 card on Wildberries
+        if: matrix.channel == 'wb'
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: python scripts/dq250_exchange_replace_wb_tilda_cover.py wb ${{ github.run_attempt == 1 && 'apply' || 'verify' }}
+      - name: Check exact public gallery on Tilda
+        if: matrix.channel == 'tilda'
+        run: python scripts/dq250_exchange_replace_wb_tilda_cover.py tilda verify
