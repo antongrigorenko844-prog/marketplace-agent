@@ -28,8 +28,16 @@ jobs:
                   return c._request(method,path,body)
               except Exception as e:
                   return {'read_error':str(e)[:125]}
+          profile=read('GET','/autoload/v2/profile')
+          print('PROFILE',json.dumps({k:profile[k] for k in ('schedule','uploadMode','autoload_enabled') if k in profile},ensure_ascii=False)[:2500])
+          rep=read('GET','/autoload/v2/reports?per_page=5')
+          print('REPORTS',json.dumps([{k:r[k] for k in ('report_id','id','started_at','completed_at','finished_at','status','created_at','generated_at','begin_time','end_time','upload_id','autoloadStartTime','autoloadEndTime') if k in r} for r in (rep.get('reports') or [])][:5]), list(rep.keys())[:15])
+          if rep.get('reports'): print('REPORT_KEYS',list(rep['reports'][0].keys()))
           for i in ids:
               d=read('GET',f'/core/v1/accounts/{c._account}/items/{i}/')
+              if i==4125069388:
+                  import re
+                  print('MANUAL_DESCRIPTION', [k for k in d if 'desc' in k], re.findall(r'.{0,28}(?:[12]\\s*(?:шт|гильз|втулк)|две гильзы|две втулки|одн[ау] (?:втулк|гильз)).{0,35}',str(d.get('description','')),flags=re.I)[:5])
               print('ITEM',i,json.dumps({k:d[k] for k in ('id','status','title','autoload_item_id','price','read_error') if k in d},ensure_ascii=False))
           m=read('GET','/autoload/v2/items/avito_ids?'+urlencode({'query':','.join(aliases)}))
           print('KNOWN_MAP', json.dumps(m.get('items',m),ensure_ascii=False)[:2600])
