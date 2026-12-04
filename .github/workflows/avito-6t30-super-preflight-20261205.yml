@@ -77,3 +77,40 @@ jobs:
               print('SUPER_LIVE',json.dumps({k:live.get(k) for k in ('id','title','price','status','url','vas')},ensure_ascii=False))
               print('SUPER_BIDS',json.dumps(av._request('GET',f'/cpxpromo/1/getBids/{ident}',retries=1),ensure_ascii=False))
           PY
+      - name: Inspect exact missing listings and received XML (read only)
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json, requests
+          from xml.etree import ElementTree as ET
+          from scripts import avito_boards_listing_20261127 as b
+          import avito_client as av
+          keys=('leoparts-avito-6t30-super-20261205-01','leoparts-avito-dq200-no-exchange-34900-20261203-01','dq250-02e-bez-platy','6t30-solenoids-gen2','6t30-tcm-gen1','6t30-tcm-gen2')
+          for key in keys:
+              try:
+                  got=b.autoload_read('/autoload/v2/items/avito_ids',params={'query':key})
+                  print('MISSING_BINDING',key,json.dumps([x for x in got.get('items',[]) if x.get('ad_id')==key],ensure_ascii=False))
+              except Exception as ex: print('MISSING_BINDING_ERROR',key,type(ex).__name__)
+          for kind in ('current','last_successful'):
+              try:
+                  report,items=b.report_items(kind)
+                  print('MISSING_REPORT_META',kind,json.dumps({k:report.get(k) for k in ('upload_id','status','started_at','finished_at','events','stats')},ensure_ascii=False))
+                  for item in items:
+                      key=str(item.get('ad_id',''))
+                      if key in keys or 'dq250' in key.lower():
+                          print('MISSING_REPORT_ITEM',kind,json.dumps(item,ensure_ascii=False))
+                  for feed in report.get('feed_urls',[]):
+                      if feed.get('name')!='LEOPARTS инструменты DSG':continue
+                      response=requests.get(feed['url'],headers=av._headers(),timeout=30)
+                      print('MISSING_RECEIVED_HTTP',kind,response.status_code,len(response.content))
+                      response.raise_for_status()
+                      root=ET.fromstring(response.content)
+                      ads=root.findall('Ad')
+                      print('MISSING_RECEIVED_XML_KEYS',kind,json.dumps([ad.findtext('Id') for ad in ads],ensure_ascii=False))
+                      for ad in ads:
+                          if ad.findtext('Id') in keys:
+                              print('MISSING_RECEIVED_XML_AD',kind,json.dumps({k:ad.findtext(k) for k in ('Id','AvitoId','Title','Price','Brand','OEM','AdStatus','ListingFee')},ensure_ascii=False))
+              except Exception as ex: print('MISSING_REPORT_ERROR',kind,type(ex).__name__,str(ex)[:160])
+          PY
