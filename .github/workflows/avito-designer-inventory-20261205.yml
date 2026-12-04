@@ -1,0 +1,107 @@
+name: Read full Avito paid service, bid and product gallery inventory
+on:
+  push:
+    branches: [ops/avito-designer-gallery-20261205]
+    paths: ['.github/workflows/avito-designer-inventory-20261205.yml']
+permissions: {contents: read}
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, persist-credentials: false}
+      - run: pip install -q openpyxl
+      - name: Read active offers, native paid services, active CPX settings and public media
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,time,io,concurrent.futures as cf,hashlib,re
+          from urllib.request import urlopen,Request
+          from urllib.parse import urlparse
+          from xml.etree import ElementTree as ET
+          from openpyxl import load_workbook
+          from avito_stock_client import StockClient
+          c=StockClient()
+          def emit(k,x):print(k,json.dumps(x,ensure_ascii=False,separators=(',',':')),flush=True)
+          def safe(m,p,b=None):
+              for a in range(4):
+                  try:return c._request(m,p,b)
+                  except Exception as e:
+                      msg=str(e)
+                      if a==3 or not ('429' in msg or 'transport' in msg or '50' in msg):raise
+                      time.sleep(3*(a+1))
+          base={}
+          for page in range(1,100):
+              q=safe('GET',f'/core/v1/items?per_page=25&page={page}&status=active');batch=q.get('resources') or q.get('items') or []
+              for r in batch:
+                  if r.get('status')=='active':base[r['id']]=r
+              if len(batch)<25:break
+          emit('TOTAL',len(base))
+          def read_detail(i):
+              d=safe('GET',f'/core/v1/accounts/{c._account}/items/{i}/')
+              return i,d
+          with cf.ThreadPoolExecutor(max_workers=4) as exe:details=dict(exe.map(read_detail,base))
+          vas={i:d['vas'] for i,d in details.items() if d.get('vas')}
+          ids=list(base)
+          cp={}
+          def cpx(chunk):
+              try:
+                  r=safe('POST','/cpxpromo/1/getPromotionsByItemIds',{'itemIDs':chunk})
+              except Exception:
+                  if len(chunk)==1:raise
+                  mid=len(chunk)//2;cpx(chunk[:mid]);cpx(chunk[mid:]);return
+              for t in r.get('items') or []:
+                  i=t.get('itemId') or t.get('itemID') or t.get('item_id') or t.get('id')
+                  if i is None:emit('UNMAPPED_CPX',t)
+                  else:cp[int(i)]=t
+          for ix in range(0,len(ids),20):cpx(ids[ix:ix+20])
+          emit('NATIVE_VAS',vas)
+          emit('NATIVE_CPX',cp)
+          for i in set(vas)|set(cp)|{8312205273,8477970233,8580863654,8608623767}:
+              if i not in details:emit('NO_LONGER_ACTIVE',i);continue
+              b=base[i];d=details[i]
+              emit('OFFER',{'id':i,'title':b.get('title'),'price':b.get('price'),'url':b.get('url'),'feed_id':d.get('autoload_item_id'),'detail_keys':list(d.keys()),'list_keys':list(b.keys())})
+          profile=safe('GET','/autoload/v2/profile')
+          def urls(o):
+              if isinstance(o,str) and o.startswith('https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/'):yield o
+              if isinstance(o,dict):
+                  for v in o.values():yield from urls(v)
+              if isinstance(o,list):
+                  for v in o:yield from urls(v)
+          by={d.get('autoload_item_id'):i for i,d in details.items() if d.get('autoload_item_id')}
+          used=set(vas)|set(cp)|{8312205273,8477970233,8580863654,8608623767}
+          for u in list(dict.fromkeys(urls(profile))):
+              name=u.split('/')[-1]
+              with urlopen(Request(u+'?t='+str(time.time_ns()),headers={'User-Agent':'LEOPARTS-active-media-read'}),timeout=40) as resp:data=resp.read(3000000)
+              emit('SOURCE',[name,hashlib.sha256(data).hexdigest()])
+              parsed=[]
+              if name.endswith('.xml'):
+                  for ad in ET.fromstring(data).findall('Ad'):
+                      r={k:ad.findtext(k) for k in ('Id','Title','Price','Promo','AdStatus','ListingFee','Description')}
+                      r['Images']=[v.get('url') for v in ad.findall('Images/Image')]
+                      r['Regions']=len(ad.findall('PromoManualOptions/Option')) or len(list(ad.find('PromoManualOptions') or ()))
+                      r['Placement']=ET.tostring(ad.find('PromoBidcorrectionsPlacement'),encoding='unicode')[:700] if ad.find('PromoBidcorrectionsPlacement') is not None else None
+                      parsed.append(r)
+              elif name.endswith('.xlsx'):
+                  wb=load_workbook(io.BytesIO(data),read_only=True,data_only=True)
+                  rows=list(wb['Объявления'].values);hdr=rows[1]
+                  for row in rows[4:]:
+                      d=dict(zip(hdr,row));fid=d.get('Уникальный идентификатор объявления')
+                      if not fid:continue
+                      image_col=next((k for k in hdr if isinstance(k,str) and ('ссылк' in k.lower() and ('фот' in k.lower() or 'изображ' in k.lower()))),None)
+                      if image_col is None:image_col=hdr[18]
+                      cell=str(d.get(image_col) or '')
+                      r={'Id':fid,'Title':d.get('Название объявления'),'Price':d.get('Цена'),'Description':d.get('Описание объявления'),'AdStatus':d.get('Услуга продвижения'),'ListingFee':d.get('Способ размещения'),'Promo':d.get('Стратегия продвижения'),'Images':re.findall('https?://[^\\s|;,]+',cell)}
+                      parsed.append(r)
+                  wb.close()
+              for r in parsed:
+                  i=by.get(r['Id'])
+                  if i not in used and not(r['Promo'] or r['AdStatus'] not in (None,'','Free','Без услуг')):continue
+                  desc=r.pop('Description') or ''
+                  r['DescriptionExcerpt']=desc[:380]
+                  emit('GALLERY',{'id':i,'feed':name,**r})
+          emit('COMPLETE',{'items':len(base),'details':len(details),'vas':len(vas),'cpx':len(cp)})
+          PY
