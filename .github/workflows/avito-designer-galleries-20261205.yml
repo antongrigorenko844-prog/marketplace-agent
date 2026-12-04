@@ -1,0 +1,47 @@
+name: Avito designer galleries for four approved listings
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/avito_designer_galleries_20261205.json
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [readback, apply]
+        default: readback
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  galleries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt pillow
+      - name: Publish exact approved photos or verify their receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+          MODE: ${{ github.event_name == 'push' && 'apply' || inputs.mode }}
+        run: |
+          if [ "$MODE" = apply ]; then
+            python -u -m scripts.avito_designer_galleries_20261205
+          else
+            python -u -m scripts.avito_designer_galleries_20261205 --readback
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avito-designer-galleries-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            data/avito_designer_galleries_20261205_result.json
+            ${{ runner.temp }}/avito_designer_readback_20261205.json
+          if-no-files-found: warn
