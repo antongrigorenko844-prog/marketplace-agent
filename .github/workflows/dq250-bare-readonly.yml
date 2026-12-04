@@ -46,14 +46,34 @@ jobs:
               code, data = ym._request("POST", endpoint, json_body=body)
               result[key] = {"http":code, "result":data.get("result"), "errors":data.get("errors")}
               print(key, json.dumps(result[key],ensure_ascii=False)[:3400])
-          attrs = ozon.get_category_attributes(17028756,971100605)
-          result["ozon_required_attributes"] = [
-              {k:r.get(k) for k in ("id","name","type","is_required","description","dictionary_id")}
-              for r in attrs if r.get("is_required") or
-                any(word in r.get("name","").lower() for word in ("состояни","уцен","восстан","недостат","износ","бывш"))
-          ]
-          print("ozon_attributes",len(attrs),json.dumps(result["ozon_required_attributes"],ensure_ascii=False))
-          print("All category attributes", [(r.get("id"),r.get("name")) for r in attrs])
+          def candidate(x):
+              txt=str(x).lower()
+              return ("мехатрон" in txt or "гидроблок" in txt) and any(term in txt for term in ["dq250","dq 250","02e","дк250"])
+          result["market_candidate_offers"] = [r for r in ym.get_all_offers() if candidate(r.get("name"))]
+          code, data = ym._request("POST",f"/v2/businesses/{business}/offer-mappings",json_body={"offerIds":[sku]})
+          rows=(data.get("result") or {}).get("offerMappings",[])
+          if code != 200 or len(rows)!=1:
+              raise RuntimeError("Market mapping read incomplete")
+          row=rows[0]["offer"]
+          view={k:row.get(k) for k in ("offerId","name","description","vendor","weightDimensions","pictures","condition")}
+          view["mapping"]=rows[0].get("mapping")
+          result["market_exact"]=view
+          print("YM_EXACT",json.dumps(view,ensure_ascii=False),flush=True)
+          print("YM_MATCHES",json.dumps(result["market_candidate_offers"],ensure_ascii=False)[:2400],flush=True)
+          all_ids=ozon.list_products()
+          active_rows=ozon.get_product_names()
+          if not all_ids or not active_rows:
+              raise RuntimeError("Ozon live catalog incomplete")
+          matches=[r for r in active_rows if candidate(r.get("name")) or r.get("offer_id")==sku]
+          exact=[r for r in all_ids if r.get("offer_id")==sku]
+          o={"catalog_count":len(all_ids),"catalog_names_checked":len(active_rows),"exact":exact,
+             "related":[{k:r.get(k) for k in ("offer_id","name","id","sku")} for r in matches]}
+          if exact:
+              info=ozon.get_product_info_list([sku]); p=ozon.get_prices_and_stocks([sku]); stocks=ozon.get_stocks([sku])
+              o["product_info"]=[{k:r.get(k) for k in ("id","sku","name","statuses","visible","errors")} for r in info]
+              o["price"]=[r.get("price") for r in p];o["stock"]=stocks
+          result["ozon"]=o
+          print("OZON_CURRENT",json.dumps(o,ensure_ascii=False),flush=True)
           Path("dq250-market-readback.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
           
           PY
