@@ -127,8 +127,42 @@ def tilda(apply):
         raise ValueError("Tilda contents did not verify")
 
 
+def wildberries_weight(apply):
+    import wb_client as wb
+    row = lookup(wb.list_cards(), "vendorCode", "title")
+    if not row or row["nmID"] != 2457281023 or row["description"] != DESCRIPTION or row["title"] != TITLE:
+        raise ValueError("Unexpected card")
+    initial = row["dimensions"]
+    if apply and Decimal(str(initial.get("weightBrutto") or 0)) != 8:
+        fields = ("nmID", "vendorCode", "title", "description", "brand", "kizMarked", "wholesale",
+                  "gtin", "tnved", "documents")
+        payload = {k: row[k] for k in fields if k in row}
+        payload["characteristics"] = [{"id": ch["id"], "value": ch["value"]} for ch in row["characteristics"]]
+        payload["sizes"] = [{k: size[k] for k in ("chrtID", "techSize", "wbSize", "skus") if k in size}
+                            for size in row["sizes"]]
+        payload["dimensions"] = {k: initial[k] for k in ("width", "height", "length") if initial.get(k)}
+        payload["dimensions"]["weightBrutto"] = 8
+        ack = wb._request("POST", wb.config.wb_content_base, "/content/v2/cards/update", [payload], retries=1)
+        note("wb_weight_submit", response=ack)
+        if ack.get("error"):
+            raise ValueError("WB rejected weight")
+    for delay in (0, 4, 8, 12, 18, 25, 32):
+        time.sleep(delay)
+        after = lookup(wb.list_cards(), "vendorCode", "title")
+        if after and Decimal(str(after.get("dimensions", {}).get("weightBrutto") or 0)) == 8:
+            if (after["title"] != TITLE or after["description"] != DESCRIPTION
+                    or after["sizes"] != row["sizes"] or after["nmID"] != row["nmID"]):
+                raise ValueError("Unexpected card readback")
+            note("wb_weight_verified", nmID=after["nmID"], dimensions=after["dimensions"])
+            return
+        errs = [e for e in wb.get_upload_errors() if SKU in json.dumps(e, ensure_ascii=False)]
+        if errs:
+            note("wb_weight_errors", errors=errs[:2])
+            raise ValueError("WB weight validation failed")
+    raise ValueError("Weight not visible yet")
+
 if __name__ == "__main__":
     channel, mode = sys.argv[1:]
-    if channel not in {"wb","tilda"} or mode not in {"apply","verify"}:
+    if channel not in {"wb","tilda","wb-weight"} or mode not in {"apply","verify"}:
         raise ValueError("Invalid arguments")
-    (wildberries if channel == "wb" else tilda)(mode == "apply")
+    {"wb":wildberries,"tilda":tilda,"wb-weight":wildberries_weight}[channel](mode == "apply")
