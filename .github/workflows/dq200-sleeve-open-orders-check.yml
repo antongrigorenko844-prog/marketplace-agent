@@ -1,0 +1,100 @@
+name: Check outstanding DQ200 sleeve orders (read only)
+on:
+  push:
+    branches: [operations/dq200-sleeve-stock-20261205]
+    paths: ['.github/workflows/dq200-sleeve-open-orders-check.yml']
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read seller order statuses for six exact offers
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          WB_WAREHOUSE_ID: ${{ secrets.WB_WAREHOUSE_ID }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+        run: |
+          python -u - <<'PY'
+          import json
+          import os
+          import time
+          from collections import Counter
+          from datetime import datetime, timedelta, timezone
+          from concurrent.futures import ThreadPoolExecutor
+          import ozon_client as oz
+          import wb_client as wb
+          import yandex_market_client as ym
+          from config import config
+          
+          P = {"0am325025D":1,"0am325025u":1,"0am325025z":1,"0am325091e-set":2,"0am325091f-set":2,"vtulki-shtokov-2sht":2}
+          now=datetime.now(timezone.utc)
+          start=now-timedelta(days=29)
+          def fmt(d):
+              return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+          def summarise(lines):
+              groups={}
+              for sku, qty, status, sub in lines:
+                  if sku not in P: continue
+                  k=status+"/"+str(sub or "")
+                  out=groups.setdefault(k, {"sleeves":0,"offer_units":{}})
+                  out["sleeves"]+=P[sku]*qty
+                  out["offer_units"][sku]=out["offer_units"].get(sku,0)+qty
+              return groups
+          def ozon():
+              orders=oz.get_fbs_orders_since(fmt(start),fmt(now+timedelta(minutes=5)))
+              return summarise((i.get("offer_id"),int(i["quantity"]),str(o.get("status")),o.get("substatus")) for o in orders for i in o.get("products",[]))
+          def market():
+              orders=ym.get_orders_since(29)
+              return summarise((i.get("offerId"),int(i["count"]),str(o.get("status")),o.get("substatus")) for o in orders for i in o.get("items",[]))
+          def wildberries():
+              from main import _wb_stock_rows
+              rows,_=_wb_stock_rows()
+              aliases={r["vendor_code"]:r["offer_id"] for r in rows if r["offer_id"] in P}
+              if set(aliases.values())!=set(P): raise ValueError("Incomplete WB article mapping")
+              base=config.wb_marketplace_base
+              listed={}
+              cursor=0
+              for page in range(60):
+                  endpoint=f"/api/v3/orders?limit=1000&next={cursor}&dateFrom={int(start.timestamp())}&dateTo={int(now.timestamp())}"
+                  response=wb._request("GET",base,endpoint,retries=2)
+                  orders=response["orders"]
+                  for item in orders:
+                      if item.get("article") in aliases: listed[item["id"]]=aliases[item["article"]]
+                  nxt=response.get("next")
+                  if not orders or not nxt or nxt==cursor: break
+                  cursor=nxt
+              else: raise ValueError("Incomplete WB order page set")
+              fresh=wb.get_new_orders()
+              for item in fresh:
+                  if item.get("article") in aliases:
+                      listed[item["id"]]=aliases[item["article"]]
+              seen=set(); lines=[]
+              ids=list(listed)
+              for ix in range(0,len(ids),200):
+                  subset=ids[ix:ix+200]
+                  res=wb._request("POST",base,"/api/v3/orders/status",{"orders":subset},retries=2)
+                  for o in res["orders"]:
+                      order_id=int(o["id"])
+                      if order_id not in listed or order_id in seen: raise ValueError("Unexpected WB order identities")
+                      seen.add(order_id)
+                      lines.append((listed[order_id],1,str(o.get("supplierStatus")),o.get("wbStatus")))
+              if seen!=set(ids): raise ValueError("Incomplete WB order statuses")
+              return {"status_by_units":summarise(lines),"new_now":summarise((aliases[i["article"]],1,"new","") for i in fresh if i.get("article") in aliases)}
+          with ThreadPoolExecutor(max_workers=3) as executor:
+              jobs={s:executor.submit(fn) for s,fn in [("ozon",ozon),("wb",wildberries),("market",market)]}
+              failures=[]
+              for channel,job in jobs.items():
+                  try:print("SLEEVE_ORDERS",channel,json.dumps(job.result()),flush=True)
+                  except Exception as e:
+                      print("SLEEVE_CHECK_FAIL",channel,type(e).__name__,str(e)[:900],flush=True); failures.append(channel)
+              if failures: raise SystemExit(str(failures))
+          PY
