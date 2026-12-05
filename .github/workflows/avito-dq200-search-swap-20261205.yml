@@ -1,0 +1,180 @@
+name: LEOPARTS swap DQ200 search audience x3 and x2 20261205
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq200-search-swap-20261205.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  swap:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests python-dotenv openpyxl pillow
+      - name: Compile scoped two-listing audience change
+        run: |
+          cat > /tmp/avito_dq200_search_swap_20261205.py <<'PY'
+          import os,sys,json,copy,io
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from openpyxl import load_workbook
+          sys.path.insert(0,str(Path.cwd()))
+          import avito_client as av
+          import content_pipeline as p
+          from scripts import avito_boards_listing_20261127 as b
+          from scripts import avito_dq200_watermarks_20261126 as books
+          from scripts.apply_dq200_prices_20261120 import gh,rename_asset
+          OUT=Path('data/avito_dq200_search_swap_20261205_result.json')
+          CONFIG=[
+           {'asset':'avito_feed.xlsx','feed_id':'0am325025H','id':8312205273,'price':33500,'target':2,'local':'data/avito_feed.xlsx'},
+           {'asset':'avito_dq200_new_20261126.xlsx','feed_id':'leoparts-avito-dq200-cover-20261126-01','id':8477970233,'price':29500,'target':3,'local':'data/avito_dq200_new_20261126.xlsx'}
+          ]
+          J={'operation':'LEOPARTS_AVITO_SWAP_DQ200_SEARCH_MULTIPLIERS_20261205','owner_requested':True,
+             'started_utc':datetime.now(timezone.utc).isoformat(),'status':'preflight','targets':CONFIG,
+             'price_changes':0,'regional_bid_changes':0,'paid_services_purchased':0,'forced_imports':0,'publication_intent':False}
+          def stamp():return datetime.now(timezone.utc).isoformat()
+          def require(ok,msg):
+              if not ok:raise ValueError(msg)
+          def save(*paths):
+              J['updated_utc']=stamp();p.write_json(OUT.resolve(),J)
+              p.checkpoint([OUT.resolve(),*[Path(x).resolve() for x in paths]],live=True)
+              print('AVITO_DQ200_SEARCH_SWAP',J['status'],flush=True)
+          def values(w):
+              return {(s.title,c.row,c.column):c.value for s in w for row in s for c in row if c.value is not None}
+          def patch(raw,cfg):
+              w=load_workbook(io.BytesIO(raw));ws=w['Объявления']
+              before=values(w);expected=dict(before)
+              matches=[r for r in ws.iter_rows(min_row=5) if str(r[3].value or '')==cfg['feed_id']]
+              require(len(matches)==1,'Exact feed ID missing/ambiguous: '+cfg['feed_id'])
+              row=matches[0];n=row[0].row
+              require(int(row[33].value)==cfg['price'],'Protected price differs')
+              require(row[8].value in (None,'',cfg['id'],str(cfg['id'])),'Protected Avito ID differs')
+              require(row[20].value in (None,'','Manual'),'Current source mode is not manual')
+              columns={c.column for rr in ws.iter_rows(min_row=1,max_row=4) for c in rr if str(c.value or '').strip().casefold() in ('promobidcorrectionsplacement','аудитория из поиска')}
+              require(len(columns)<=1,'Audience column duplicated')
+              new_header=not columns;col=next(iter(columns)) if columns else ws.max_column+1
+              prior=ws.cell(n,col).value
+              require(prior in (None,'',1,2,3,'1','2','3',1.0,2.0,3.0),'Unexpected source multiplier')
+              changes=[]
+              if new_header:
+                  for rn,val in [(2,'PromoBidcorrectionsPlacement'),(3,'Необязательный')]:
+                      require(ws.cell(rn,col).value is None,'New column would overwrite data')
+                      ws.cell(rn,col,val);expected[(ws.title,rn,col)]=val
+                      changes.append({'row':rn,'column':col,'before':None,'after':val})
+              ws.cell(n,col,cfg['target']);expected[(ws.title,n,col)]=cfg['target']
+              changes.append({'row':n,'column':col,'before':prior,'after':cfg['target']})
+              require(values(w)==expected,'Unexpected in-memory cell change')
+              buf=io.BytesIO();w.save(buf);w.close()
+              chk=load_workbook(io.BytesIO(buf.getvalue()),read_only=True,data_only=False)
+              require(values(chk)==expected,'Unrelated workbook cells changed');chk.close()
+              return buf.getvalue(),{'row':n,'column':col,'new_documented_column':new_header,'previous_source_multiplier':prior,'target_multiplier':cfg['target'],'changes':changes,'all_other_cell_values_unchanged':True}
+          def cpx():
+              return av._request('POST','/cpxpromo/1/getPromotionsByItemIds',json={'itemIDs':[c['id'] for c in CONFIG]},retries=1)
+          def reports():
+              r={}
+              for kind in ['current','last_successful']:
+                  try:
+                      state=b.autoload_read('/autoload/v4/uploads/'+kind)
+                      ids=','.join(c['feed_id'] for c in CONFIG)
+                      items=b.autoload_read('/autoload/v4/uploads/'+kind+'/items',params={'query':ids,'perPage':100,'page':1})
+                      r[kind]={'upload_id':state.get('upload_id'),'status':state.get('status'),'started_at':state.get('started_at'),'items':items.get('items',[])}
+                  except Exception as e:r[kind]={'error_type':type(e).__name__}
+              return r
+          try:
+              require(os.getenv('GITHUB_REF')=='refs/heads/main','Main only')
+              p.current_main()
+              prior=json.loads(OUT.read_text()) if OUT.exists() else None
+              require(not prior or not prior.get('publication_intent'),'Prior publication requires read-only reconciliation')
+              snapshot=b.listing_snapshot();J['live_items_before']={}
+              for cfg in CONFIG:
+                  item=snapshot.get(cfg['id'])
+                  require(item and item['status']=='active' and int(item.get('price') or 0)==cfg['price'],'Live listing identity/price differs')
+                  J['live_items_before'][str(cfg['id'])]=item
+                  books.exact_binding(cfg['feed_id'],cfg['id'])
+              J['promotion_before']=cpx()
+              require({x.get('itemID') for x in J['promotion_before'].get('items',[])}=={c['id'] for c in CONFIG},'Promotion identities differ')
+              require(all(x.get('manualPromotion') and not x.get('autoPromotion') for x in J['promotion_before']['items']),'Both listings must already use manual promotion')
+              schema=b.autoload_read('/autoload/v1/user-docs/node/transmissiia_i_privod/fields')
+              fields=[f for f in schema.get('fields',[]) if f.get('tag')=='PromoBidcorrectionsPlacement']
+              require(len(fields)==1 and fields[0].get('label')=='Аудитория из поиска' and 'excel' in fields[0].get('feed_format',[]),'Official Excel audience field unavailable')
+              require('добавьте новый столбец' in fields[0].get('descriptions','').lower(),'Official new-column instruction unavailable')
+              J['official_audience_field']=fields[0]
+              profile=b.profile();fp=b.account_config_fingerprint(profile)
+              expected_urls={b.BASE+c['asset'] for c in CONFIG}
+              require(expected_urls<={f['feed_url'] for f in profile['feeds_data']},'Target feeds not registered')
+              J['protected_profile_fingerprint']=fp
+              release=gh('GET','/releases/tags/product-photos').json()
+              protected={f['feed_url']:b.sha(b.public_bytes(f['feed_url'])) for f in profile['feeds_data'] if f['feed_url'] not in expected_urls}
+              plans=[];files=[]
+              for cfg in CONFIG:
+                  asset,original=books.stable(release,cfg['asset'])
+                  updated,delta=patch(original,cfg)
+                  local=Path(cfg['local']);local_old=local.read_bytes() if local.exists() else None
+                  local_new,local_delta=patch(local_old,cfg) if local_old is not None else (updated,delta)
+                  prefix='data/avito_dq200_search_swap_20261205_'+str(cfg['id'])
+                  before_path=Path(prefix+'_before.xlsx');after_path=Path(prefix+'.xlsx')
+                  before_path.write_bytes(original);after_path.write_bytes(updated);files.extend([before_path,after_path])
+                  plan={'config':cfg,'old_asset_id':asset['id'],'before_sha256':b.sha(original),'after_sha256':b.sha(updated),'delta':delta,'local_delta':local_delta,
+                        'stage':cfg['asset'].replace('.xlsx','')+'.search_swap_20261205_'+b.sha(updated)[:16]+'.xlsx',
+                        'backup':cfg['asset'].replace('.xlsx','')+'.before_search_swap_20261205_'+str(asset['id'])+'.xlsx'}
+                  plans.append((plan,asset,original,updated,local_old,local_new))
+              J.update(status='validated_two_multiplier_cells',plans=[x[0] for x in plans],protected_other_feeds=protected);save(*files)
+              for plan,asset,original,updated,local_old,local_new in plans:
+                  b.upload_asset(release,plan['stage'],updated,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+              latest=gh('GET','/releases/tags/product-photos').json()
+              for plan,asset,original,updated,local_old,local_new in plans:
+                  current=b.release_asset(latest,plan['config']['asset'])
+                  require(current['id']==asset['id'] and b.exact_asset_bytes(current)==original,'Concurrent source change')
+                  require(not any(a.get('name')==plan['backup'] for a in latest['assets']),'Backup collision')
+                  require(not Path(plan['config']['local']).exists() if local_old is None else Path(plan['config']['local']).read_bytes()==local_old,'Concurrent local feed change')
+              require(b.account_config_fingerprint(b.profile())==fp and all(b.sha(b.public_bytes(u))==h for u,h in protected.items()),'Profile/other feed changed')
+              require(cpx()==J['promotion_before'],'Current bid or budget changed during preflight')
+              J.update(status='publication_intent',publication_intent=True,published=[]);save()
+              # Publish the reduction first, then the increase.
+              for plan,asset,original,updated,local_old,local_new in plans:
+                  p.current_main()
+                  latest=gh('GET','/releases/tags/product-photos').json()
+                  current=b.release_asset(latest,plan['config']['asset']);staged=b.release_asset(latest,plan['stage'])
+                  require(current['id']==asset['id'] and b.exact_asset_bytes(current)==original,'Concurrent source change at publication')
+                  rename_asset(asset['id'],plan['backup'])
+                  try:rename_asset(staged['id'],plan['config']['asset'])
+                  except Exception:
+                      latest=gh('GET','/releases/tags/product-photos').json()
+                      if not any(a.get('name')==plan['config']['asset'] for a in latest['assets']):rename_asset(asset['id'],plan['config']['asset'])
+                      raise
+                  final,actual=books.stable(gh('GET','/releases/tags/product-photos').json(),plan['config']['asset'])
+                  require(final['id']==staged['id'] and actual==updated,'Public feed readback differs')
+                  Path(plan['config']['local']).write_bytes(local_new)
+                  J['published'].append({'avito_id':plan['config']['id'],'price':plan['config']['price'],'search_multiplier':plan['config']['target'],'asset_id':final['id'],'public_feed_verified':True})
+                  save(Path(plan['config']['local']))
+              require(b.account_config_fingerprint(b.profile())==fp and all(b.sha(b.public_bytes(u))==h for u,h in protected.items()),'Unrelated profile or feed changed')
+              J['promotion_after']=cpx();J['bids_and_budgets_unchanged']=J['promotion_after']==J['promotion_before']
+              require(J['bids_and_budgets_unchanged'],'Unexpected current bid/budget change')
+              J.update(status='both_multipliers_published_waiting_avito_import',finished_utc=stamp(),other_ads_cells_unchanged=True,other_feeds_unchanged=True,profile_unchanged=True,autoload_readback=reports(),
+                       live_multiplier_read_api_available=False)
+              save(*files)
+          except Exception as e:
+              J.update(status='blocked_or_partial',error_type=type(e).__name__,error=str(e)[:500],finished_utc=stamp())
+              try:save()
+              except Exception:p.write_json(OUT.resolve(),J)
+              raise
+          
+          PY
+          python -m py_compile /tmp/avito_dq200_search_swap_20261205.py
+      - name: Publish exact requested multipliers and verify both registered feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u /tmp/avito_dq200_search_swap_20261205.py
+      - name: Save complete publication outcome
+        if: always()
+        run: |
+          if test -f data/avito_dq200_search_swap_20261205_result.json; then
+            bash .github/scripts/save_data.sh data/avito_dq200_search_swap_20261205_result.json
+          fi
