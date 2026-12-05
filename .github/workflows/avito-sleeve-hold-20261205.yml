@@ -1,4 +1,4 @@
-name: LEOPARTS Avito all sleeve listings hold 20261205
+name: LEOPARTS Avito sleeve withdrawal actual readback 20261205
 on:
   push:
     branches: [main]
@@ -6,155 +6,49 @@ on:
 permissions: {contents: write}
 concurrency: {group: marketplace-agent, cancel-in-progress: false}
 jobs:
-  hold:
+  readback:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q requests openpyxl python-dotenv pillow
-      - name: Zero sold-out sleeves and publish expiry controls for every matched Avito listing
+      - run: pip install -q requests python-dotenv
+      - name: Verify all nine exact listing statuses and autoload results without mutations
         env:
-          GH_TOKEN: ${{ github.token }}
           AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
           AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
         run: |
           python - <<'PY'
-          import json,copy,re,time
+          import json
           from pathlib import Path
           from datetime import datetime,timezone
-          from io import BytesIO
-          from openpyxl import load_workbook
           import avito_client as av
-          from scripts import avito_boards_listing_20261127 as b
-          from scripts.apply_dq200_prices_20261120 import gh,rename_asset
-          OUT=Path('data/avito_sleeve_hold_20261205_result.json')
-          LOCAL=Path('data/avito_feed.xlsx')
-          SKUS={'0am325025D','0am325025u','0am325025z','0am325091e-set','0am325091f-set','vtulki-shtokov-2sht'}
-          IDS={8276593810:'0am325025u',8424998901:'0am325025z',8349497611:'0am325025D',8349295933:'vtulki-shtokov-2sht',8345137262:'0am325091e-set',8415982473:'0am325091f-set',4445230063:None,4220729305:None,4125069388:None}
-          LEGACY={4445230063,4220729305,4125069388}
-          END='2026-12-04T00:00:00+03:00'
-          J={'started_utc':datetime.now(timezone.utc).isoformat(),'owner_request':'Withdraw every Avito sleeve listing and every rod+sleeve kit, including legacy listing 4220729305 shown by owner','target_skus':sorted(SKUS),'target_ids':sorted(IDS),'status':'started','inventory':[],'stock':{},'seller_content_edits':0,'forced_imports':0}
-          def save():
-              J['updated_utc']=datetime.now(timezone.utc).isoformat()
-              OUT.write_text(json.dumps(J,ensure_ascii=False,indent=2,default=str)+'\n')
-              print('AVITO_SLEEVE_HOLD',J['status'],flush=True)
-          def require(ok,msg):
-              if not ok:raise ValueError(msg)
-          def matrix(w):
-              return {s.title:[tuple(r) for r in s.values] for s in w}
-          def patch_feed(raw):
-              w=load_workbook(BytesIO(raw));s=w['Объявления'];before=matrix(w);changes=[];expected=copy.deepcopy(before)
-              for row in s.iter_rows(min_row=5):
-                  sku=str(row[3].value or '')
-                  if sku in SKUS:
-                      require(row[8].value in (None,'',next((i for i,k in IDS.items() if k==sku),None)),'Unexpected bound ID')
-                      if row[5].value!=END:
-                          changes.append({'sku':sku,'row':row[0].row,'cell':'F'+str(row[0].row),'before':row[5].value,'after':END})
-                          row[5].value=END
-                          r=list(expected[s.title][row[0].row-1]);r[5]=END;expected[s.title][row[0].row-1]=tuple(r)
-              for ident in sorted(LEGACY):
-                  key='leoparts-hold-avito-'+str(ident)
-                  found=[r for r in s.iter_rows(min_row=5) if str(r[3].value or '')==key]
-                  if found:
-                      require(len(found)==1 and str(found[0][8].value)==str(ident) and found[0][5].value==END,'Legacy tombstone differs')
-                      continue
-                  require(not any(str(r[8].value or '')==str(ident) for r in s.iter_rows(min_row=5)),'Legacy ID already managed in feed')
-                  # An expired control row has only identity and expiry; it does not
-                  # replace the old listing title, description, photos, price or promotion.
-                  vals=[None]*s.max_column;vals[3]=key;vals[5]=END;vals[8]=ident
-                  s.append(vals);expected[s.title].append(tuple(vals));changes.append({'avito_id':ident,'expired_control_row':s.max_row,'feed_id':key})
-              data=BytesIO();w.save(data);w.close()
-              test=load_workbook(BytesIO(data.getvalue()),read_only=True,data_only=False)
-              require(matrix(test)==expected,'Other workbook values changed')
-              test.close()
-              return data.getvalue(),changes
-          try:
-              require(__import__('os').getenv('GITHUB_REF')=='refs/heads/main','Main only')
-              account=av._request('GET','/core/v1/accounts/self')['id']
-              before={}
-              for ident,sku in IDS.items():
-                  d=av._request('GET',f'/core/v1/accounts/{account}/items/{ident}/')
-                  require(d.get('status') not in ('another_user','not_found'),'Target not found in owner account')
-                  require(d.get('autoload_item_id') in (None,'',sku,'leoparts-hold-avito-'+str(ident)),'Target binding changed')
-                  before[str(ident)]=d
-              J['listings_before']=before
-              schema=b.api('GET','/autoload/v1/user-docs/node/transmissiia_i_privod/fields')
-              fields={f['tag']:f for f in schema.get('fields',[])}
-              require({'Id','AvitoId','DateEnd'}<=fields.keys(),'Official identity/expiry fields unavailable')
-              J['official_control_fields']={k:fields[k] for k in ['Id','AvitoId','DateEnd']}
-              profile=b.profile();fp=b.account_config_fingerprint(profile)
-              release=gh('GET','/releases/tags/product-photos').json()
-              asset=b.release_asset(release,'avito_feed.xlsx');raw=b.exact_asset_bytes(asset)
-              updated,changes=patch_feed(raw)
-              local_before=LOCAL.read_bytes();local_after,localchanges=patch_feed(local_before)
-              protected={f['feed_url']:b.sha(b.public_bytes(f['feed_url'])) for f in profile['feeds_data'] if not f['feed_url'].endswith('/avito_feed.xlsx')}
-              J.update(status='validated_exact_targets',feed_changes=changes,local_feed_changes=localchanges,feed_before_sha256=b.sha(raw),feed_after_sha256=b.sha(updated),protected_feeds=protected)
-              save()
-              for filename,col in [('data/ozon_catalog.xlsx',8),('data/master_control.xlsx',10)]:
-                  w=load_workbook(filename);s=w['Товары'] if filename.endswith('master_control.xlsx') else w.active
-                  beforevalues=matrix(w);expected=copy.deepcopy(beforevalues)
-                  for sku in sorted(SKUS):
-                      rows=[i for i in range(2,s.max_row+1) if str(s.cell(i,1).value or '')==sku]
-                      require(len(rows)==1,'Inventory SKU missing/ambiguous: '+sku)
-                      n=rows[0];old=s.cell(n,col).value
-                      require(type(old) in (int,float) and old>=0,'Invalid inventory value')
-                      s.cell(n,col,0);row=list(expected[s.title][n-1]);row[col-1]=0;expected[s.title][n-1]=tuple(row)
-                      J['inventory'].append({'file':filename,'sku':sku,'before':old,'after':0})
-                  temp=BytesIO();w.save(temp);w.close()
-                  checked=load_workbook(BytesIO(temp.getvalue()),read_only=True)
-                  require(matrix(checked)==expected,'Unrelated inventory cells changed');checked.close()
-                  Path(filename).write_bytes(temp.getvalue())
-              J['status']='inventory_zeroed';save()
-              for ident in IDS:
-                  if before[str(ident)]['status']!='active':continue
-                  item=J['stock'][str(ident)]={}
-                  try:
-                      state=av._request('POST','/stock-management/1/info',json={'item_ids':[ident],'strong_consistency':True})
-                      item['before']=state
-                      stocks=state.get('stocks',[])
-                      require(len(stocks)==1 and stocks[0].get('item_id')==ident,'Stock identity differs')
-                      if stocks[0].get('quantity')!=0 or stocks[0].get('is_unlimited') is not False or stocks[0].get('is_out_of_stock') is not True:
-                          receipt=av._request('PUT','/stock-management/1/stocks',retries=1,json={'stocks':[{'item_id':ident,'quantity':0}]})
-                          item['receipt']=receipt
-                      item['after']=av._request('POST','/stock-management/1/info',json={'item_ids':[ident],'strong_consistency':True})
-                      rr=item['after'].get('stocks',[])
-                      item['zero_verified']=len(rr)==1 and rr[0].get('item_id')==ident and rr[0].get('quantity')==0 and rr[0].get('is_unlimited') is False and rr[0].get('is_out_of_stock') is True
-                  except Exception as e:item['error']=str(e)[:350]
-                  save()
-              Path('data/avito_sleeve_hold_20261205_before.xlsx').write_bytes(raw)
-              Path('data/avito_sleeve_hold_20261205.xlsx').write_bytes(updated)
-              stage='avito_feed.sleeve_hold_20261205_'+b.sha(updated)[:16]+'.xlsx'
-              backup='avito_feed.before_sleeve_hold_20261205_'+str(asset['id'])+'.xlsx'
-              b.upload_asset(release,stage,updated,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-              latest=gh('GET','/releases/tags/product-photos').json()
-              current=b.release_asset(latest,'avito_feed.xlsx');staged=b.release_asset(latest,stage)
-              require(current['id']==asset['id'] and b.exact_asset_bytes(current)==raw,'Concurrent published feed change')
-              require(b.account_config_fingerprint(b.profile())==fp and all(b.sha(b.public_bytes(u))==s for u,s in protected.items()),'Protected configuration changed')
-              require(LOCAL.read_bytes()==local_before,'Concurrent local feed change')
-              J.update(status='publication_intent',publication_intent=True,staged_asset_id=staged['id'],backup_name=backup);save()
-              rename_asset(asset['id'],backup)
-              try:rename_asset(staged['id'],'avito_feed.xlsx')
-              except Exception:
-                  latest=gh('GET','/releases/tags/product-photos').json()
-                  if not any(x.get('name')=='avito_feed.xlsx' for x in latest['assets']):rename_asset(asset['id'],'avito_feed.xlsx')
-                  raise
-              latest=gh('GET','/releases/tags/product-photos').json()
-              final=b.release_asset(latest,'avito_feed.xlsx')
-              require(final['id']==staged['id'] and b.exact_asset_bytes(final)==updated,'Published control feed differs')
-              LOCAL.write_bytes(local_after)
-              require(b.account_config_fingerprint(b.profile())==fp and all(b.sha(b.public_bytes(u))==s for u,s in protected.items()),'Unrelated feed/profile changed')
-              J.update(status='expiry_published_waiting_scheduled_avito_processing',published_asset_id=final['id'],public_feed_verified=True,other_feeds_unchanged=True,profile_unchanged=True)
-              J['listings_after']={str(i):av._request('GET',f'/core/v1/accounts/{account}/items/{i}/') for i in IDS}
-              J['all_inactive']=all(d.get('status')!='active' for d in J['listings_after'].values())
-              if J['all_inactive']:J['status']='all_target_listings_inactive_verified'
-              save()
-          except Exception as e:
-              J.update(status='blocked_or_partial',error_type=type(e).__name__,error=str(e)[:500]);save();raise
+          IDS=[8276593810,8424998901,8349497611,8349295933,8345137262,8415982473,4445230063,4220729305,4125069388]
+          account=av._request('GET','/core/v1/accounts/self')['id']
+          out={'checked_utc':datetime.now(timezone.utc).isoformat(),'mode':'read_only','mutations':0}
+          out['listings']={str(i):av._request('GET',f'/core/v1/accounts/{account}/items/{i}/') for i in IDS}
+          out['all_inactive']=all(x.get('status')!='active' for x in out['listings'].values())
+          out['stock']={}
+          for i in IDS:
+              try:out['stock'][str(i)]=av._request('POST','/stock-management/1/info',json={'item_ids':[i],'strong_consistency':True})
+              except Exception as e:out['stock'][str(i)]={'error':str(e)[:300]}
+          for suffix in ['current','last_successful']:
+              try:
+                  report=av._request('GET','/autoload/v4/uploads/'+suffix)
+                  out[suffix]={k:report.get(k) for k in ['upload_id','status','started_at','stats']}
+                  rows=[]
+                  for page in range(1,10):
+                      part=av._request('GET','/autoload/v4/uploads/'+suffix+'/items',params={'page':page,'perPage':100})
+                      rows.extend(part.get('items',[]))
+                      if page>=part.get('meta',{}).get('pages',page):break
+                  out[suffix]['matched']=[r for r in rows if r.get('avito_id') in IDS or 'leoparts-hold-avito-' in str(r.get('ad_id')) or r.get('ad_id') in ['0am325025u','0am325025z']]
+              except Exception as e:out[suffix]={'error':str(e)[:300]}
+          Path('data/avito_sleeve_hold_20261205_readback.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps({'all_inactive':out['all_inactive'],'states':{k:v.get('status') for k,v in out['listings'].items()}},ensure_ascii=False),flush=True)
           
           PY
-      - name: Persist exact outcome and source availability
+      - name: Persist read-only verification
         if: always()
-        run: bash .github/scripts/save_data.sh data/avito_sleeve_hold_20261205_result.json data/avito_sleeve_hold_20261205_before.xlsx data/avito_sleeve_hold_20261205.xlsx data/avito_feed.xlsx data/ozon_catalog.xlsx data/master_control.xlsx
+        run: bash .github/scripts/save_data.sh data/avito_sleeve_hold_20261205_readback.json
