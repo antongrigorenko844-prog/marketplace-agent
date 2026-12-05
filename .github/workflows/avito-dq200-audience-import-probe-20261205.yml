@@ -1,4 +1,4 @@
-name: LEOPARTS current audience import probe 20261205 revision 2
+name: LEOPARTS current audience import probe 20261205 revision 3
 on:
   push:
     branches: [main]
@@ -13,23 +13,66 @@ jobs:
         with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q requests python-dotenv
-      - name: Read actual newest upload and the two ad outcomes
+      - run: pip install -q requests python-dotenv openpyxl
+      - name: Read received files and actual processing outcomes for the two ads
         env:
           AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
           AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
         run: |
           python - <<'PY'
-          import json
+          import io,json,hashlib,requests
           from pathlib import Path
           from datetime import datetime,timezone
+          from urllib.parse import urlsplit
+          from xml.etree import ElementTree as ET
+          from openpyxl import load_workbook
           import avito_client as av
-          j={'checked_utc':datetime.now(timezone.utc).isoformat(),'mutations':0}
-          r=av._request('GET','/autoload/v4/uploads/current')
-          j['current']={k:r.get(k) for k in ['upload_id','started_at','status','stats']}
-          j['items']=av._request('GET','/autoload/v4/uploads/current/items',params={'query':'0am325025H,leoparts-avito-dq200-cover-20261126-01','page':1,'perPage':100})
-          Path('data/avito_dq200_audience_import_probe_20261205.json').write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
-          print(json.dumps(j,ensure_ascii=False),flush=True)
+          CONFIG={'0am325025H':{'id':8312205273,'audience':2,'bid':'|8'},'leoparts-avito-dq200-cover-20261126-01':{'id':8477970233,'audience':3,'bid':'|12'}}
+          J={'checked_utc':datetime.now(timezone.utc).isoformat(),'read_only':True,'mutations':0,'live_multiplier_read_api_available':False,'received':[]}
+          receipt_path=Path('data/avito_dq200_manual_format_fix_20261205_result.json')
+          receipt=json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
+          J['publication_utc']=receipt.get('finished_utc')
+          report=av._request('GET','/autoload/v4/uploads/current')
+          J['current']={k:report.get(k) for k in ('upload_id','started_at','finished_at','status')}
+          items=av._request('GET','/autoload/v4/uploads/current/items',params={'query':','.join(CONFIG),'page':1,'perPage':100})
+          J['items']=items.get('items',[])
+          J['promotion']=av._request('POST','/cpxpromo/1/getPromotionsByItemIds',json={'itemIDs':[v['id'] for v in CONFIG.values()]},retries=1)
+          for feed in report.get('feed_urls',[]):
+              if feed.get('name') not in ('LEOPARTS запчасти','LEOPARTS мехатроник DQ200'):continue
+              host=urlsplit(feed['url']).hostname or ''
+              headers=av._headers() if host=='api.avito.ru' or host.endswith('.avito.ru') else {}
+              response=requests.get(feed['url'],headers=headers,timeout=40);response.raise_for_status()
+              raw=response.content
+              detail={'name':feed.get('name'),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'items':[]}
+              if raw.startswith(b'PK'):
+                  book=load_workbook(io.BytesIO(raw),read_only=True,data_only=False)
+                  sheet=book['Объявления']
+                  for row in sheet.iter_rows(min_row=5,values_only=True):
+                      key=str(row[3] or '') if len(row)>3 else ''
+                      if key not in CONFIG:continue
+                      detail['items'].append({'feed_id':key,'price':row[33],'mode':row[20],'manual_options':row[22],'audience':row[58] if len(row)>58 else None})
+                  book.close()
+              else:
+                  root=ET.fromstring(raw)
+                  for ad in root.iter('Ad'):
+                      key=ad.findtext('Id')
+                      if key not in CONFIG:continue
+                      detail['items'].append({'feed_id':key,'price':ad.findtext('Price'),'mode':ad.findtext('Promo'),'manual_options':ad.findtext('PromoManualOptions'),'audience':ad.findtext('PromoBidcorrectionsPlacement'),'xml_options':[{x.tag:x.text for x in entry} for entry in ad.findall('PromoManualOptions/Item')]})
+              J['received'].append(detail)
+          parse_time=lambda s:datetime.fromisoformat(s.replace('Z','+00:00')) if s else None
+          J['new_upload_after_publication']=bool(J['publication_utc'] and report.get('started_at') and parse_time(report['started_at'])>parse_time(J['publication_utc']))
+          received={i['feed_id']:i for feed in J['received'] for i in feed['items']}
+          states={i.get('ad_id'):i for i in J['items']}
+          J['received_expected_audience']=all(k in received and float(received[k].get('audience') or 0)==cfg['audience'] for k,cfg in CONFIG.items())
+          J['both_success_published']=all(states.get(k,{}).get('section',{}).get('slug')=='success_published' for k in CONFIG)
+          J['fresh_promotion_errors']=[{'feed_id':k,**m} for k,item in states.items() for m in item.get('messages',[]) if m.get('type') in ('alarm','error') and (not J['publication_utc'] or not m.get('updated_at') or parse_time(m['updated_at'])>parse_time(J['publication_utc']))]
+          J['status']='waiting_for_scheduled_import'
+          if J['new_upload_after_publication']:
+              if J['fresh_promotion_errors']:J['status']='new_settings_rejected'
+              elif J['received_expected_audience'] and J['both_success_published']:J['status']='autoload_accepted_expected_settings'
+              else:J['status']='processing_or_unverified'
+          Path('data/avito_dq200_audience_import_probe_20261205.json').write_text(json.dumps(J,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps(J,ensure_ascii=False),flush=True)
           PY
       - name: Save current-state evidence
         if: always()
