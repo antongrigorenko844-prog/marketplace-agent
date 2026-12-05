@@ -74,7 +74,10 @@ jobs:
               require(values(chk)==expected,'Unrelated workbook cells changed');chk.close()
               return buf.getvalue(),{'row':n,'column':col,'new_documented_column':new_header,'previous_source_multiplier':prior,'target_multiplier':cfg['target'],'changes':changes,'all_other_cell_values_unchanged':True}
           def cpx():
-              return av._request('POST','/cpxpromo/1/getPromotionsByItemIds',json={'itemIDs':[c['id'] for c in CONFIG]},retries=1)
+              result=av._request('POST','/cpxpromo/1/getPromotionsByItemIds',json={'itemIDs':[c['id'] for c in CONFIG]},retries=1)
+              require(isinstance(result.get('items'),list),'Promotion result missing')
+              result['items']=sorted(result['items'],key=lambda x:x['itemID'])
+              return result
           def reports():
               r={}
               for kind in ['current','last_successful']:
