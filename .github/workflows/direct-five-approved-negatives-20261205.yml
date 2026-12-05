@@ -56,7 +56,7 @@ jobs:
           try:
               require(os.environ.get('GITHUB_REF')=='refs/heads/main','Main only')
               prior=json.loads(OUT.read_text()) if OUT.exists() else None
-              if prior:
+              if prior and prior.get('attempted_write'):
                   require(prior.get('operation')==J['operation'],'Prior receipt belongs to another operation')
                   require(prior.get('baseline') and prior.get('planned_group_updates'),'Prior receipt incomplete')
                   fresh=previous.read_scope()
@@ -87,7 +87,7 @@ jobs:
                       if term in existing:already.append({'group_id':gid,'phrase':term})
                   new=existing+[t for t in terms if t not in existing]
                   require(set(existing)<=set(new) and len(new)==len(set(new)),'Would remove or duplicate existing negatives')
-                  require(sum(len(re.sub(r'[\\s+!\\-"]','',x)) for x in new)<3900,'Group negative character limit')
+                  require(sum(len(x) for x in new)<3900,'Group negative character limit')
                   if new!=existing:updates.append({'Id':gid,'NegativeKeywords':{'Items':new}})
               # Even an already-present phrase must be independently verified in the final read.
               complete_updates=[{'Id':gid,'NegativeKeywords':{'Items':phrases(groups[gid])+[t for t in terms if t not in phrases(groups[gid])]}} for gid,(_,terms) in TARGETS.items()]
