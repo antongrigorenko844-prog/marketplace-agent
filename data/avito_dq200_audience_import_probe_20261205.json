@@ -1,19 +1,19 @@
 {
-  "checked_utc": "2026-12-05T15:11:30.139660+00:00",
+  "checked_utc": "2026-12-05T16:22:42.694859+00:00",
   "read_only": true,
   "mutations": 0,
   "live_multiplier_read_api_available": false,
   "received": [
     {
       "name": "LEOPARTS запчасти",
-      "bytes": 56277,
-      "sha256": "ca504d71ab3826100a7c026155976d67328cb43d82c383af05f5e07d8c531aa2",
+      "bytes": 56278,
+      "sha256": "c06f7e1763ef56ce5f33dbed9d81177ba9e670fcab014103168e768285c02a13",
       "items": [
         {
           "feed_id": "0am325025H",
           "price": 33500,
           "mode": "Manual",
-          "manual_options": "|8|",
+          "manual_options": "|8",
           "audience": 2
         }
       ]
@@ -21,13 +21,13 @@
     {
       "name": "LEOPARTS мехатроник DQ200",
       "bytes": 20555,
-      "sha256": "df8ad54b7f015654732d5f231e48b801504015cb2540e52a0ca73219c13a78cd",
+      "sha256": "b1ee3580e6b21a7c4f349e86134a50662713fb1e54706b3a4116de5dc5bda5b9",
       "items": [
         {
           "feed_id": "leoparts-avito-dq200-cover-20261126-01",
           "price": 29500,
           "mode": "Manual",
-          "manual_options": "|12|",
+          "manual_options": "|12",
           "audience": 3
         }
       ]
@@ -35,8 +35,8 @@
   ],
   "publication_utc": "2026-12-05T14:24:31.012632+00:00",
   "current": {
-    "upload_id": 646781347,
-    "started_at": "2026-12-05T14:14:04Z",
+    "upload_id": 646831259,
+    "started_at": "2026-12-05T16:14:04Z",
     "finished_at": null,
     "status": "processing"
   },
@@ -49,30 +49,16 @@
       "url": "https://www.avito.ru/items/8312205273",
       "feed_name": "LEOPARTS запчасти",
       "section": {
-        "slug": "problem_other",
-        "title": "Другие ошибки"
+        "slug": "success_published",
+        "title": "Успешно"
       },
       "messages": [
-        {
-          "code": 1776,
-          "title": "Неправильно заполнен параметр PromoManualOption.",
-          "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
-          "type": "alarm",
-          "updated_at": "2026-12-05T14:15:01Z"
-        },
         {
           "code": 3002,
           "title": "",
           "description": "Объявление активировалось",
           "type": "info",
           "updated_at": "2026-11-12T16:03:21Z"
-        },
-        {
-          "code": 2303,
-          "title": "Произведена автоподстановка номера телефона",
-          "description": "",
-          "type": "warning",
-          "updated_at": "2026-12-05T06:14:37Z"
         }
       ]
     },
@@ -84,8 +70,8 @@
       "url": "https://www.avito.ru/items/8477970233",
       "feed_name": "LEOPARTS мехатроник DQ200",
       "section": {
-        "slug": "problem_other",
-        "title": "Другие ошибки"
+        "slug": "success_published",
+        "title": "Успешно"
       },
       "messages": [
         {
@@ -94,20 +80,6 @@
           "description": "Объявление активировалось",
           "type": "info",
           "updated_at": "2026-11-25T23:34:31Z"
-        },
-        {
-          "code": 1776,
-          "title": "Неправильно заполнен параметр PromoManualOption.",
-          "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
-          "type": "alarm",
-          "updated_at": "2026-12-05T14:15:01Z"
-        },
-        {
-          "code": 2303,
-          "title": "Произведена автоподстановка номера телефона",
-          "description": "",
-          "type": "warning",
-          "updated_at": "2026-12-04T19:14:58Z"
         }
       ]
     }
@@ -130,9 +102,9 @@
       }
     ]
   },
-  "new_upload_after_publication": false,
+  "new_upload_after_publication": true,
   "received_expected_audience": true,
-  "both_success_published": false,
+  "both_success_published": true,
   "fresh_promotion_errors": [],
-  "status": "waiting_for_scheduled_import"
+  "status": "autoload_accepted_expected_settings"
 }
