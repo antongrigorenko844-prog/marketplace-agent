@@ -1,0 +1,274 @@
+{
+  "forced_imports": 0,
+  "format_repair": {
+    "previous": "|bid|",
+    "reason": "Omit optional DailyLimit field rather than passing an empty final token; no base bid or limit added",
+    "replacement": "|bid"
+  },
+  "live_items_before": {
+    "8312205273": {
+      "id": 8312205273,
+      "price": 33500,
+      "status": "active",
+      "title": "Мехатроник DSG7 DQ200 0AM цена без обмена",
+      "url": "https://www.avito.ru/moskva/zapchasti_i_aksessuary/mehatronik_dsg7_dq200_0am_tsena_bez_obmena_8312205273"
+    },
+    "8477970233": {
+      "id": 8477970233,
+      "price": 29500,
+      "status": "active",
+      "title": "Мехатроник DSG7 DQ200 0AM/0CW с гарантией",
+      "url": "https://www.avito.ru/moskva/zapchasti_i_aksessuary/mehatronik_dsg7_dq200_0am0cw_s_garantiey_8477970233"
+    }
+  },
+  "official_audience_field": {
+    "content": [
+      {
+        "data_type": "float",
+        "field_type": "input",
+        "is_catalog": false,
+        "required": false,
+        "required_by_dependency": false
+      }
+    ],
+    "descriptions": "Это настройка, которая помогает объявлению чаще показываться в поиске. Там оно получает в 2 раза больше контактов, чем в других местах.\n\nРаботает так: вы указываете в параметре коэффициент. Он умножает цену целевого действия, когда потенциальный клиент находит вас именно в поиске. Например, цену в 10 ₽ коэффициент ×2 увеличит до 20 ₽.\n\n**Как подключить**\nЕсли в файле нет такого параметра, добавьте новый столбец и назовите его PromoBidcorrectionsPlacement / Аудитория из поиска. В нём укажите коэффициент.\n\nЕсли вы хотите настроить аудиторию для нескольких объявлений, заполните параметр для каждого.\n\n**Несколько важных моментов**\n\n— Аудиторию можно подключить только в регионе размещения и при ручной настройке цены целевого действия. Укажите Manual в параметре Promo / Настройка цены целевого действия и заполните параметр PromoManualOptions / Настройка цены целевого действия: ручная. \n\n— Коэффициент должен попадать в определённый диапазон и меняться с некоторым шагом, например 1,1, 1,2, 1,3. Впишите любое удобное для вас значение. Если оно не подойдёт, мы покажем ошибку с диапазоном и шагом для этого объявления.\n\n— Чтобы отключить аудиторию, удалите значение в ячейке или сам столбец. Настройка цены целевого действия при этом продолжит работать.",
+    "feed_format": [
+      "xml",
+      "excel"
+    ],
+    "label": "Аудитория из поиска",
+    "tag": "PromoBidcorrectionsPlacement"
+  },
+  "official_promo_fields": [
+    {
+      "content": [
+        {
+          "data_type": "string",
+          "field_type": "select",
+          "is_catalog": false,
+          "required": false,
+          "required_by_dependency": false,
+          "values": [
+            {
+              "description": "Настройка цены целевого действия, ручной режим",
+              "value": "Manual"
+            },
+            {
+              "description": "Настройка цены целевого действия, автоматический режим с бюджетом на 1 день",
+              "value": "Auto_1"
+            },
+            {
+              "description": "Настройка цены целевого действия, автоматический режим с бюджетом на 7 дней",
+              "value": "Auto_7"
+            },
+            {
+              "description": "Настройка цены целевого действия, автоматический режим с бюджетом на 30 дней",
+              "value": "Auto_30"
+            }
+          ]
+        }
+      ],
+      "descriptions": "Вы можете выбрать ручной или автоматический режим:\n\n— В ручном самостоятельно прописываете регион, цену целевого действия и дневной лимит (сколько тратить в день).\n\n— В автоматическом выбираете количество дней, а потом только регион и бюджет. Цена целевого действия рассчитывается автоматически.\n\n[Подробнее про настройку цены целевого действия](https://support.avito.ru/sections/587)\n\n**Как подключить**\nЕсли в файле нет такого столбца (для Excel) или строки (для XML), добавьте их и назовите Promo / Настройка цены целевого действия. Укажите в них одно из значений — они расписаны ниже, в разделе «Одно из значений».\n\nПосле этого обязательно добавьте ещё один столбец или строку PromoAutoOptions / Настройка цены целевого действия: автоматическая или PromoManualOptions / Настройка цены целевого действия: ручная — в зависимости от того, какой режим выбрали в Promo.\n\nЕсли вы хотите настроить цену целевого действия для нескольких объявлений, заполните параметры для каждого.\n\n**Несколько важных моментов**\n\n1\\. Все названия параметров должны быть на одном языке: русском или английском. Иначе будут ошибки при загрузке.\n\n2\\. Настройку цены целевого действия можно подключить вместе с «Выделением цветом» или «XL-объявлением». Их нужно указать в параметре AdStatus.\n\n3\\. Настройка цены целевого действия доступна, только если у вас тариф с оплатой за целевые действия.\n\n4\\. Чтобы настройка перестала работать, нужно удалить значения всех параметров и оставить поля пустыми. Если удалить значение только одного или двух параметров, она не отключится.\n\nЦифра после Auto означает количество дней, через которое обновится бюджет. Например, вы выбираете Auto_7 и бюджет 1 000 ₽ в PromoAutoOptions / Настройка цены целевого действия: автоматическая. Это значит, что каждые 7 дней система будет подбирать цену целевых действий так, чтобы в итоге их сумма за неделю равнялась 1 000 ₽.",
+      "feed_format": [
+        "xml",
+        "excel"
+      ],
+      "label": "Настройка цены целевого действия",
+      "tag": "Promo"
+    },
+    {
+      "content": [
+        {
+          "data_type": "string",
+          "dependencies_text": [
+            "Становится обязательным, если в параметре «Настройка цены целевого действия» указано Manual"
+          ],
+          "field_type": "input",
+          "is_catalog": false,
+          "required": false,
+          "required_by_dependency": false
+        }
+      ],
+      "descriptions": "Используйте, если в Promo вы выбрали ручной режим настройки целевого действия.\n\n**Что делать**\nЕсли в файле нет такого столбца (для Excel) или строки (для XML), добавьте их и назовите PromoManualOptions / Настройка цены целевого действия: ручная. Укажите в них город или регион, цену целевого действия и дневной лимит (сколько тратить в день) — через вертикальную черту без пробелов. [Список регионов и городов](https://docs.avito.ru/s/JSooRrCtDe7fKFF)\n\nЕсли в вашей категории нельзя добавить регионы, напишите просто цену целевого действия и лимит на день. Например, |100|10000\n\n**Несколько важных моментов**\n\n— Все суммы считаются в рублях.\n\n— Если вы хотите, чтобы объявление просто появилось в поиске региона, где размещено объявление, можете не указывать название этого региона и дневной лимит. Тогда объявление увидят, но не на первых страницах, а за просмотры будет списываться минимальная цена. Настройка цены целевого действия работать не будет.\n\nЕсли же вам нужно, чтобы объявление показывалось в поиске региона размещения чаще и выше, укажите цену просмотра и дневной лимит (если нужно). Например, |10|1000. Это запустит настройку цены целевого действия.\n\n— Чтобы включить настройку в нескольких городах, напишите название каждого на новой строке. Максимум можно указать 100 городов.\n\n— Лимит на день должен быть больше цены целевого действия. Кроме того, он не работает с минимальной ценой целевого действия. Если его не указать, с аванса постепенно спишутся все деньги, которые на нём есть.\n\n— Цену целевого действия можно указать только целыми числами.\n\n— Чтобы настройка перестала работать, нужно удалить значения всех параметров и оставить поля пустыми. Если удалить значение только одного или двух параметров, она не отключится.",
+      "feed_format": [
+        "xml",
+        "excel"
+      ],
+      "label": "Настройка цены целевого действия: ручная",
+      "tag": "PromoManualOptions"
+    }
+  ],
+  "operation": "LEOPARTS_AVITO_DQ200_REPAIR_EXCEL_OPTIONAL_LIMIT_20261205",
+  "owner_requested": true,
+  "paid_services_purchased": 0,
+  "plans": [
+    {
+      "after_sha256": "c06f7e1763ef56ce5f33dbed9d81177ba9e670fcab014103168e768285c02a13",
+      "backup": "avito_feed.before_manual_format_fix_20261205_836359061.xlsx",
+      "before_sha256": "ca504d71ab3826100a7c026155976d67328cb43d82c383af05f5e07d8c531aa2",
+      "config": {
+        "asset": "avito_feed.xlsx",
+        "bid_rub": 8,
+        "feed_id": "0am325025H",
+        "id": 8312205273,
+        "local": "data/avito_feed.xlsx",
+        "price": 33500,
+        "target": 2
+      },
+      "delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "|8",
+            "before": "|8|",
+            "column": 23,
+            "row": 29
+          },
+          {
+            "after": 2,
+            "before": 2,
+            "column": 59,
+            "row": 29
+          }
+        ],
+        "column": 59,
+        "new_documented_column": false,
+        "previous_source_multiplier": 2,
+        "row": 29,
+        "target_multiplier": 2
+      },
+      "local_delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "|8",
+            "before": "|8|",
+            "column": 23,
+            "row": 29
+          },
+          {
+            "after": 2,
+            "before": 2,
+            "column": 59,
+            "row": 29
+          }
+        ],
+        "column": 59,
+        "new_documented_column": false,
+        "previous_source_multiplier": 2,
+        "row": 29,
+        "target_multiplier": 2
+      },
+      "old_asset_id": 836359061,
+      "stage": "avito_feed.manual_format_fix_20261205_c06f7e1763ef56ce.xlsx"
+    },
+    {
+      "after_sha256": "b1ee3580e6b21a7c4f349e86134a50662713fb1e54706b3a4116de5dc5bda5b9",
+      "backup": "avito_dq200_new_20261126.before_manual_format_fix_20261205_836359118.xlsx",
+      "before_sha256": "df8ad54b7f015654732d5f231e48b801504015cb2540e52a0ca73219c13a78cd",
+      "config": {
+        "asset": "avito_dq200_new_20261126.xlsx",
+        "bid_rub": 12,
+        "feed_id": "leoparts-avito-dq200-cover-20261126-01",
+        "id": 8477970233,
+        "local": "data/avito_dq200_new_20261126.xlsx",
+        "price": 29500,
+        "target": 3
+      },
+      "delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "|12",
+            "before": "|12|",
+            "column": 23,
+            "row": 5
+          },
+          {
+            "after": 3,
+            "before": 3,
+            "column": 59,
+            "row": 5
+          }
+        ],
+        "column": 59,
+        "new_documented_column": false,
+        "previous_source_multiplier": 3,
+        "row": 5,
+        "target_multiplier": 3
+      },
+      "local_delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "|12",
+            "before": "|12|",
+            "column": 23,
+            "row": 5
+          },
+          {
+            "after": 3,
+            "before": 3,
+            "column": 59,
+            "row": 5
+          }
+        ],
+        "column": 59,
+        "new_documented_column": false,
+        "previous_source_multiplier": 3,
+        "row": 5,
+        "target_multiplier": 3
+      },
+      "old_asset_id": 836359118,
+      "stage": "avito_dq200_new_20261126.manual_format_fix_20261205_b1ee3580e6b21a7c.xlsx"
+    }
+  ],
+  "price_changes": 0,
+  "promotion_before": {
+    "items": [
+      {
+        "actionTypeID": 5,
+        "itemID": 8312205273,
+        "manualPromotion": {
+          "bidPenny": 800
+        }
+      },
+      {
+        "actionTypeID": 5,
+        "itemID": 8477970233,
+        "manualPromotion": {
+          "bidPenny": 1200
+        }
+      }
+    ]
+  },
+  "protected_other_feeds": {
+    "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/avito_tools_feed.xml": "8828322d6b8b5a4c221baaf3a7fe7cadbb4228fed337d2ce658dc411c55bc0fa"
+  },
+  "protected_profile_fingerprint": "da36fa597a72da3b501d34e24e10f66fc955879f1082ae6277d86279e0e106e6",
+  "publication_intent": false,
+  "regional_bid_changes": 0,
+  "started_utc": "2026-12-05T14:24:04.368058+00:00",
+  "status": "validated_two_multiplier_cells",
+  "targets": [
+    {
+      "asset": "avito_feed.xlsx",
+      "bid_rub": 8,
+      "feed_id": "0am325025H",
+      "id": 8312205273,
+      "local": "data/avito_feed.xlsx",
+      "price": 33500,
+      "target": 2
+    },
+    {
+      "asset": "avito_dq200_new_20261126.xlsx",
+      "bid_rub": 12,
+      "feed_id": "leoparts-avito-dq200-cover-20261126-01",
+      "id": 8477970233,
+      "local": "data/avito_dq200_new_20261126.xlsx",
+      "price": 29500,
+      "target": 3
+    }
+  ],
+  "updated_utc": "2026-12-05T14:24:11.148799+00:00"
+}
