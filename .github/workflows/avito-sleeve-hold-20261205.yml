@@ -1,0 +1,83 @@
+name: LEOPARTS Avito sleeve listings inspect 20261205
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-sleeve-hold-20261205.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests openpyxl python-dotenv
+      - name: Inspect all sleeve and rod listings and registered source feeds
+        env:
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,re,requests
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from io import BytesIO
+          from openpyxl import load_workbook
+          import avito_client as av
+          out={'checked_utc':datetime.now(timezone.utc).isoformat(),'mode':'read_only','mutations':0,'errors':{}}
+          items=av.list_all_items(per_page=100,max_pages=50)
+          out['all_item_count']=len(items)
+          candidates=[x for x in items if re.search(r'втул|гильз|шток|0am325025d',x.get('title',''),re.I)]
+          account=av._request('GET','/core/v1/accounts/self')['id']
+          out['candidates']=[]
+          for x in candidates:
+              d=av._request('GET',f"/core/v1/accounts/{account}/items/{x['id']}/")
+              out['candidates'].append({'listing':x,'details':d})
+          ids=[x['id'] for x in candidates]
+          try:out['stocks']=av._request('POST','/stock-management/1/info',json={'item_ids':ids,'strong_consistency':True})
+          except Exception as e:out['errors']['stocks']=type(e).__name__
+          profile=av._request('GET','/autoload/v2/profile')
+          out['feeds']=[]
+          for f in profile.get('feeds_data',[]):
+              url=f['feed_url'];r=requests.get(url,timeout=80);r.raise_for_status()
+              item={'url':url,'name':f.get('feed_name'),'sha256':__import__('hashlib').sha256(r.content).hexdigest()}
+              if url.endswith('.xlsx'):
+                  w=load_workbook(BytesIO(r.content),read_only=True,data_only=True)
+                  item['rows']=[]
+                  for sheet in w:
+                      rows=list(sheet.values)
+                      item.setdefault('headers',{})[sheet.title]=rows[:4]
+                      for n,row in enumerate(rows,1):
+                          if re.search(r'втул|гильз|шток|0am325025d',str(row),re.I):item['rows'].append({'sheet':sheet.title,'row':n,'values':row})
+                  w.close()
+              else:
+                  from xml.etree import ElementTree as ET
+                  root=ET.fromstring(r.content)
+                  item['ads']=[ET.tostring(a,encoding='unicode') for a in root if re.search(r'втул|гильз|шток|0am325025d',ET.tostring(a,encoding='unicode'),re.I)]
+              out['feeds'].append(item)
+          out['local_sources']={}
+          for name in ['data/avito_feed.xlsx','data/kits.xlsx','data/master_control.xlsx','data/ozon_catalog.xlsx']:
+              w=load_workbook(name,read_only=True,data_only=True);matched=[]
+              for sheet in w:
+                  for n,row in enumerate(sheet.values,1):
+                      if re.search(r'втул|гильз|шток|0am325025d',str(row),re.I):matched.append({'sheet':sheet.title,'row':n,'values':row})
+              w.close();out['local_sources'][name]=matched
+          for slug in ['item','autoload']:
+              try:
+                  r=requests.get('https://www.avito.ru/web/1/openapi/info/'+slug,timeout=25)
+                  z={'http_status':r.status_code}
+                  if r.ok:
+                      raw=r.json();spec=json.loads(raw['swagger']) if isinstance(raw['swagger'],str) else raw['swagger']
+                      z['operations']={p:o for p,o in spec.get('paths',{}).items() if re.search(r'снят|deactiv|archiv',p+json.dumps(o,ensure_ascii=False),re.I)}
+                  out.setdefault('official_schema',{})[slug]=z
+              except Exception as e:out.setdefault('official_schema',{})[slug]={'error_type':type(e).__name__}
+          p=Path('data/avito_sleeve_hold_20261205_inspect.json')
+          p.write_text(json.dumps(out,ensure_ascii=False,indent=2,default=str)+'\n')
+          print('AVITO_SLEEVE_INSPECT',json.dumps({'items':len(items),'candidates':len(candidates),'feeds':len(out['feeds']),'errors':out['errors']},ensure_ascii=False),flush=True)
+          PY
+      - name: Save exact read-only evidence
+        if: always()
+        run: bash .github/scripts/save_data.sh data/avito_sleeve_hold_20261205_inspect.json
