@@ -155,7 +155,7 @@ jobs:
                       'group_possible_collision':dg[:12],'heuristic_only':True})
             return {'date_window':{'from':start.isoformat(),'to':today.isoformat()},
                     'chunks':chunks,'errors':errs,'coverage_complete':not errs,
-                    'rows_total':len(queried),'paid_rows':len(paid),'unique_paid_queries':len({x['Query'] for x in paid}),
+                    'rows_total':len(queried),'paid_rows':len(paid),'paid_query_rows':paid,'unique_paid_queries':len({x['Query'] for x in paid}),
                     'sum_paid':overall(paid),'by_date':byday,'by_targeting':bycrit,'by_group':bygroup,
                     'most_expensive_queries':ranked,'suspect_paid_queries':flagged[:45],
                     'protected_query_lexical_screen':collisions,
@@ -182,3 +182,5 @@ jobs:
 # 2026-12-05: owner requested actual live campaign and paid-query review; read only.
 
 # Include live OEM keyword evidence and all paid-query rows for exact review.
+
+# Owner requested current paid-query review and exact remaining exclusions at 2026-12-05T10:15:47.696Z; read only.
