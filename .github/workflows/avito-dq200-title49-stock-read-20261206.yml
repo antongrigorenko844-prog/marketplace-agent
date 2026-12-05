@@ -1,0 +1,60 @@
+name: Update requested DQ200 title and diagnose its stock
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq200-title49-stock-read-20261206.yml']
+permissions: {contents: write}
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  title-and-stock-read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+      AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - run: pip install -q -r requirements.txt pillow openpyxl
+      - name: Read exact listing stock and canonical catalog quantity without stock writes
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from openpyxl import load_workbook
+          from scripts import avito_boards_listing_20261127 as b
+          from sales_availability import quantity_for_sale
+          from avito_stock_client import LISTINGS
+          import content_pipeline as p
+          ID=8595362734
+          KEY='leoparts-avito-dq200-no-exchange-34900-20261203-01'
+          mapping=b.autoload_read('/autoload/v2/items/avito_ids',params={'query':KEY})
+          hits=[x for x in mapping.get('items',[]) if x.get('ad_id')==KEY]
+          b.require(len(hits)==1 and hits[0].get('avito_id')==ID,'Listing identity changed')
+          stock=b.api('POST','/stock-management/1/info',json={'item_ids':[ID],'strong_consistency':True})
+          rows=stock.get('stocks',[])
+          b.require(len(rows)==1 and rows[0].get('item_id')==ID,'Stock identity changed')
+          book=load_workbook('data/ozon_catalog.xlsx',read_only=True,data_only=True)
+          try:
+              found=[r for r in book.active.iter_rows(min_row=2,values_only=True) if str(r[0] or '')=='0am325025H']
+              b.require(len(found)==1,'Canonical stock is not unique')
+              qty=quantity_for_sale('0am325025H',found[0][7])
+          finally:book.close()
+          release=b.gh('GET','/releases/tags/product-photos').json()
+          asset=b.release_asset(release,b.ASSET)
+          _,ads=b.original_ads(b.exact_asset_bytes(asset))
+          import xml.etree.ElementTree as ET
+          ad=ET.fromstring(ads[KEY])
+          stock_fields={e.tag:e.text for e in ad if any(w in e.tag.lower() for w in ['stock','quantity','available','count'])}
+          out=Path('data/avito_dq200_8595362734_stock_read_20261206.json')
+          result={'checked_utc':p.stamp(),'avito_id':ID,'feed_id':KEY,'sku':'0am325025H','stock':rows[0],'canonical_quantity_for_sale':qty,'included_in_current_stock_sync':ID in LISTINGS.values(),'feed_stock_fields':stock_fields,'stock_writes':0}
+          p.write_json(out,result)
+          p.checkpoint([out],live=True)
+          print('DQ200_STOCK_READ',json.dumps(result,ensure_ascii=False),flush=True)
+          PY
+      - run: python -m py_compile scripts/avito_dq200_title49_20261206.py
+      - name: Change only requested title and verify live readback
+        run: python -u -m scripts.avito_dq200_title49_20261206
