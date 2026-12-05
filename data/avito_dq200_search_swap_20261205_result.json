@@ -1,0 +1,230 @@
+{
+  "forced_imports": 0,
+  "live_items_before": {
+    "8312205273": {
+      "id": 8312205273,
+      "price": 33500,
+      "status": "active",
+      "title": "Мехатроник DSG7 DQ200 0AM цена без обмена",
+      "url": "https://www.avito.ru/moskva/zapchasti_i_aksessuary/mehatronik_dsg7_dq200_0am_tsena_bez_obmena_8312205273"
+    },
+    "8477970233": {
+      "id": 8477970233,
+      "price": 29500,
+      "status": "active",
+      "title": "Мехатроник DSG7 DQ200 0AM/0CW с гарантией",
+      "url": "https://www.avito.ru/moskva/zapchasti_i_aksessuary/mehatronik_dsg7_dq200_0am0cw_s_garantiey_8477970233"
+    }
+  },
+  "official_audience_field": {
+    "content": [
+      {
+        "data_type": "float",
+        "field_type": "input",
+        "is_catalog": false,
+        "required": false,
+        "required_by_dependency": false
+      }
+    ],
+    "descriptions": "Это настройка, которая помогает объявлению чаще показываться в поиске. Там оно получает в 2 раза больше контактов, чем в других местах.\n\nРаботает так: вы указываете в параметре коэффициент. Он умножает цену целевого действия, когда потенциальный клиент находит вас именно в поиске. Например, цену в 10 ₽ коэффициент ×2 увеличит до 20 ₽.\n\n**Как подключить**\nЕсли в файле нет такого параметра, добавьте новый столбец и назовите его PromoBidcorrectionsPlacement / Аудитория из поиска. В нём укажите коэффициент.\n\nЕсли вы хотите настроить аудиторию для нескольких объявлений, заполните параметр для каждого.\n\n**Несколько важных моментов**\n\n— Аудиторию можно подключить только в регионе размещения и при ручной настройке цены целевого действия. Укажите Manual в параметре Promo / Настройка цены целевого действия и заполните параметр PromoManualOptions / Настройка цены целевого действия: ручная. \n\n— Коэффициент должен попадать в определённый диапазон и меняться с некоторым шагом, например 1,1, 1,2, 1,3. Впишите любое удобное для вас значение. Если оно не подойдёт, мы покажем ошибку с диапазоном и шагом для этого объявления.\n\n— Чтобы отключить аудиторию, удалите значение в ячейке или сам столбец. Настройка цены целевого действия при этом продолжит работать.",
+    "feed_format": [
+      "xml",
+      "excel"
+    ],
+    "label": "Аудитория из поиска",
+    "tag": "PromoBidcorrectionsPlacement"
+  },
+  "operation": "LEOPARTS_AVITO_SWAP_DQ200_SEARCH_MULTIPLIERS_20261205",
+  "owner_requested": true,
+  "paid_services_purchased": 0,
+  "plans": [
+    {
+      "after_sha256": "df7c871fca31d39db3929c4be3071a55f9d2de74247d1af08c2916e9dc57dfde",
+      "backup": "avito_feed.before_search_swap_20261205_835755249.xlsx",
+      "before_sha256": "cfb15c6503189d92aa14590ec64b8b6b841909bb710f9455940bae747f158e81",
+      "config": {
+        "asset": "avito_feed.xlsx",
+        "feed_id": "0am325025H",
+        "id": 8312205273,
+        "local": "data/avito_feed.xlsx",
+        "price": 33500,
+        "target": 2
+      },
+      "delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "PromoBidcorrectionsPlacement",
+            "before": null,
+            "column": 59,
+            "row": 2
+          },
+          {
+            "after": "Необязательный",
+            "before": null,
+            "column": 59,
+            "row": 3
+          },
+          {
+            "after": 2,
+            "before": null,
+            "column": 59,
+            "row": 29
+          }
+        ],
+        "column": 59,
+        "new_documented_column": true,
+        "previous_source_multiplier": null,
+        "row": 29,
+        "target_multiplier": 2
+      },
+      "local_delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "PromoBidcorrectionsPlacement",
+            "before": null,
+            "column": 59,
+            "row": 2
+          },
+          {
+            "after": "Необязательный",
+            "before": null,
+            "column": 59,
+            "row": 3
+          },
+          {
+            "after": 2,
+            "before": null,
+            "column": 59,
+            "row": 29
+          }
+        ],
+        "column": 59,
+        "new_documented_column": true,
+        "previous_source_multiplier": null,
+        "row": 29,
+        "target_multiplier": 2
+      },
+      "old_asset_id": 835755249,
+      "stage": "avito_feed.search_swap_20261205_df7c871fca31d39d.xlsx"
+    },
+    {
+      "after_sha256": "a31e4f4c708dfa30c2caef9e34022d5adbb3e385b67f709c60ee01a6f8fbba03",
+      "backup": "avito_dq200_new_20261126.before_search_swap_20261205_833495115.xlsx",
+      "before_sha256": "beea0b3d8398eafb8c57e781044590e8de597ea02c2d757b12e6bcdf43319327",
+      "config": {
+        "asset": "avito_dq200_new_20261126.xlsx",
+        "feed_id": "leoparts-avito-dq200-cover-20261126-01",
+        "id": 8477970233,
+        "local": "data/avito_dq200_new_20261126.xlsx",
+        "price": 29500,
+        "target": 3
+      },
+      "delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "PromoBidcorrectionsPlacement",
+            "before": null,
+            "column": 59,
+            "row": 2
+          },
+          {
+            "after": "Необязательный",
+            "before": null,
+            "column": 59,
+            "row": 3
+          },
+          {
+            "after": 3,
+            "before": null,
+            "column": 59,
+            "row": 5
+          }
+        ],
+        "column": 59,
+        "new_documented_column": true,
+        "previous_source_multiplier": null,
+        "row": 5,
+        "target_multiplier": 3
+      },
+      "local_delta": {
+        "all_other_cell_values_unchanged": true,
+        "changes": [
+          {
+            "after": "PromoBidcorrectionsPlacement",
+            "before": null,
+            "column": 59,
+            "row": 2
+          },
+          {
+            "after": "Необязательный",
+            "before": null,
+            "column": 59,
+            "row": 3
+          },
+          {
+            "after": 3,
+            "before": null,
+            "column": 59,
+            "row": 5
+          }
+        ],
+        "column": 59,
+        "new_documented_column": true,
+        "previous_source_multiplier": null,
+        "row": 5,
+        "target_multiplier": 3
+      },
+      "old_asset_id": 833495115,
+      "stage": "avito_dq200_new_20261126.search_swap_20261205_a31e4f4c708dfa30.xlsx"
+    }
+  ],
+  "price_changes": 0,
+  "promotion_before": {
+    "items": [
+      {
+        "actionTypeID": 5,
+        "itemID": 8312205273,
+        "manualPromotion": {
+          "bidPenny": 800
+        }
+      },
+      {
+        "actionTypeID": 5,
+        "itemID": 8477970233,
+        "manualPromotion": {
+          "bidPenny": 1200
+        }
+      }
+    ]
+  },
+  "protected_other_feeds": {
+    "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/avito_tools_feed.xml": "8828322d6b8b5a4c221baaf3a7fe7cadbb4228fed337d2ce658dc411c55bc0fa"
+  },
+  "protected_profile_fingerprint": "da36fa597a72da3b501d34e24e10f66fc955879f1082ae6277d86279e0e106e6",
+  "publication_intent": false,
+  "regional_bid_changes": 0,
+  "started_utc": "2026-12-05T10:48:50.548543+00:00",
+  "status": "validated_two_multiplier_cells",
+  "targets": [
+    {
+      "asset": "avito_feed.xlsx",
+      "feed_id": "0am325025H",
+      "id": 8312205273,
+      "local": "data/avito_feed.xlsx",
+      "price": 33500,
+      "target": 2
+    },
+    {
+      "asset": "avito_dq200_new_20261126.xlsx",
+      "feed_id": "leoparts-avito-dq200-cover-20261126-01",
+      "id": 8477970233,
+      "local": "data/avito_dq200_new_20261126.xlsx",
+      "price": 29500,
+      "target": 3
+    }
+  ],
+  "updated_utc": "2026-12-05T10:48:57.191966+00:00"
+}
