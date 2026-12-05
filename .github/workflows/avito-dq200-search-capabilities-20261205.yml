@@ -1,0 +1,50 @@
+name: Read exact DQ200 promotion API capabilities
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq200-search-capabilities-20261205.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - run: pip install -q -r requirements.txt pillow openpyxl
+      - name: Read official schema and current exact settings without promotion writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          import json,requests,io
+          from pathlib import Path
+          from openpyxl import load_workbook
+          import avito_client as av,content_pipeline as p,avito_feed as af
+          from scripts import avito_dq200_watermarks_20261126 as books
+          from scripts import avito_boards_listing_20261127 as b
+          state={"read_only":True,"seller_writes":0}
+          try:
+              response=requests.get("https://www.avito.ru/web/1/openapi/info/cpxpromo",timeout=25)
+              state["official_status"]=response.status_code
+              if response.ok:
+                  data=response.json()
+                  state["official_keys"]=list(data.keys()) if isinstance(data,dict) else []
+                  text=json.dumps(data,ensure_ascii=False)
+                  state["official_schema"]=data if len(text)<160000 else {"length":len(text)}
+          except Exception as ex:state["official_error"]=type(ex).__name__
+          try:state["promotions"]=av._request("POST","/cpxpromo/1/getPromotionsByItemIds",json={"itemIDs":[8312205273,8477970233]},retries=1)
+          except Exception as ex:state["promotions_error"]=type(ex).__name__
+          try:
+              _,raw=books.stable(books.release(),"avito_feed.xlsx")
+              books.patcher.SKU="0am325025H";books.patcher.AV=8312205273
+              n,row=books.patcher.avito_row(raw)
+              state["target_source_promo"]={"row":n,"mode":row[20],"automatic":row[21],"manual":row[22]}
+          except Exception as ex:state["source_error"]=type(ex).__name__
+          out=Path("data/avito_dq200_search_capabilities_20261205.json")
+          p.write_json(out,state);p.checkpoint([out],live=True)
+          print(json.dumps(state,ensure_ascii=False))
+          PY
