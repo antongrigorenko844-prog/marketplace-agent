@@ -1,159 +1,138 @@
 {
-  "checked_utc": "2026-12-05T14:21:30.205832+00:00",
+  "checked_utc": "2026-12-05T14:27:01.897568+00:00",
+  "read_only": true,
   "mutations": 0,
-  "current": {
-    "upload_id": 646781347,
-    "started_at": "2026-12-05T14:14:04Z",
-    "status": "processing",
-    "stats": {
-      "title": "Обработано объявлений",
-      "slug": "sections_stats",
-      "count": 136,
-      "sections": [
+  "live_multiplier_read_api_available": false,
+  "received": [
+    {
+      "name": "LEOPARTS запчасти",
+      "bytes": 56277,
+      "sha256": "ca504d71ab3826100a7c026155976d67328cb43d82c383af05f5e07d8c531aa2",
+      "items": [
         {
-          "title": "Не опубликовано",
-          "slug": "not_publish",
-          "count": 2,
-          "sections": [
-            {
-              "title": "Прошла дата окончания размещения",
-              "slug": "stopped_end_date_complete",
-              "count": 2
-            }
-          ]
-        },
+          "feed_id": "0am325025H",
+          "price": 33500,
+          "mode": "Manual",
+          "manual_options": "|8|",
+          "audience": 2
+        }
+      ]
+    },
+    {
+      "name": "LEOPARTS мехатроник DQ200",
+      "bytes": 20555,
+      "sha256": "df8ad54b7f015654732d5f231e48b801504015cb2540e52a0ca73219c13a78cd",
+      "items": [
         {
-          "title": "Не удалось опубликовать",
-          "slug": "error",
-          "count": 13,
-          "sections": [
-            {
-              "title": "Заблокировано",
-              "slug": "error_blocked",
-              "count": 1
-            },
-            {
-              "title": "Ошибки описания",
-              "slug": "error_params",
-              "count": 7
-            },
-            {
-              "title": "Удалено",
-              "slug": "error_deleted",
-              "count": 5
-            }
-          ]
-        },
-        {
-          "title": "Опубликовано с проблемами",
-          "slug": "publish_with_problems",
-          "count": 5,
-          "sections": [
-            {
-              "title": "Другие ошибки",
-              "slug": "problem_other",
-              "count": 2
-            },
-            {
-              "title": "Другие ошибки описания",
-              "slug": "problem_params",
-              "count": 3
-            }
-          ]
-        },
-        {
-          "title": "Опубликовано",
-          "slug": "successful",
-          "count": 116,
-          "sections": [
-            {
-              "title": "Успешно",
-              "slug": "success_published",
-              "count": 116
-            }
-          ]
+          "feed_id": "leoparts-avito-dq200-cover-20261126-01",
+          "price": 29500,
+          "mode": "Manual",
+          "manual_options": "|12|",
+          "audience": 3
         }
       ]
     }
+  ],
+  "publication_utc": "2026-12-05T14:24:31.012632+00:00",
+  "current": {
+    "upload_id": 646781347,
+    "started_at": "2026-12-05T14:14:04Z",
+    "finished_at": null,
+    "status": "processing"
   },
-  "items": {
+  "items": [
+    {
+      "ad_id": "0am325025H",
+      "avito_id": 8312205273,
+      "avito_status": "active",
+      "avito_date_end": "2026-12-12T19:36:49.261000+03:00",
+      "url": "https://www.avito.ru/items/8312205273",
+      "feed_name": "LEOPARTS запчасти",
+      "section": {
+        "slug": "problem_other",
+        "title": "Другие ошибки"
+      },
+      "messages": [
+        {
+          "code": 2303,
+          "title": "Произведена автоподстановка номера телефона",
+          "description": "",
+          "type": "warning",
+          "updated_at": "2026-12-05T06:14:37Z"
+        },
+        {
+          "code": 1776,
+          "title": "Неправильно заполнен параметр PromoManualOption.",
+          "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
+          "type": "alarm",
+          "updated_at": "2026-12-05T14:15:01Z"
+        },
+        {
+          "code": 3002,
+          "title": "",
+          "description": "Объявление активировалось",
+          "type": "info",
+          "updated_at": "2026-11-12T16:03:21Z"
+        }
+      ]
+    },
+    {
+      "ad_id": "leoparts-avito-dq200-cover-20261126-01",
+      "avito_id": 8477970233,
+      "avito_status": "active",
+      "avito_date_end": "2026-12-26T02:35:48.006000+03:00",
+      "url": "https://www.avito.ru/items/8477970233",
+      "feed_name": "LEOPARTS мехатроник DQ200",
+      "section": {
+        "slug": "problem_other",
+        "title": "Другие ошибки"
+      },
+      "messages": [
+        {
+          "code": 3002,
+          "title": "",
+          "description": "Объявление активировалось",
+          "type": "info",
+          "updated_at": "2026-11-25T23:34:31Z"
+        },
+        {
+          "code": 1776,
+          "title": "Неправильно заполнен параметр PromoManualOption.",
+          "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
+          "type": "alarm",
+          "updated_at": "2026-12-05T14:15:01Z"
+        },
+        {
+          "code": 2303,
+          "title": "Произведена автоподстановка номера телефона",
+          "description": "",
+          "type": "warning",
+          "updated_at": "2026-12-04T19:14:58Z"
+        }
+      ]
+    }
+  ],
+  "promotion": {
     "items": [
       {
-        "ad_id": "0am325025H",
-        "avito_id": 8312205273,
-        "avito_status": "active",
-        "avito_date_end": "2026-12-12T19:36:49.261000+03:00",
-        "url": "https://www.avito.ru/items/8312205273",
-        "feed_name": "LEOPARTS запчасти",
-        "section": {
-          "slug": "problem_other",
-          "title": "Другие ошибки"
-        },
-        "messages": [
-          {
-            "code": 1776,
-            "title": "Неправильно заполнен параметр PromoManualOption.",
-            "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
-            "type": "alarm",
-            "updated_at": "2026-12-05T14:15:01Z"
-          },
-          {
-            "code": 3002,
-            "title": "",
-            "description": "Объявление активировалось",
-            "type": "info",
-            "updated_at": "2026-11-12T16:03:21Z"
-          },
-          {
-            "code": 2303,
-            "title": "Произведена автоподстановка номера телефона",
-            "description": "",
-            "type": "warning",
-            "updated_at": "2026-12-05T06:14:37Z"
-          }
-        ]
+        "actionTypeID": 5,
+        "itemID": 8477970233,
+        "manualPromotion": {
+          "bidPenny": 1200
+        }
       },
       {
-        "ad_id": "leoparts-avito-dq200-cover-20261126-01",
-        "avito_id": 8477970233,
-        "avito_status": "active",
-        "avito_date_end": "2026-12-26T02:35:48.006000+03:00",
-        "url": "https://www.avito.ru/items/8477970233",
-        "feed_name": "LEOPARTS мехатроник DQ200",
-        "section": {
-          "slug": "problem_other",
-          "title": "Другие ошибки"
-        },
-        "messages": [
-          {
-            "code": 1776,
-            "title": "Неправильно заполнен параметр PromoManualOption.",
-            "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
-            "type": "alarm",
-            "updated_at": "2026-12-05T14:15:01Z"
-          },
-          {
-            "code": 2303,
-            "title": "Произведена автоподстановка номера телефона",
-            "description": "",
-            "type": "warning",
-            "updated_at": "2026-12-04T19:14:58Z"
-          },
-          {
-            "code": 3002,
-            "title": "",
-            "description": "Объявление активировалось",
-            "type": "info",
-            "updated_at": "2026-11-25T23:34:31Z"
-          }
-        ]
+        "actionTypeID": 5,
+        "itemID": 8312205273,
+        "manualPromotion": {
+          "bidPenny": 800
+        }
       }
-    ],
-    "meta": {
-      "perPage": 100,
-      "page": 1,
-      "pages": 1,
-      "total": 2
-    }
-  }
+    ]
+  },
+  "new_upload_after_publication": false,
+  "received_expected_audience": true,
+  "both_success_published": false,
+  "fresh_promotion_errors": [],
+  "status": "waiting_for_scheduled_import"
 }
