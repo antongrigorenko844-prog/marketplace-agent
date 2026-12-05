@@ -1,0 +1,77 @@
+name: Restore verified availability of Avito 8595362734
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq200-8595362734-stock-restore-20261206.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  restore-one-stock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+      AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - run: pip install -q -r requirements.txt pillow openpyxl
+      - name: Restore exact verified catalog quantity once and verify strong stock read
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from openpyxl import load_workbook
+          from scripts import avito_boards_listing_20261127 as b
+          from avito_stock import fingerprint
+          from sales_availability import quantity_for_sale
+          import content_pipeline as p
+          ID=8595362734;SKU='0am325025H'
+          KEY='leoparts-avito-dq200-no-exchange-34900-20261203-01'
+          OUT=Path('data/avito_dq200_8595362734_stock_restore_20261206.json').resolve()
+          def save(j):
+              j['updated_utc']=p.stamp();p.write_json(OUT,j);p.checkpoint([OUT],live=True)
+              print('DQ200_STOCK_RESTORE',json.dumps(j,ensure_ascii=False),flush=True)
+          def read():
+              rows=b.api('POST','/stock-management/1/info',json={'item_ids':[ID],'strong_consistency':True}).get('stocks',[])
+              b.require(len(rows)==1 and rows[0].get('item_id')==ID and type(rows[0].get('quantity')) is int,'Stock response identity differs')
+              return rows[0]
+          mapping=b.autoload_read('/autoload/v2/items/avito_ids',params={'query':KEY})
+          hits=[x for x in mapping.get('items',[]) if x.get('ad_id')==KEY]
+          b.require(len(hits)==1 and hits[0].get('avito_id')==ID,'Listing binding changed')
+          live=b.listing_snapshot().get(ID)
+          b.require(live and live.get('status')=='active' and int(live.get('price') or 0)==34900,'Live listing differs')
+          data=Path('data').resolve();sig=fingerprint(data)
+          book=load_workbook(data/'ozon_catalog.xlsx',read_only=True,data_only=True)
+          try:
+              found=[r for r in book.active.iter_rows(min_row=2,values_only=True) if str(r[0] or '')==SKU]
+              b.require(len(found)==1,'Canonical quantity row not unique')
+              qty=quantity_for_sale(SKU,found[0][7])
+              b.require(type(qty) in (int,float) and int(qty)==qty and 0<qty<=999999,'No positive verified catalog quantity')
+              qty=int(qty)
+          finally:book.close()
+          previous=json.loads(OUT.read_text()) if OUT.exists() else None
+          before=read()
+          if previous and previous.get('attempted_write'):
+              previous.update(status='prior_attempt_read_only',readback=before,live_item=live);save(previous)
+              b.require(before.get('quantity')==previous['target_quantity'] and not before.get('is_out_of_stock'),'Prior stock write not verified; no automatic retry')
+              raise SystemExit(0)
+          b.require(before.get('quantity')==0 and before.get('is_out_of_stock') is True and before.get('is_unlimited') is False,'Stock changed; do not overwrite')
+          j={'avito_id':ID,'feed_id':KEY,'sku':SKU,'status':'verified_positive_catalog_and_zero_avito','target_quantity':qty,'before':before,'source_fingerprint':sig,'attempted_write':False,'scope':'one listing availability only'}
+          save(j)
+          b.require(fingerprint(data)==sig,'Canonical stock changed')
+          b.require(read()==before,'Available quantity changed after preflight')
+          j.update(status='write_intent',attempted_write=True);save(j)
+          b.require(fingerprint(data)==sig,'Canonical stock changed before PUT')
+          try:
+              ack=b.api('PUT','/stock-management/1/stocks',json={'stocks':[{'item_id':ID,'quantity':qty}]})
+              j['acknowledgement']=ack
+          except Exception as exc:j['write_error_type']=type(exc).__name__
+          after=read();j['readback']=after
+          j['verified']=after.get('quantity')==qty and after.get('is_out_of_stock') is False and after.get('is_unlimited') is False
+          j['status']='stock_restored_verified' if j['verified'] else 'stock_write_unverified_do_not_retry'
+          j['live_item']=b.listing_snapshot().get(ID)
+          save(j)
+          b.require(j['verified'],'Stock restore not verified; no automatic retry')
+          PY
