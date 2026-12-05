@@ -20,6 +20,7 @@ jobs:
         with: {ref: main,fetch-depth: 0}
       - run: pip install -q -r requirements.txt pillow openpyxl
       - name: Read exact listing stock and canonical catalog quantity without stock writes
+        continue-on-error: true
         run: |
           python - <<'PY'
           import json
@@ -49,7 +50,7 @@ jobs:
           import xml.etree.ElementTree as ET
           ad=ET.fromstring(ads[KEY])
           stock_fields={e.tag:e.text for e in ad if any(w in e.tag.lower() for w in ['stock','quantity','available','count'])}
-          out=Path('data/avito_dq200_8595362734_stock_read_20261206.json')
+          out=Path('data/avito_dq200_8595362734_stock_read_20261206.json').resolve()
           result={'checked_utc':p.stamp(),'avito_id':ID,'feed_id':KEY,'sku':'0am325025H','stock':rows[0],'canonical_quantity_for_sale':qty,'included_in_current_stock_sync':ID in LISTINGS.values(),'feed_stock_fields':stock_fields,'stock_writes':0}
           p.write_json(out,result)
           p.checkpoint([out],live=True)
