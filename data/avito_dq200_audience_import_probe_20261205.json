@@ -1,0 +1,159 @@
+{
+  "checked_utc": "2026-12-05T11:17:15.529614+00:00",
+  "mutations": 0,
+  "current": {
+    "upload_id": 646703100,
+    "started_at": "2026-12-05T11:14:05Z",
+    "status": "processing",
+    "stats": {
+      "title": "Обработано объявлений",
+      "slug": "sections_stats",
+      "count": 136,
+      "sections": [
+        {
+          "title": "Не опубликовано",
+          "slug": "not_publish",
+          "count": 2,
+          "sections": [
+            {
+              "title": "Прошла дата окончания размещения",
+              "slug": "stopped_end_date_complete",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "title": "Не удалось опубликовать",
+          "slug": "error",
+          "count": 13,
+          "sections": [
+            {
+              "title": "Заблокировано",
+              "slug": "error_blocked",
+              "count": 1
+            },
+            {
+              "title": "Ошибки описания",
+              "slug": "error_params",
+              "count": 7
+            },
+            {
+              "title": "Удалено",
+              "slug": "error_deleted",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "title": "Опубликовано с проблемами",
+          "slug": "publish_with_problems",
+          "count": 5,
+          "sections": [
+            {
+              "title": "Другие ошибки",
+              "slug": "problem_other",
+              "count": 2
+            },
+            {
+              "title": "Другие ошибки описания",
+              "slug": "problem_params",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "title": "Опубликовано",
+          "slug": "successful",
+          "count": 116,
+          "sections": [
+            {
+              "title": "Успешно",
+              "slug": "success_published",
+              "count": 116
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "items": {
+    "items": [
+      {
+        "ad_id": "0am325025H",
+        "avito_id": 8312205273,
+        "avito_status": "active",
+        "avito_date_end": "2026-12-12T19:36:49.261000+03:00",
+        "url": "https://www.avito.ru/items/8312205273",
+        "feed_name": "LEOPARTS запчасти",
+        "section": {
+          "slug": "problem_other",
+          "title": "Другие ошибки"
+        },
+        "messages": [
+          {
+            "code": 1776,
+            "title": "Неправильно заполнен параметр PromoManualOption.",
+            "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
+            "type": "alarm",
+            "updated_at": "2026-12-05T11:14:47Z"
+          },
+          {
+            "code": 3002,
+            "title": "",
+            "description": "Объявление активировалось",
+            "type": "info",
+            "updated_at": "2026-11-12T16:03:21Z"
+          },
+          {
+            "code": 2303,
+            "title": "Произведена автоподстановка номера телефона",
+            "description": "",
+            "type": "warning",
+            "updated_at": "2026-12-05T06:14:37Z"
+          }
+        ]
+      },
+      {
+        "ad_id": "leoparts-avito-dq200-cover-20261126-01",
+        "avito_id": 8477970233,
+        "avito_status": "active",
+        "avito_date_end": "2026-12-26T02:35:48.006000+03:00",
+        "url": "https://www.avito.ru/items/8477970233",
+        "feed_name": "LEOPARTS мехатроник DQ200",
+        "section": {
+          "slug": "problem_other",
+          "title": "Другие ошибки"
+        },
+        "messages": [
+          {
+            "code": 1776,
+            "title": "Неправильно заполнен параметр PromoManualOption.",
+            "description": "Заполните параметр PromoManualOption ещё раз <a href=\"https://www.avito.ru/autoload/documentation/templates?fileFormat=xml&language=eng&microcatId=5540#field-PromoManualOptions\">по правилам</a>.",
+            "type": "alarm",
+            "updated_at": "2026-12-05T11:14:45Z"
+          },
+          {
+            "code": 2303,
+            "title": "Произведена автоподстановка номера телефона",
+            "description": "",
+            "type": "warning",
+            "updated_at": "2026-12-04T19:14:58Z"
+          },
+          {
+            "code": 3002,
+            "title": "",
+            "description": "Объявление активировалось",
+            "type": "info",
+            "updated_at": "2026-11-25T23:34:31Z"
+          }
+        ]
+      }
+    ],
+    "meta": {
+      "perPage": 100,
+      "page": 1,
+      "pages": 1,
+      "total": 2
+    }
+  }
+}
