@@ -44,7 +44,7 @@ jobs:
               n,row=books.patcher.avito_row(raw)
               state["target_source_promo"]={"row":n,"mode":row[20],"automatic":row[21],"manual":row[22]}
           except Exception as ex:state["source_error"]=type(ex).__name__
-          out=Path("data/avito_dq200_search_capabilities_20261205.json")
+          out=Path("data/avito_dq200_search_capabilities_20261205.json").resolve()
           p.write_json(out,state);p.checkpoint([out],live=True)
           print(json.dumps(state,ensure_ascii=False))
           PY
