@@ -1,0 +1,136 @@
+name: LEOPARTS Direct five owner-approved exact negatives 20261205
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/direct-five-approved-negatives-20261205.yml']
+permissions: {contents: write}
+concurrency: {group: direct-audit-20261126, cancel-in-progress: false}
+jobs:
+  apply-and-verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+      YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Compile the exact five-phrase operation before any Direct write
+        run: |
+          cat > /tmp/direct_five_approved_negatives_20261205.py <<'PY'
+          import json,os,sys,subprocess,copy,re
+          from pathlib import Path
+          from datetime import datetime,timezone
+          sys.path.insert(0,str(Path('.github/scripts').resolve()))
+          import direct_owner_semantics_cleanup_20261203 as previous
+          import direct_two_groups_parts_negatives_20261122 as writer
+          from direct_mass_negatives_apply_20261120 import atomic_save,stable,phrases
+          OUT=Path('data/direct_five_approved_negatives_20261205_result.json')
+          TARGETS={
+           5826183946:('DQ200 | Мехатроники с платой | Поиск',['"запчасти на иномарки"']),
+           5828476541:('DQ200 | Мехатроники общий запрос | Поиск',[
+            '"мехатроник в шкоде кодиак"',
+            '"мехатроник акпп шкода кодиак 1.4"',
+            '"мехатроник для шкода кодиак дизель"',
+            '"мехатроник для шкода кодиак"'])
+          }
+          def now():return datetime.now(timezone.utc).isoformat()
+          def require(x,m):
+              if not x:raise RuntimeError(m)
+          def save(j):
+              j['updated_utc']=now();atomic_save(OUT,j)
+              subprocess.run(['bash','.github/scripts/save_data.sh',str(OUT)],check=True,timeout=165)
+              print('DIRECT_FIVE_NEGATIVES',json.dumps({k:j.get(k) for k in ['status','phrases_added','all_five_verified','api_acknowledged']},ensure_ascii=False),flush=True)
+          def verification(after,before,updates):
+              v=previous.verify_groups(after,before,updates)
+              v['all_five_present']=all(set(terms)<=set(phrases(next(g for g in after['groups'] if g['Id']==gid))) for gid,(_,terms) in TARGETS.items())
+              v['all_verified']=v['all_five_present'] and v['all_expected'] and v['campaign_preserved'] and v['ads_preserved'] and v['keywords_preserved']
+              return v
+          J={'operation':'LEOPARTS_DIRECT_FIVE_APPROVED_NEGATIVES_20261205','campaign_id':716316525,
+             'owner_approved':True,'approval_text':'по семантику добавь все то что нашел',
+             'started_utc':now(),'status':'preflight','attempted_write':False,
+             'target_phrases':{str(k):v[1] for k,v in TARGETS.items()}}
+          try:
+              require(os.environ.get('GITHUB_REF')=='refs/heads/main','Main only')
+              prior=json.loads(OUT.read_text()) if OUT.exists() else None
+              if prior:
+                  require(prior.get('operation')==J['operation'],'Prior receipt belongs to another operation')
+                  require(prior.get('baseline') and prior.get('planned_group_updates'),'Prior receipt incomplete')
+                  fresh=previous.read_scope()
+                  ver=verification(fresh,prior['baseline'],prior['planned_group_updates'])
+                  prior['readback']=ver;prior['readback_utc']=now();prior['all_five_verified']=ver['all_verified']
+                  prior['status']='applied_verified' if ver['all_verified'] else 'prior_attempt_unverified_do_not_retry'
+                  save(prior)
+                  sys.exit(0 if ver['all_verified'] else 1)
+              before=previous.read_scope()
+              groups={g['Id']:g for g in before['groups']}
+              require(sum(len(v[1]) for v in TARGETS.values())==5,'Exactly five approved phrases required')
+              updates=[];already=[]
+              evidence=json.loads(Path('data/direct_semantics_20261202_live.json').read_text())
+              rows=evidence['sections']['search_queries']['result']['most_expensive_queries']
+              checks=[]
+              for gid,(name,terms) in TARGETS.items():
+                  require(groups[gid]['CampaignId']==716316525 and groups[gid]['Name']==name,'Target group identity changed')
+                  existing=phrases(groups[gid]);require(len(existing)==len(set(existing)),'Duplicate existing negatives')
+                  for term in terms:
+                      require(term.startswith('"') and term.endswith('"') and 1<=len(previous.tokens(term))<=7,'Invalid approved full phrase')
+                      query=term[1:-1]
+                      matches=[r for r in rows if int(r['group_id'])==gid and r['query']==query and r['cost_rub']>0]
+                      require(len(matches)==1,'Approved paid-query evidence missing: '+query)
+                      manual=[k['Keyword'] for k in before['keywords'] if k['AdGroupId']==gid and k['Keyword']!='---autotargeting']
+                      collisions=[k for k in previous.PROTECTED+manual if previous.exact_overlap(term,k)]
+                      require(not collisions,'Protected buyer keyword conflict: '+str(collisions[:3]))
+                      checks.append({'group_id':gid,'phrase':term,'paid_query_evidence':matches[0],'buyer_keyword_collisions':collisions})
+                      if term in existing:already.append({'group_id':gid,'phrase':term})
+                  new=existing+[t for t in terms if t not in existing]
+                  require(set(existing)<=set(new) and len(new)==len(set(new)),'Would remove or duplicate existing negatives')
+                  require(sum(len(re.sub(r'[\\s+!\\-"]','',x)) for x in new)<3900,'Group negative character limit')
+                  if new!=existing:updates.append({'Id':gid,'NegativeKeywords':{'Items':new}})
+              # Even an already-present phrase must be independently verified in the final read.
+              complete_updates=[{'Id':gid,'NegativeKeywords':{'Items':phrases(groups[gid])+[t for t in terms if t not in phrases(groups[gid])]}} for gid,(_,terms) in TARGETS.items()]
+              J.update(status='preflight_ready',baseline=before,planned_group_updates=complete_updates,
+                       actual_updates=updates,preflight_checks=checks,already_present=already,
+                       phrases_added=5-len(already),campaign_negative_count_before=len(phrases(before['campaign'])))
+              save(J)
+              latest=previous.read_scope()
+              require(previous.digest(stable(latest))==previous.digest(stable(before)),'Live configuration changed after preflight')
+              if updates:
+                  J.update(status='write_intent',attempted_write=True);save(J)
+                  params={'AdGroups':updates}
+                  require(set(params)=={'AdGroups'} and all(set(g)=={'Id','NegativeKeywords'} and set(g['NegativeKeywords'])=={'Items'} for g in updates),'Unapproved update fields')
+                  require({g['Id'] for g in updates}<=set(TARGETS),'Unapproved group IDs')
+                  writer.UPDATE=params;writer.SENT=False
+                  try:
+                      result=writer.api('adgroups','update',params)
+                      J['api_results']=result
+                      receipts=result.get('UpdateResults')
+                      J['api_acknowledged']=isinstance(receipts,list) and len(receipts)==len(updates) and {r.get('Id') for r in receipts}=={g['Id'] for g in updates} and not any(r.get('Errors') for r in receipts)
+                  except Exception as e:
+                      J['write_error']=str(e)[:420];J['api_acknowledged']=False
+              after=previous.read_scope()
+              ver=verification(after,before,complete_updates)
+              J.update(status='applied_verified' if ver['all_verified'] else 'readback_unverified_do_not_retry',
+                       readback=ver,all_five_verified=ver['all_verified'],
+                       group_readback={str(gid):{'name':next(g for g in after['groups'] if g['Id']==gid)['Name'],'negatives':phrases(next(g for g in after['groups'] if g['Id']==gid))} for gid in TARGETS},
+                       campaign_negative_count_after=len(phrases(after['campaign'])),finished_utc=now())
+              save(J)
+              sys.exit(0 if ver['all_verified'] else 1)
+          except Exception as e:
+              J.update(status='blocked_or_unverified',error_type=type(e).__name__,error=str(e)[:420],finished_utc=now())
+              try:save(J)
+              except Exception:atomic_save(OUT,J)
+              raise
+          
+          PY
+          python -m py_compile /tmp/direct_five_approved_negatives_20261205.py
+      - name: Persist preflight, add only five approved group negatives, and verify live readback
+        run: python -u /tmp/direct_five_approved_negatives_20261205.py
+      - name: Preserve exact application outcome
+        if: always()
+        run: |
+          if test -f data/direct_five_approved_negatives_20261205_result.json; then
+            bash .github/scripts/save_data.sh data/direct_five_approved_negatives_20261205_result.json
+          fi
