@@ -23,7 +23,7 @@ BACK=ROOT/"data/avito_6t30_super_20261205_before.xml"
 OUT=ROOT/"data/avito_6t30_super_20261205_result.json"
 PHOTO_NAMES=("01-gen1-solenoids.png","02-gen2-solenoids.png","03-stand-verified.png","04-gen1-tcm.png","05-gen2-tcm.png")
 PHOTO_BASE="https://raw.githubusercontent.com/antongrigorenko844-prog/marketplace-agent/4b93ca90686e81544cc0fb0b9bf181e4a9bbe88b/photos_avito/6t30-super-20261205/"
-TITLE="Соленоиды и блоки АКПП 6T30 6T40 Gen1 Gen2"
+TITLE="Соленоиды 6T30 6T40 6T45 и блоки управления"
 PRICE="11850"
 DESCRIPTION="""Соленоиды и блоки управления АКПП GM 6T30 / 6T40 / 6T45 / 6T50 для двух поколений: Gen1 и Gen2.
 

@@ -64,7 +64,7 @@ def main():
     seller=b.listing_snapshot().get(item_id)
     check(seller and seller.get("status")=="active" and
           int(seller.get("price") or 0)==11850 and
-          seller.get("title")=="Соленоиды и блоки АКПП 6T30 6T40 Gen1 Gen2",
+          seller.get("title") in ("Соленоиды и блоки АКПП 6T30 6T40 Gen1 Gen2","Соленоиды 6T30 6T40 6T45 и блоки управления"),
           "New seller listing identity or price mismatched")
     # A newly bound ID and 11850 price identify the one approved listing, not the older Gen1 ad.
     check(item_id!=8425207775 and item_id not in (8580863654,8608623767,8312205273,8477970233),
