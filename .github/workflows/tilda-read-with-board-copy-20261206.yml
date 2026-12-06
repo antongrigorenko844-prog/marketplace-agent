@@ -1,4 +1,4 @@
-name: Read current DQ200 mechatronic descriptions with electronic boards
+name: Read current standalone DQ200 electronic board descriptions
 on:
   push:
     branches: [main]
@@ -15,14 +15,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q requests
-      - name: Read five existing product descriptions without site writes
+      - name: Read five standalone board descriptions without site writes
         run: |
           python - <<'PY'
           import json,time
           from pathlib import Path
           from datetime import datetime,timezone
           import requests
-          targets={'0am325025HX':'517217914653','0am325025HXF':'915950884033','0am325025HXE':'937513129983','0am325025HXG':'772831134323','0am325025HXK':'684991663463'}
+          targets={'0AM927769D':'787466152673','0AM927769E':'137877342943','0AM927769F':'801039414923','0AM927769G':'933254300083','0AM927769K':'234667588903'}
           found={};page=1
           while True:
               r=requests.get('https://store.tildaapi.com/api/getproductslist/',params={'storepartuid':'419144347374','recid':'1928468643','size':100,'slice':page,'getparts':'true','getoptions':'true','c':time.time_ns()},timeout=45)
@@ -38,9 +38,9 @@ jobs:
               page=int(nxt)
           assert set(found)==set(targets),'Not all requested products found'
           out={'mode':'read_only_no_tilda_credentials','read_at_utc':datetime.now(timezone.utc).isoformat(),'source':'public Tilda store catalog','products':[found[k] for k in targets]}
-          Path('data/tilda_dq200_with_board_texts_20261206.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+          Path('data/tilda_dq200_electronic_board_texts_20261206.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
           print(json.dumps({'products':len(found),'text_lengths':{k:len(v['text'] or '') for k,v in found.items()}},ensure_ascii=False))
           
           PY
       - name: Save read-only snapshot
-        run: bash .github/scripts/save_data.sh data/tilda_dq200_with_board_texts_20261206.json
+        run: bash .github/scripts/save_data.sh data/tilda_dq200_electronic_board_texts_20261206.json
