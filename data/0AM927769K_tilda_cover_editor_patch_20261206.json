@@ -1,0 +1,79 @@
+{
+  "sku": "0AM927769K",
+  "uid": "234667588903",
+  "external_id": "0AM927769K",
+  "status": "confirmed_wrong_cover_editor_replacement_prepared",
+  "site_writes": 0,
+  "mode": "Replace cover and matching video preview in existing-product editor; do not append CommerceML images",
+  "diagnosis": "Live primary image is a 542x723 cropped multi-card collage showing mechatronics instead of the standalone K board cover. Image URL is healthy HTTP 200; incorrect image bytes are the issue.",
+  "checked_at_utc": "2026-12-06T04:09:39.360318+00:00",
+  "correct_cover": {
+    "source": "Owner-provided graphic from 2026-12-01, visually inspected, used by Ozon product 6976328409/SKU 6344654802",
+    "repository_source": "data/ozon_k_user_graphic_20261201.jpg.b64",
+    "owner_image_sha256": "91cc5e4fdb2fcf852d844ae85aadb32fd4a05347520316e55f8ba5dfddb14ace",
+    "approved_release_url": "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/0AM927769K-owner-graphic-only-20261201.jpg?v=91cc5e4fdb",
+    "ozon_copy_url": "https://ir-20.ozone.ru/s3/multimedia-1-a/21942824050.jpg"
+  },
+  "before_gallery_raw": [
+    {
+      "img": "https://static.tildacdn.com/stor3134-3531-4533-a664-306161383063/b8c3e53648c3c9c5d3a33b31cee71fc1.png"
+    },
+    {
+      "img": "https://static.tildacdn.com/stor3163-6161-4964-a535-393764393432/26ab17341977566b878f08d9027b6e89.png"
+    },
+    {
+      "img": "https://static.tildacdn.com/stor3437-6462-4233-b234-656632656233/5f84b91660ff817ea179c759a28d83b8.png"
+    },
+    {
+      "alt": "Видеообзор электронной платы DSG7 DQ200",
+      "img": "https://static.tildacdn.com/stor3134-3531-4533-a664-306161383063/b8c3e53648c3c9c5d3a33b31cee71fc1.png",
+      "video": "https://v-1.ozone.ru/vod/video-73/01M60SXZSN6C0R9Z6AMCJW40BN/asset_3_h264.mp4",
+      "vtype": "mp4"
+    }
+  ],
+  "desired_gallery_raw": [
+    {
+      "img": "https://ir-20.ozone.ru/s3/multimedia-1-a/21942824050.jpg"
+    },
+    {
+      "img": "https://static.tildacdn.com/stor3163-6161-4964-a535-393764393432/26ab17341977566b878f08d9027b6e89.png"
+    },
+    {
+      "img": "https://static.tildacdn.com/stor3437-6462-4233-b234-656632656233/5f84b91660ff817ea179c759a28d83b8.png"
+    },
+    {
+      "alt": "Видеообзор электронной платы DSG7 DQ200",
+      "img": "https://ir-20.ozone.ru/s3/multimedia-1-a/21942824050.jpg",
+      "video": "https://v-1.ozone.ru/vod/video-73/01M60SXZSN6C0R9Z6AMCJW40BN/asset_3_h264.mp4",
+      "vtype": "mp4"
+    }
+  ],
+  "before_editions": [
+    {
+      "uid": 234667588903,
+      "price": "39500.0000",
+      "priceold": "",
+      "sku": "0AM927769K",
+      "quantity": "4",
+      "img": "https://static.tildacdn.com/stor3134-3531-4533-a664-306161383063/b8c3e53648c3c9c5d3a33b31cee71fc1.png"
+    }
+  ],
+  "desired_edition_cover": {
+    "uid": "234667588903",
+    "img": "https://ir-20.ozone.ru/s3/multimedia-1-a/21942824050.jpg"
+  },
+  "preserve_video": true,
+  "preserve_other_gallery_slots": true,
+  "preserve_fields": [
+    "price",
+    "quantity",
+    "title",
+    "description",
+    "video URLs",
+    "other products",
+    "other marketplaces"
+  ],
+  "price_observed": 39500,
+  "stock_observed": "4",
+  "publication_blocker": "Current connected CommerceML image path may append images. Authenticated Tilda catalog editor is needed to replace first photo safely while keeping video."
+}
