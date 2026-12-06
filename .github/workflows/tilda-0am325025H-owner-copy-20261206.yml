@@ -82,7 +82,7 @@ jobs:
               J['formatting_verified']=bool(re.search(r'<p\b',old.get('text',''),re.I) and len(re.findall(r'<li\b',old.get('text',''),re.I))==8)
               J['catalog_uids_preserved']=sorted(before)==J['catalog_uids_before']
               J['nontext_fields_preserved']=digest(protected(before))==J['protected_before_sha256']
-              if J['live_text_verified'] or J.get('protocol_completion_attempted'):
+              if J['live_text_verified'] or J.get('identity_offer_completion_attempted'):
                   J['status']='live_description_verified' if all(J.get(k) for k in ('live_text_verified','formatting_verified','nontext_fields_preserved','catalog_uids_preserved')) else 'protocol_completion_not_verified_no_replay'
                   save(J);raise SystemExit(0 if J['status']=='live_description_verified' else 1)
               require(J['nontext_fields_preserved'] and J['catalog_uids_preserved'],'Catalog changed since baseline; stop')
@@ -101,16 +101,18 @@ jobs:
               package=ET.SubElement(offers,'ПакетПредложений',{'СодержитТолькоИзменения':'true'})
               for tag,value in [('Ид',tc.CATALOG_ID+'#offers'),('ИдКаталога',tc.CATALOG_ID),('ИдКлассификатора',tc.CLASSIFIER_ID),('Наименование','Пакет предложений')]:
                   ET.SubElement(package,tag).text=value
-              ET.SubElement(package,'Предложения')
+              offer=ET.SubElement(ET.SubElement(package,'Предложения'),'Предложение')
+              for tag,value in [('Ид',SKU),('Артикул',SKU),('Наименование',old['title'])]:
+                  ET.SubElement(offer,tag).text=value
               import_xml=ET.tostring(root,encoding='unicode')
               offers_xml=ET.tostring(offers,encoding='unicode')
-              require(len(root.findall('.//Товар'))==1 and len(offers.findall('.//Предложение'))==0,'Unapproved product count')
-              require(set(x.tag for x in prod)=={'Ид','Артикул','Наименование','Описание'},'Unapproved product fields')
+              require(len(root.findall('.//Товар'))==1 and len(offers.findall('.//Предложение'))==1,'Unapproved product count')
+              require(set(x.tag for x in prod)=={'Ид','Артикул','Наименование','Описание'} and set(x.tag for x in offer)=={'Ид','Артикул','Наименование'},'Unapproved product fields')
               require(all(x not in import_xml+offers_xml for x in ['<Картинка>','<Количество>','<ЦенаЗаЕдиницу>','<ПометкаУдаления>']),'Unapproved price, stock or media')
               url=os.environ['TILDA_COMMERCEML_URL']
               from urllib.parse import urlsplit
               require(urlsplit(url).scheme=='https' and urlsplit(url).hostname in ('store.tilda.cc','store.tilda.ru','store.tildaapi.com'),'Unexpected connector')
-              J.update(protocol_completion_attempted=True,protocol_completion_started_utc=now(),status='protocol_completion_intent',completion_scope='one product description; empty changes-only offers; no prices, stock or images',
+              J.update(protocol_completion_attempted=True,identity_offer_completion_attempted=True,protocol_completion_started_utc=now(),status='protocol_completion_intent',completion_scope='one product description; identity-only changes-only offer; no prices, stock or images',
                        protocol_reference='https://help-ru.tilda.cc/online-store-payments/1c-commerceml')
               save(J)
               J['protocol_completion_steps']=tc.push(url,os.environ['TILDA_COMMERCEML_USER'],os.environ['TILDA_COMMERCEML_PASSWORD'],import_xml,offers_xml,timeout=60)
