@@ -1,0 +1,111 @@
+{
+  "audit_source": "data/direct_semantics_20261202_live.json",
+  "checked_utc": "2026-12-06T13:35:29.010974+00:00",
+  "campaign_id": 716316525,
+  "ad_mutations": 0,
+  "proposed_group_negatives": [
+    {
+      "group_id": 5826183946,
+      "negative": "\"контрактные автозапчасти хабаровск\"",
+      "query_date": "2026-12-06",
+      "clicks": 1,
+      "cost_rub": 99.92,
+      "conversions_reported": 0,
+      "reason": "Generic used auto parts query without DQ200 or product intent"
+    },
+    {
+      "group_id": 5828476541,
+      "negative": "\"мехатроник ауди а6 с7 рест 2015\"",
+      "query_date": "2026-12-06",
+      "clicks": 1,
+      "cost_rub": 45.52,
+      "conversions_reported": 0,
+      "reason": "Audi A6 C7 uses a different transmission family from DQ200; exclude this exact observed query only"
+    }
+  ],
+  "preserve": [
+    "buy DQ200 new: reported conversion; restored status must remain clear in ad and landing",
+    "board and complete mechatronic purchase queries across groups: all products share landing page",
+    "Audi A3 purchase queries"
+  ],
+  "oem_coverage": [
+    {
+      "letter": "D",
+      "matching_keywords": 9
+    },
+    {
+      "letter": "E",
+      "matching_keywords": 2
+    },
+    {
+      "letter": "F",
+      "matching_keywords": 9
+    },
+    {
+      "letter": "G",
+      "matching_keywords": 2
+    },
+    {
+      "letter": "K",
+      "matching_keywords": 2
+    }
+  ],
+  "inactive_ad_groups": [
+    {
+      "id": 5828501772,
+      "name": "DQ200 | Гидроплита и гидроблок | Поиск"
+    },
+    {
+      "id": 5828501773,
+      "name": "DQ200 | Втулка штока 0AM325025D | Поиск"
+    }
+  ],
+  "technical_sources": [
+    "https://www.vag-technique.fr/ext_files/ssp/vw/SSP_486_Audi_A6_C7_EN.pdf",
+    "https://static.nhtsa.gov/odi/tsbs/2021/MC-10194495-0001.pdf"
+  ],
+  "previous_five_negatives": [
+    {
+      "group_id": 5826171512,
+      "negative": "\"магазин запчастей авто\"",
+      "present": true
+    },
+    {
+      "group_id": 5826171512,
+      "negative": "\"ремонт дсг в чехове\"",
+      "present": true
+    },
+    {
+      "group_id": 5826320196,
+      "negative": "\"дром запасные части\"",
+      "present": true
+    },
+    {
+      "group_id": 5828476541,
+      "negative": "\"масло в мехатроник dsg 7 dq200\"",
+      "present": true
+    },
+    {
+      "group_id": 5826183946,
+      "negative": "\"аппаратура для ремонта легкового авто\"",
+      "present": true
+    }
+  ],
+  "window": {
+    "from": "2026-11-30",
+    "to": "2026-12-06",
+    "incomplete_today": true
+  },
+  "campaign_totals": {
+    "cost_rub": 5882.19,
+    "clicks": 189,
+    "conversions_reported": 8
+  },
+  "visible_paid_query_totals": {
+    "cost_rub": 5846.37,
+    "clicks": 187,
+    "impressions": 1428,
+    "conversions_reported": 8
+  },
+  "proposal_status": "reviewed_not_applied"
+}
