@@ -1,4 +1,4 @@
-name: Read current standalone DQ200 electronic board descriptions
+name: Audit live board K product photographs
 on:
   push:
     branches: [main]
@@ -14,7 +14,7 @@ jobs:
         with: {ref: main, fetch-depth: 0}
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: pip install -q requests
+      - run: pip install -q requests pillow
       - name: Read five standalone board descriptions without site writes
         run: |
           python - <<'PY'
@@ -31,16 +31,56 @@ jobs:
                   if product.get('sku') in targets:
                       sku=product['sku']
                       assert str(product.get('uid'))==targets[sku], 'Unexpected product identity'
-                      found[sku]={k:product.get(k) for k in ('uid','sku','externalid','title','descr','text','price','quantity','url')}
+                      found[sku]={k:product.get(k) for k in ('uid','sku','externalid','title','descr','text','price','quantity','url','gallery','editions')}
               nxt=data.get('nextslice')
               if not nxt:break
               assert page<int(nxt)<=20,'Invalid pagination'
               page=int(nxt)
           assert set(found)==set(targets),'Not all requested products found'
           out={'mode':'read_only_no_tilda_credentials','read_at_utc':datetime.now(timezone.utc).isoformat(),'source':'public Tilda store catalog','products':[found[k] for k in targets]}
+          import io,hashlib,concurrent.futures
+          from PIL import Image,ImageOps,ImageDraw
+          def gallery(row):
+              value=row.get('gallery') or []
+              if isinstance(value,str):value=json.loads(value)
+              return [p if isinstance(p,dict) else {'img':p} for p in value]
+          probes=[]
+          for sku,row in found.items():
+              for index,p in enumerate(gallery(row)[:10] if sku=='0AM927769K' else gallery(row)[:1]):
+                  if p.get('img'):probes.append((sku,index,p['img']))
+          def inspect(item):
+              sku,index,url=item
+              result={'sku':sku,'index':index,'url':url}
+              try:
+                  response=requests.get(url,timeout=16,headers={'User-Agent':'Mozilla/5.0 LEOPARTS public photo inspection'})
+                  result.update(http_status=response.status_code,content_type=response.headers.get('content-type'),bytes=len(response.content),final_url=response.url)
+                  response.raise_for_status()
+                  assert len(response.content)<13000000,'Image too large'
+                  im=Image.open(io.BytesIO(response.content));im.load()
+                  result.update(size=list(im.size),format=im.format,sha256=hashlib.sha256(response.content).hexdigest())
+                  return result,im.convert('RGB')
+              except Exception as exc:
+                  result['error_type']=type(exc).__name__
+                  return result,None
+          checked=list(concurrent.futures.ThreadPoolExecutor(max_workers=5).map(inspect,probes))
+          out['photo_checks']=[r for r,im in checked]
+          tiles=[]
+          for r,im in checked:
+              tile=Image.new('RGB',(360,330),'white')
+              if im:
+                  thumb=ImageOps.contain(im,(340,275))
+                  tile.paste(thumb,((360-thumb.width)//2,35+(275-thumb.height)//2))
+              draw=ImageDraw.Draw(tile)
+              draw.text((10,8),r['sku']+' #'+str(r['index']+1)+' HTTP '+str(r.get('http_status','?')),fill='black')
+              draw.text((10,310),str(r.get('size') or r.get('error_type') or ''),fill='black')
+              tiles.append(tile)
+          if tiles:
+              sheet=Image.new('RGB',(360*3,330*((len(tiles)+2)//3)),(235,235,235))
+              for i,tile in enumerate(tiles):sheet.paste(tile,((i%3)*360,(i//3)*330))
+              sheet.save('data/tilda_board_k_photo_audit_20261206.jpg',quality=85)
           Path('data/tilda_dq200_electronic_board_texts_20261206.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
           print(json.dumps({'products':len(found),'text_lengths':{k:len(v['text'] or '') for k,v in found.items()}},ensure_ascii=False))
           
           PY
       - name: Save read-only snapshot
-        run: bash .github/scripts/save_data.sh data/tilda_dq200_electronic_board_texts_20261206.json
+        run: bash .github/scripts/save_data.sh data/tilda_dq200_electronic_board_texts_20261206.json data/tilda_board_k_photo_audit_20261206.jpg
