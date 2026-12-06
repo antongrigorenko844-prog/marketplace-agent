@@ -95,7 +95,7 @@ jobs:
               url=os.environ['TILDA_COMMERCEML_URL']
               from urllib.parse import urlsplit
               J['connector_endpoint']={'scheme':urlsplit(url).scheme,'hostname':urlsplit(url).hostname}
-              require(urlsplit(url).scheme=='https' and urlsplit(url).hostname in ('store.tilda.cc','store.tildaapi.com'),'Unexpected configured connector host')
+              require(urlsplit(url).scheme=='https' and urlsplit(url).hostname in ('store.tilda.cc','store.tilda.ru','store.tildaapi.com'),'Unexpected configured connector host')
               session=requests.Session();session.auth=(os.environ['TILDA_COMMERCEML_USER'],os.environ['TILDA_COMMERCEML_PASSWORD'])
               r=session.get(tc._url(url,type='catalog',mode='checkauth'),timeout=45);tc._check(r,'checkauth')
               lines=r.text.strip().splitlines()
