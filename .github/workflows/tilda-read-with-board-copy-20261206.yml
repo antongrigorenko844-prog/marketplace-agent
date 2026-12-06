@@ -1,0 +1,46 @@
+name: Read current DQ200 mechatronic descriptions with electronic boards
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tilda-read-with-board-copy-20261206.yml']
+permissions: {contents: write}
+concurrency: {group: tilda-with-board-copy-read, cancel-in-progress: false}
+jobs:
+  read-public-copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests
+      - name: Read five existing product descriptions without site writes
+        run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from datetime import datetime,timezone
+          import requests
+          targets={'0am325025HX':'517217914653','0am325025HXF':'915950884033','0am325025HXE':'937513129983','0am325025HXG':'772831134323','0am325025HXK':'684991663463'}
+          found={};page=1
+          while True:
+              r=requests.get('https://store.tildaapi.com/api/getproductslist/',params={'storepartuid':'419144347374','recid':'1928468643','size':100,'slice':page,'getparts':'true','getoptions':'true','c':time.time_ns()},timeout=45)
+              r.raise_for_status();data=r.json()
+              for product in data.get('products',[]):
+                  if product.get('sku') in targets:
+                      sku=product['sku']
+                      assert str(product.get('uid'))==targets[sku], 'Unexpected product identity'
+                      found[sku]={k:product.get(k) for k in ('uid','sku','externalid','title','descr','text','price','quantity','url')}
+              nxt=data.get('nextslice')
+              if not nxt:break
+              assert page<int(nxt)<=20,'Invalid pagination'
+              page=int(nxt)
+          assert set(found)==set(targets),'Not all requested products found'
+          out={'mode':'read_only_no_tilda_credentials','read_at_utc':datetime.now(timezone.utc).isoformat(),'source':'public Tilda store catalog','products':[found[k] for k in targets]}
+          Path('data/tilda_dq200_with_board_texts_20261206.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps({'products':len(found),'text_lengths':{k:len(v['text'] or '') for k,v in found.items()}},ensure_ascii=False))
+          
+          PY
+      - name: Save read-only snapshot
+        run: bash .github/scripts/save_data.sh data/tilda_dq200_with_board_texts_20261206.json
