@@ -72,59 +72,63 @@ jobs:
           require(draft['scope']['sku']==SKU and draft['scope']['public_product_uid']==UID and draft['owner_approved'] is True,'Draft identity changed')
           wanted=draft['description_html']
           require('<ul>' in wanted and wanted.count('<li>')==8 and 'Авито' not in wanted,'Invalid approved description')
-          J={'operation':'owner_approved_site_copy_0am325025H_20261206','sku':SKU,'uid':UID,'started_utc':now(),'attempted_write':False,'status':'preflight','scope':'one existing product text; no offers or images'}
+          J=json.loads(OUT.read_text()) if OUT.exists() else {}
           try:
+              require(J.get('attempted_write') and J.get('api_accepted'),'A completed description-only import is required')
+              require(J.get('sku')==SKU and J.get('uid')==UID,'Receipt identity mismatch')
               before=records();old=before[UID]
-              prior=json.loads(OUT.read_text()) if OUT.exists() else None
-              if prior and prior.get('attempted_write'):
-                  J=prior;J['live_text_verified']=normalize(old.get('text'))==normalize(wanted)
-                  J['formatting_verified']=bool(re.search(r'<p\b',old.get('text',''),re.I) and len(re.findall(r'<li\b',old.get('text',''),re.I))==8)
-                  J['status']='prior_attempt_verified' if J['live_text_verified'] and J['formatting_verified'] else 'prior_attempt_not_verified_no_replay'
-                  save(J);raise SystemExit(0 if J['status']=='prior_attempt_verified' else 1)
-              J.update(baseline_target=old,catalog_count_before=len(before),catalog_uids_before=sorted(before),protected_before_sha256=digest(protected(before)),wanted_html=wanted)
-              save(J)
-              root=ET.Element('КоммерческаяИнформация',{'ВерсияСхемы':'2.05','ДатаФормирования':datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')})
+              J['after_target']=old
+              J['live_text_verified']=normalize(old.get('text'))==normalize(wanted)
+              J['formatting_verified']=bool(re.search(r'<p\b',old.get('text',''),re.I) and len(re.findall(r'<li\b',old.get('text',''),re.I))==8)
+              J['catalog_uids_preserved']=sorted(before)==J['catalog_uids_before']
+              J['nontext_fields_preserved']=digest(protected(before))==J['protected_before_sha256']
+              if J['live_text_verified'] or J.get('protocol_completion_attempted'):
+                  J['status']='live_description_verified' if all(J.get(k) for k in ('live_text_verified','formatting_verified','nontext_fields_preserved','catalog_uids_preserved')) else 'protocol_completion_not_verified_no_replay'
+                  save(J);raise SystemExit(0 if J['status']=='live_description_verified' else 1)
+              require(J['nontext_fields_preserved'] and J['catalog_uids_preserved'],'Catalog changed since baseline; stop')
+              require(old.get('text')==J['baseline_target'].get('text'),'Description changed since baseline; stop')
+              def root_xml():
+                  return ET.Element('КоммерческаяИнформация',{'ВерсияСхемы':'2.05','ДатаФормирования':datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')})
+              root=root_xml()
               cat=ET.SubElement(root,'Каталог',{'СодержитТолькоИзменения':'true'})
-              ET.SubElement(cat,'Ид').text=tc.CATALOG_ID;ET.SubElement(cat,'ИдКлассификатора').text=tc.CLASSIFIER_ID
+              ET.SubElement(cat,'Ид').text=tc.CATALOG_ID
+              ET.SubElement(cat,'ИдКлассификатора').text=tc.CLASSIFIER_ID
+              ET.SubElement(cat,'Наименование').text='Каталог'
               prod=ET.SubElement(ET.SubElement(cat,'Товары'),'Товар')
               for tag,value in [('Ид',SKU),('Артикул',SKU),('Наименование',old['title']),('Описание',wanted)]:
                   ET.SubElement(prod,tag).text=value
-              require(len(root.findall('.//Товар'))==1 and set(x.tag for x in prod)=={'Ид','Артикул','Наименование','Описание'},'XML exceeds approved scope')
-              raw=ET.tostring(root,encoding='utf-8',xml_declaration=True)
-              require(all(x not in raw.decode() for x in ['<Картинка>','<Количество>','<ЦенаЗаЕдиницу>','<ПометкаУдаления>','<Предложение>']),'Unapproved XML fields')
+              offers=root_xml()
+              package=ET.SubElement(offers,'ПакетПредложений',{'СодержитТолькоИзменения':'true'})
+              for tag,value in [('Ид',tc.CATALOG_ID+'#offers'),('ИдКаталога',tc.CATALOG_ID),('ИдКлассификатора',tc.CLASSIFIER_ID),('Наименование','Пакет предложений')]:
+                  ET.SubElement(package,tag).text=value
+              ET.SubElement(package,'Предложения')
+              import_xml=ET.tostring(root,encoding='unicode')
+              offers_xml=ET.tostring(offers,encoding='unicode')
+              require(len(root.findall('.//Товар'))==1 and len(offers.findall('.//Предложение'))==0,'Unapproved product count')
+              require(set(x.tag for x in prod)=={'Ид','Артикул','Наименование','Описание'},'Unapproved product fields')
+              require(all(x not in import_xml+offers_xml for x in ['<Картинка>','<Количество>','<ЦенаЗаЕдиницу>','<ПометкаУдаления>']),'Unapproved price, stock or media')
               url=os.environ['TILDA_COMMERCEML_URL']
               from urllib.parse import urlsplit
-              J['connector_endpoint']={'scheme':urlsplit(url).scheme,'hostname':urlsplit(url).hostname}
-              require(urlsplit(url).scheme=='https' and urlsplit(url).hostname in ('store.tilda.cc','store.tilda.ru','store.tildaapi.com'),'Unexpected configured connector host')
-              session=requests.Session();session.auth=(os.environ['TILDA_COMMERCEML_USER'],os.environ['TILDA_COMMERCEML_PASSWORD'])
-              r=session.get(tc._url(url,type='catalog',mode='checkauth'),timeout=45);tc._check(r,'checkauth')
-              lines=r.text.strip().splitlines()
-              if len(lines)>=3 and lines[1].strip() and lines[2].strip() and lines[1].strip() not in session.cookies:
-                  session.cookies.set(lines[1].strip(),lines[2].strip())
-              r=session.get(tc._url(url,type='catalog',mode='init'),timeout=45);tc._check(r,'init')
-              latest=records();require(digest(protected(latest))==J['protected_before_sha256'] and latest[UID].get('text')==old.get('text'),'Public catalog changed during preflight')
-              J.update(status='write_intent',attempted_write=True);save(J)
-              r=session.post(tc._url(url,type='catalog',mode='file',filename='import0_1.xml'),data=raw,headers={'Content-Type':'application/octet-stream'},timeout=90)
-              tc._check(r,'file import0_1.xml')
-              for attempt in range(40):
-                  r=session.get(tc._url(url,type='catalog',mode='import',filename='import0_1.xml'),timeout=90)
-                  response=tc._check(r,'import import0_1.xml')
-                  if not response.lower().startswith('progress'):break
-                  time.sleep(3)
-              else:raise RuntimeError('Connector import still processing')
-              J['api_accepted']=response.lower().startswith('success')
-              require(J['api_accepted'],'Connector did not accept import')
-              for delay in (0,4,8,15):
+              require(urlsplit(url).scheme=='https' and urlsplit(url).hostname in ('store.tilda.cc','store.tilda.ru','store.tildaapi.com'),'Unexpected connector')
+              J.update(protocol_completion_attempted=True,protocol_completion_started_utc=now(),status='protocol_completion_intent',completion_scope='one product description; empty changes-only offers; no prices, stock or images',
+                       protocol_reference='https://help-ru.tilda.cc/online-store-payments/1c-commerceml')
+              save(J)
+              J['protocol_completion_steps']=tc.push(url,os.environ['TILDA_COMMERCEML_USER'],os.environ['TILDA_COMMERCEML_PASSWORD'],import_xml,offers_xml,timeout=60)
+              J['protocol_completion_accepted']=True
+              J['readonly_checks']=[]
+              for delay in (0,10,20,30):
                   if delay:time.sleep(delay)
                   after=records();row=after[UID]
-                  J.update(after_target=row,catalog_count_after=len(after),catalog_uids_preserved=set(after)==set(before),nontext_fields_preserved=protected(after)==protected(before),
+                  J.update(after_target=row,catalog_count_after=len(after),catalog_uids_preserved=sorted(after)==J['catalog_uids_before'],
+                           nontext_fields_preserved=digest(protected(after))==J['protected_before_sha256'],
                            live_text_verified=normalize(row.get('text'))==normalize(wanted),
                            formatting_verified=bool(re.search(r'<p\b',row.get('text',''),re.I) and len(re.findall(r'<li\b',row.get('text',''),re.I))==8))
+                  J['readonly_checks'].append({'at':now(),'text_chars':len(row.get('text') or ''),'matches':J['live_text_verified'],'nontext_fields_preserved':J['nontext_fields_preserved']})
                   if J['live_text_verified']:break
-              J['status']='live_description_verified' if J['live_text_verified'] and J['formatting_verified'] and J['nontext_fields_preserved'] and J['catalog_uids_preserved'] else 'accepted_but_live_description_not_verified'
+              J['status']='live_description_verified' if all(J.get(k) for k in ('live_text_verified','formatting_verified','nontext_fields_preserved','catalog_uids_preserved')) else 'full_protocol_accepted_but_description_unchanged'
               J['finished_utc']=now();save(J)
-              require(J['status']=='live_description_verified','Published text not verified; do not replay write')
-          except Exception as exc:
+              require(J['status']=='live_description_verified','Full protocol accepted; published description still unchanged')
+                    except Exception as exc:
               J['error_type']=type(exc).__name__
               if isinstance(exc,RuntimeError):J['error']=str(exc)[:200]
               if not J.get('status','').startswith('accepted_'):J['status']='blocked_or_unverified'
