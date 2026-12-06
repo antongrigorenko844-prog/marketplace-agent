@@ -128,7 +128,7 @@ jobs:
               J['status']='live_description_verified' if all(J.get(k) for k in ('live_text_verified','formatting_verified','nontext_fields_preserved','catalog_uids_preserved')) else 'full_protocol_accepted_but_description_unchanged'
               J['finished_utc']=now();save(J)
               require(J['status']=='live_description_verified','Full protocol accepted; published description still unchanged')
-                    except Exception as exc:
+          except Exception as exc:
               J['error_type']=type(exc).__name__
               if isinstance(exc,RuntimeError):J['error']=str(exc)[:200]
               if not J.get('status','').startswith('accepted_'):J['status']='blocked_or_unverified'
