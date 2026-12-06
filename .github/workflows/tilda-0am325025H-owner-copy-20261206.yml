@@ -1,0 +1,143 @@
+name: Apply one owner-approved DQ200 website description
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tilda-0am325025H-owner-copy-20261206.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  description-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      TILDA_COMMERCEML_URL: ${{ secrets.TILDA_COMMERCEML_URL }}
+      TILDA_COMMERCEML_USER: ${{ secrets.TILDA_COMMERCEML_USER }}
+      TILDA_COMMERCEML_PASSWORD: ${{ secrets.TILDA_COMMERCEML_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main,fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Compile one-product description operation
+        run: |
+          cat > /tmp/tilda_one_owner_copy.py <<'PY'
+          import os,json,time,re,html,hashlib,sys
+          from pathlib import Path
+          from datetime import datetime,timezone
+          import xml.etree.ElementTree as ET
+          import requests
+          sys.path.insert(0,'.')
+          import tilda_commerceml as tc
+          
+          UID='908157881413'; SKU='0am325025H'
+          OUT=Path('data/tilda_0am325025H_owner_copy_20261206_result.json')
+          DRAFT=Path('drafts/tilda_0am325025H_owner_copy_20261206.json')
+          def now():return datetime.now(timezone.utc).isoformat()
+          def require(ok,msg):
+              if not ok:raise RuntimeError(msg)
+          def save(j):
+              j['updated_utc']=now();OUT.parent.mkdir(exist_ok=True);OUT.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
+              import subprocess
+              subprocess.run(['bash','.github/scripts/save_data.sh',str(OUT)],check=True,timeout=165)
+              print('TILDA_SINGLE_DESCRIPTION',json.dumps({k:j.get(k) for k in ('status','attempted_write','api_accepted','live_text_verified','formatting_verified','nontext_fields_preserved')},ensure_ascii=False),flush=True)
+          def records():
+              found={};page=1
+              while True:
+                  r=requests.get('https://store.tildaapi.com/api/getproductslist/',params={'storepartuid':'419144347374','recid':'1928468643','size':100,'slice':page,'getparts':'true','getoptions':'true','c':time.time_ns()},headers={'User-Agent':'Mozilla/5.0 LEOPARTS owner-approved description update'},timeout=45)
+                  r.raise_for_status();d=r.json()
+                  for row in d.get('products',[]):
+                      key=str(row.get('uid') or '')
+                      require(key and key not in found,'Invalid or repeated product UID')
+                      found[key]=row
+                  nxt=d.get('nextslice')
+                  if not nxt:break
+                  require(int(nxt)>page and int(nxt)<=20,'Invalid pagination');page=int(nxt)
+              require(len(found)>=100,'Incomplete public catalog')
+              row=found.get(UID)
+              require(row and row.get('sku')==SKU and row.get('externalid',row.get('external_id'))==SKU,'Exact case-sensitive UID/SKU/external ID mismatch')
+              require(float(row.get('price') or 0)==33500,'Site price differs from approved copy')
+              return found
+          FIELDS=('uid','sku','externalid','external_id','title','descr','text','price','priceold','quantity','inv','gallery','editions','partuids','characteristics','json_options','unit','brand','tabs','mark','url')
+          def protected(rows):
+              out={}
+              for uid,row in rows.items():
+                  out[uid]={k:row.get(k) for k in FIELDS if not(uid==UID and k=='text')}
+              return out
+          def digest(v):return hashlib.sha256(json.dumps(v,ensure_ascii=False,sort_keys=True,default=str).encode()).hexdigest()
+          def normalize(v):
+              v=html.unescape(str(v or ''))
+              return re.sub(r'\s+',' ',re.sub(r'<[^>]*>',' ',v)).strip().casefold()
+          draft=json.loads(DRAFT.read_text())
+          require(draft['scope']['sku']==SKU and draft['scope']['public_product_uid']==UID and draft['owner_approved'] is True,'Draft identity changed')
+          wanted=draft['description_html']
+          require('<ul>' in wanted and wanted.count('<li>')==8 and 'Авито' not in wanted,'Invalid approved description')
+          J={'operation':'owner_approved_site_copy_0am325025H_20261206','sku':SKU,'uid':UID,'started_utc':now(),'attempted_write':False,'status':'preflight','scope':'one existing product text; no offers or images'}
+          try:
+              before=records();old=before[UID]
+              prior=json.loads(OUT.read_text()) if OUT.exists() else None
+              if prior and prior.get('attempted_write'):
+                  J=prior;J['live_text_verified']=normalize(old.get('text'))==normalize(wanted)
+                  J['formatting_verified']=bool(re.search(r'<p\b',old.get('text',''),re.I) and len(re.findall(r'<li\b',old.get('text',''),re.I))==8)
+                  J['status']='prior_attempt_verified' if J['live_text_verified'] and J['formatting_verified'] else 'prior_attempt_not_verified_no_replay'
+                  save(J);raise SystemExit(0 if J['status']=='prior_attempt_verified' else 1)
+              J.update(baseline_target=old,catalog_count_before=len(before),catalog_uids_before=sorted(before),protected_before_sha256=digest(protected(before)),wanted_html=wanted)
+              save(J)
+              root=ET.Element('КоммерческаяИнформация',{'ВерсияСхемы':'2.05','ДатаФормирования':datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')})
+              cat=ET.SubElement(root,'Каталог',{'СодержитТолькоИзменения':'true'})
+              ET.SubElement(cat,'Ид').text=tc.CATALOG_ID;ET.SubElement(cat,'ИдКлассификатора').text=tc.CLASSIFIER_ID
+              prod=ET.SubElement(ET.SubElement(cat,'Товары'),'Товар')
+              for tag,value in [('Ид',SKU),('Артикул',SKU),('Наименование',old['title']),('Описание',wanted)]:
+                  ET.SubElement(prod,tag).text=value
+              require(len(root.findall('.//Товар'))==1 and set(x.tag for x in prod)=={'Ид','Артикул','Наименование','Описание'},'XML exceeds approved scope')
+              raw=ET.tostring(root,encoding='utf-8',xml_declaration=True)
+              require(all(x not in raw.decode() for x in ['<Картинка>','<Количество>','<ЦенаЗаЕдиницу>','<ПометкаУдаления>','<Предложение>']),'Unapproved XML fields')
+              url=os.environ['TILDA_COMMERCEML_URL']
+              from urllib.parse import urlsplit
+              require(urlsplit(url).scheme=='https' and urlsplit(url).hostname in ('store.tilda.cc','store.tildaapi.com'),'Unexpected configured connector host')
+              session=requests.Session();session.auth=(os.environ['TILDA_COMMERCEML_USER'],os.environ['TILDA_COMMERCEML_PASSWORD'])
+              r=session.get(tc._url(url,type='catalog',mode='checkauth'),timeout=45);tc._check(r,'checkauth')
+              lines=r.text.strip().splitlines()
+              if len(lines)>=3 and lines[1].strip() and lines[2].strip() and lines[1].strip() not in session.cookies:
+                  session.cookies.set(lines[1].strip(),lines[2].strip())
+              r=session.get(tc._url(url,type='catalog',mode='init'),timeout=45);tc._check(r,'init')
+              latest=records();require(digest(protected(latest))==J['protected_before_sha256'] and latest[UID].get('text')==old.get('text'),'Public catalog changed during preflight')
+              J.update(status='write_intent',attempted_write=True);save(J)
+              r=session.post(tc._url(url,type='catalog',mode='file',filename='import0_1.xml'),data=raw,headers={'Content-Type':'application/octet-stream'},timeout=90)
+              tc._check(r,'file import0_1.xml')
+              for attempt in range(40):
+                  r=session.get(tc._url(url,type='catalog',mode='import',filename='import0_1.xml'),timeout=90)
+                  response=tc._check(r,'import import0_1.xml')
+                  if not response.lower().startswith('progress'):break
+                  time.sleep(3)
+              else:raise RuntimeError('Connector import still processing')
+              J['api_accepted']=response.lower().startswith('success')
+              require(J['api_accepted'],'Connector did not accept import')
+              for delay in (0,4,8,15):
+                  if delay:time.sleep(delay)
+                  after=records();row=after[UID]
+                  J.update(after_target=row,catalog_count_after=len(after),catalog_uids_preserved=set(after)==set(before),nontext_fields_preserved=protected(after)==protected(before),
+                           live_text_verified=normalize(row.get('text'))==normalize(wanted),
+                           formatting_verified=bool(re.search(r'<p\b',row.get('text',''),re.I) and len(re.findall(r'<li\b',row.get('text',''),re.I))==8))
+                  if J['live_text_verified']:break
+              J['status']='live_description_verified' if J['live_text_verified'] and J['formatting_verified'] and J['nontext_fields_preserved'] and J['catalog_uids_preserved'] else 'accepted_but_live_description_not_verified'
+              J['finished_utc']=now();save(J)
+              require(J['status']=='live_description_verified','Published text not verified; do not replay write')
+          except Exception as exc:
+              J['error_type']=type(exc).__name__
+              if not J.get('status','').startswith('accepted_'):J['status']='blocked_or_unverified'
+              try:save(J)
+              except Exception:OUT.write_text(json.dumps(J,ensure_ascii=False,indent=2)+'\n')
+              print('TILDA_COPY_STOPPED',J.get('status'),type(exc).__name__,flush=True)
+              raise SystemExit(1)
+          
+          PY
+          python -m py_compile /tmp/tilda_one_owner_copy.py
+      - name: Update only matched product text and verify public catalog
+        run: PYTHONPATH=. python -u /tmp/tilda_one_owner_copy.py
+      - name: Preserve exact outcome
+        if: always()
+        run: |
+          if test -f data/tilda_0am325025H_owner_copy_20261206_result.json; then
+            bash .github/scripts/save_data.sh data/tilda_0am325025H_owner_copy_20261206_result.json
+          fi
