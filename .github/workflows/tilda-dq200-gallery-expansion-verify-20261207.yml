@@ -1,0 +1,67 @@
+name: Verify added existing DQ200 gallery images READONLY
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tilda-dq200-gallery-expansion-verify-20261207.yml']
+permissions: {contents: write}
+concurrency: {group: tilda-with-board-copy-read, cancel-in-progress: false}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests
+      - name: Check visitor-facing galleries and preserved product fields
+        run: |
+          python - <<'PY'
+          import json,time
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from decimal import Decimal
+          import requests
+          jp=Path('data/tilda_dq200_gallery_expansion_20261207.json')
+          ap=Path('data/tilda_advertised_photo_audit_20261207.json')
+          j=json.loads(jp.read_text());audit=json.loads(ap.read_text())
+          assert j['status']=='admin_verified_all_seven'
+          found={};page=1
+          while True:
+              r=requests.get('https://store.tildaapi.com/api/getproductslist/',params={'storepartuid':'419144347374','recid':'1928468643','size':100,'slice':page,'getparts':'true','getoptions':'true','c':time.time_ns()},timeout=45)
+              r.raise_for_status();data=r.json();found.update({str(x['uid']):x for x in data.get('products',[])})
+              nxt=data.get('nextslice')
+              if not nxt:break
+              assert page<int(nxt)<=20;page=int(nxt)
+          def gallery(p):
+              g=p.get('gallery') or []
+              return json.loads(g) if isinstance(g,str) else g
+          checks=[]
+          for item in j['products']:
+              p=found[str(item['uid'])];wanted=item['request'];g=gallery(p)
+              flags={'gallery_matches':g==json.loads(wanted['gallery']),
+                'price_preserved':Decimal(str(p['price']))==Decimal(wanted['price']),
+                'quantity_preserved':Decimal(str(p['quantity']))==Decimal(wanted['quantity']),
+                'title_preserved':p['title']==wanted['title'],
+                'text_preserved':p['text']==wanted['text'],
+                'cover_preserved':g[0]==json.loads(item['before']['gallery'])[0],
+                'video_preserved':[x for x in g if x.get('video')]==[x for x in json.loads(item['before']['gallery']) if x.get('video')],
+                'review_at_end':'06_reviews_blurred.png' in g[-1].get('img','')}
+              checks.append({'uid':item['uid'],'sku':item['sku'],'photos':sum(bool(x.get('img')) and not x.get('video') for x in g),'videos':sum(bool(x.get('video')) for x in g),'checks':flags,'verified':all(flags.values())})
+          all_galleries=all(gallery(found[str(x['uid'])])==x['gallery'] for x in audit['products'])
+          asset_checks={}
+          for key,asset in j['assets'].items():
+              r=requests.get(asset['url'],timeout=25);asset_checks[key]={'http_status':r.status_code,'bytes':len(r.content)}
+          verified=len(checks)==7 and all(x['verified'] for x in checks) and all_galleries and all(x['http_status']==200 for x in asset_checks.values())
+          result={'status':'public_verified' if verified else 'requires_review','checked_utc':datetime.now(timezone.utc).isoformat(),'product_checks':checks,'all_audited_galleries_match':all_galleries,'asset_checks':asset_checks}
+          j['status']=result['status'];j['public_verification']=result;j['finished_utc']=result['checked_utc']
+          audit['status']=result['status'];audit['checked_utc']=result['checked_utc'];audit['public_verification']=result
+          jp.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
+          ap.write_text(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps(result,ensure_ascii=False))
+          assert verified,'Public verification mismatch; inspect, do not repeat gallery writes'
+          PY
+      - name: Save public verification
+        if: always()
+        run: bash .github/scripts/save_data.sh data/tilda_dq200_gallery_expansion_20261207.json data/tilda_advertised_photo_audit_20261207.json
