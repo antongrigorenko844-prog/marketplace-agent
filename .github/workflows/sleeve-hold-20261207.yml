@@ -1,0 +1,150 @@
+name: LEOPARTS owner sleeve stock withdrawal 20261207
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sleeve-hold-20261207.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  exact-hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements.txt
+      - name: Zero only verified sleeve offers, no pricing or order mutations
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          OZON_WAREHOUSE_ID: ${{ secrets.OZON_WAREHOUSE_ID }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          WB_WAREHOUSE_ID: ${{ secrets.WB_WAREHOUSE_ID }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python -u - <<'PY'
+          import os,json,time
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from sales_availability import PAUSED_OFFER_IDS,quantity_for_sale
+          target={'0am325025D','vtulki-shtokov-2sht','0am325025u','0am325025z','0am325091e-set','0am325091f-set'}
+          wanted={s.casefold() for s in target}
+          assert target <= PAUSED_OFFER_IDS and all(quantity_for_sale(s,9)==0 for s in target)
+          R={'started_utc':datetime.now(timezone.utc).isoformat(),'scope':sorted(target),'order_mutations':0,'price_mutations':0,'channels':{}}
+          def save():
+              Path('data/sleeve_hold_20261207.json').write_text(json.dumps(R,ensure_ascii=False,indent=2)+'\n')
+          def channel(name,fn):
+              d={};R['channels'][name]=d
+              try:fn(d)
+              except Exception as e:d.update(status='unverified_error',error_type=type(e).__name__)
+              save()
+              print(name,json.dumps(d,ensure_ascii=False),flush=True)
+          def ozon(d):
+              import ozon_client as oz
+              ids=sorted({str(x['offer_id']) for x in oz.list_products() if str(x.get('offer_id','')).casefold() in wanted})
+              d['matched']=ids
+              if not ids: d['status']='no_matching_offers';return
+              before=oz.get_stocks(ids)
+              d['before']={x['offer_id']:x.get('stocks',[]) for x in before if x.get('offer_id') in ids}
+              def free(rows):
+                  return sum(max(0,int(x.get('present') or 0)-int(x.get('reserved') or 0)) for x in rows)
+              wid=int(os.environ['OZON_WAREHOUSE_ID'])
+              # Existing reservations are left untouched. Already-zero free offers need no write.
+              send=[{'offer_id':s,'warehouse_id':wid,'stock':0} for s,rows in d['before'].items() if any(x.get('type')=='fbs' and free([x])>0 for x in rows)]
+              d['write_targets']=[x['offer_id'] for x in send];save()
+              if send:
+                  ack=oz.update_stocks(send,retries=1)
+                  d['ack']=[{'offer_id':x.get('offer_id'),'updated':x.get('updated'),'errors':bool(x.get('errors'))} for x in (ack.get('result') or []) if isinstance(x,dict)]
+                  time.sleep(4)
+              after=oz.get_stocks(ids)
+              d['after']={x['offer_id']:x.get('stocks',[]) for x in after if x.get('offer_id') in ids}
+              d['free_after']={s:free(rows) for s,rows in d['after'].items()}
+              d['status']='verified_zero' if set(d['after'])==set(ids) and all(v==0 for v in d['free_after'].values()) else 'not_verified_zero'
+          def wildberries(d):
+              import wb_client as wb
+              from config import config
+              cards=[c for c in wb.list_cards() if str(c.get('vendorCode','')).casefold() in wanted]
+              sizes={}
+              for c in cards:
+                  for z in c.get('sizes') or []:
+                      cid=z.get('chrtID') or z.get('chrtId')
+                      if cid:
+                          sizes[int(cid)]={'vendor':c['vendorCode'],'nmID':c.get('nmID'),'barcodes':[str(v) for v in z.get('skus') or []]}
+              d['matched']=[{'vendor':v['vendor'],'nmID':v['nmID'],'chrtId':k} for k,v in sizes.items()]
+              if not sizes:d['status']='no_matching_sizes';return
+              wid=str(os.environ['WB_WAREHOUSE_ID'])
+              path='/api/v3/stocks/'+wid
+              def read():
+                  x=wb._request('POST',config.wb_marketplace_base,path,{'chrtIds':list(sizes)},retries=1)
+                  return {int(v.get('chrtId') or v.get('chrtID') or 0):v.get('amount') for v in x.get('stocks',[])}
+              before=read();d['before']=before
+              ids=[i for i in sizes if before.get(i)!=0]
+              d['write_targets']=ids;save()
+              if ids:
+                  wb._request('PUT',config.wb_marketplace_base,path,{'stocks':[{'chrtId':i,'amount':0} for i in ids]},retries=1)
+                  time.sleep(4)
+              after=read();d['after']=after
+              d['status']='verified_zero' if all(after.get(i)==0 for i in sizes) else 'not_verified_zero'
+          def market(d):
+              import yandex_market_client as ym
+              _,campaign=ym._creds()
+              ids=sorted({o['sku'] for o in ym.get_all_offers() if o['sku'].casefold() in wanted and not o['archived']})
+              d['matched']=ids
+              if not ids:d['status']='no_matching_offers';return
+              def read():
+                  code,resp=ym._request('POST',f'/v2/campaigns/{campaign}/offers/stocks',json_body={'offerIds':ids},retries=1)
+                  if code!=200 or resp.get('status')!='OK':raise RuntimeError('stock_read_failed')
+                  out={}
+                  for w in (resp.get('result') or {}).get('warehouses',[]):
+                      for o in w.get('offers',[]):
+                          if o.get('offerId') in ids:out.setdefault(o['offerId'],[]).extend(o.get('stocks') or [])
+                  return out
+              before=read();d['before']=before
+              send={s:0 for s in ids if not before.get(s) or any(v.get('count')!=0 for v in before[s])}
+              d['write_targets']=list(send);save()
+              if send:
+                  ok,failed=ym.update_stocks(send,single_attempt=True)
+                  d['accepted_count']=ok;d['failed_ids']=list(failed)
+                  time.sleep(4)
+              after=read();d['after']=after
+              d['status']='verified_zero' if all(after.get(s) and all(v.get('count')==0 for v in after[s]) for s in ids) else 'not_verified_zero'
+          def avito(d):
+              import avito_client as av
+              account=av._request('GET','/core/v1/accounts/self')['id']
+              ids=[4125069388,4220729305,4445230063,8276593810,8345137262,8349295933,8349497611,8415982473,8424998901]
+              d['listings']={}
+              for i in ids:
+                  z={};d['listings'][str(i)]=z
+                  try:
+                      detail=av._request('GET',f'/core/v1/accounts/{account}/items/{i}/')
+                      z['listing_status']=detail.get('status')
+                      if z['listing_status']!='active':continue
+                      def read():
+                          response=av._request('POST','/stock-management/1/info',json={'item_ids':[i],'strong_consistency':True})
+                          rows=response.get('stocks',[])
+                          if len(rows)!=1 or rows[0].get('item_id')!=i:raise RuntimeError('stock_identity')
+                          return rows[0]
+                      before=read();z['before']=before
+                      if before.get('quantity')!=0 or before.get('is_unlimited'):
+                          receipt=av._request('PUT','/stock-management/1/stocks',json={'stocks':[{'item_id':i,'quantity':0}]})
+                          z['receipt']=receipt.get('stocks',[])
+                      after=read();z['after']=after
+                      z['verified_zero']=after.get('quantity')==0 and after.get('is_out_of_stock') is True and not after.get('is_unlimited')
+                  except Exception as e:z['error_type']=type(e).__name__
+              d['all_inactive']=all(v.get('listing_status') in ('old','closed','archived','removed','inactive') for v in d['listings'].values())
+              d['status']='all_inactive' if d['all_inactive'] else 'active_listing_closure_not_confirmed'
+          for name,fn in [('ozon',ozon),('wb',wildberries),('yandex_market',market),('avito',avito)]:
+              channel(name,fn)
+          R['channels']['tilda']={'status':'outgoing_stock_hold_applied_live_not_verified'}
+          R['channels']['drom']={'status':'no_direct_channel_write_verified'}
+          R['finished_utc']=datetime.now(timezone.utc).isoformat()
+          save()
+          PY
+      - name: Persist exact readback report
+        if: always()
+        run: bash .github/scripts/save_data.sh data/sleeve_hold_20261207.json
