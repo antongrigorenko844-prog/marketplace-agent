@@ -2,9 +2,9 @@
   "sku": "0AM927769K",
   "uid": "234667588903",
   "external_id": "0AM927769K",
-  "status": "confirmed_wrong_cover_editor_replacement_prepared",
-  "site_writes": 0,
-  "mode": "Replace cover and matching video preview in existing-product editor; do not append CommerceML images",
+  "status": "published_verified",
+  "site_writes": 1,
+  "mode": "Official Tilda MCP: replace existing cover and matching video preview",
   "diagnosis": "Live primary image is a 542x723 cropped multi-card collage showing mechatronics instead of the standalone K board cover. Image URL is healthy HTTP 200; incorrect image bytes are the issue.",
   "checked_at_utc": "2026-12-06T04:09:39.360318+00:00",
   "correct_cover": {
@@ -33,7 +33,7 @@
   ],
   "desired_gallery_raw": [
     {
-      "img": "https://ir-20.ozone.ru/s3/multimedia-1-a/21942824050.jpg"
+      "img": "https://static.tildacdn.com/tila6264-3738-4439-b732-366630643962/0AM927769K-owner-gra.jpg"
     },
     {
       "img": "https://static.tildacdn.com/stor3163-6161-4964-a535-393764393432/26ab17341977566b878f08d9027b6e89.png"
@@ -43,7 +43,7 @@
     },
     {
       "alt": "Видеообзор электронной платы DSG7 DQ200",
-      "img": "https://ir-20.ozone.ru/s3/multimedia-1-a/21942824050.jpg",
+      "img": "https://static.tildacdn.com/tila6264-3738-4439-b732-366630643962/0AM927769K-owner-gra.jpg",
       "video": "https://v-1.ozone.ru/vod/video-73/01M60SXZSN6C0R9Z6AMCJW40BN/asset_3_h264.mp4",
       "vtype": "mp4"
     }
@@ -60,7 +60,7 @@
   ],
   "desired_edition_cover": {
     "uid": "234667588903",
-    "img": "https://ir-20.ozone.ru/s3/multimedia-1-a/21942824050.jpg"
+    "img": "https://static.tildacdn.com/tila6264-3738-4439-b732-366630643962/0AM927769K-owner-gra.jpg"
   },
   "preserve_video": true,
   "preserve_other_gallery_slots": true,
@@ -75,5 +75,7 @@
   ],
   "price_observed": 39500,
   "stock_observed": "4",
-  "publication_blocker": "Current connected CommerceML image path may append images. Authenticated Tilda catalog editor is needed to replace first photo safely while keeping video."
+  "applied_at_utc": "2026-12-07T09:33:19.953939+00:00",
+  "applied_cover_url": "https://static.tildacdn.com/tila6264-3738-4439-b732-366630643962/0AM927769K-owner-gra.jpg",
+  "verification_receipt": "data/tilda_board_k_cover_fix_20261207.json"
 }
