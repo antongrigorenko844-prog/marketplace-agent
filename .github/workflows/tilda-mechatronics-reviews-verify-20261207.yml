@@ -1,0 +1,71 @@
+name: Verify published Tilda mechatronic reviews READONLY
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tilda-mechatronics-reviews-verify-20261207.yml']
+permissions: {contents: write}
+concurrency: {group: tilda-with-board-copy-read, cancel-in-progress: false}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow
+      - name: Verify the public product galleries and unchanged original review pixels
+        run: |
+          python - <<'PY'
+          import json,time,hashlib,io
+          from pathlib import Path
+          from datetime import datetime,timezone
+          from decimal import Decimal
+          import requests
+          from PIL import Image
+          ROOT=Path('data/tilda_mechatronics_reviews_20261207')
+          j=json.loads((ROOT/'application.json').read_text())
+          assert j['status']=='admin_verified_all_nine'
+          found={};page=1
+          while True:
+              r=requests.get('https://store.tildaapi.com/api/getproductslist/',params={'storepartuid':'419144347374','recid':'1928468643','size':100,'slice':page,'getparts':'true','getoptions':'true','c':time.time_ns()},timeout=45)
+              r.raise_for_status();data=r.json()
+              found.update({str(p['uid']):p for p in data.get('products',[])})
+              nxt=data.get('nextslice')
+              if not nxt:break
+              assert page<int(nxt)<=20
+              page=int(nxt)
+          checks=[]
+          for item in j['products']:
+              actual=found.get(str(item['uid']))
+              wanted=item['request']
+              if not actual:
+                  checks.append({'uid':item['uid'],'sku':item['sku'],'verified':False,'error':'not_in_public_catalog'})
+                  continue
+              g=actual.get('gallery') or []
+              if isinstance(g,str):g=json.loads(g)
+              flags={'gallery_matches':g==json.loads(wanted['gallery']),
+                'source_caption_visible':'На изображении с отзывами' in (actual.get('text') or '') and 'DSG7 DQ200 на Ozon' in (actual.get('text') or ''),
+                'price_preserved':Decimal(str(actual['price']))==Decimal(wanted['price']),
+                'quantity_preserved':Decimal(str(actual['quantity']))==Decimal(wanted['quantity']),
+                'title_preserved':actual['title']==wanted['title']}
+              checks.append({'uid':item['uid'],'sku':item['sku'],'url':actual.get('url'),'gallery_count':len(g),'checks':flags,'verified':all(flags.values())})
+          r=requests.get(j['review_url'],timeout=30);r.raise_for_status()
+          im=Image.open(io.BytesIO(r.content));im.load()
+          original=Image.open('assets/product-intake-v2/bridge/avito-dq200-20261126/06_reviews_blurred.png');original.load()
+          image_check={'http_status':r.status_code,'bytes':len(r.content),'sha256':hashlib.sha256(r.content).hexdigest(),'size':list(im.size),'original_pixels_preserved':im.size==original.size and im.convert('RGBA').tobytes()==original.convert('RGBA').tobytes()}
+          verified=len(checks)==9 and all(x['verified'] for x in checks) and image_check['original_pixels_preserved']
+          out={'status':'public_verified_all_nine' if verified else 'public_verification_requires_review','checked_utc':datetime.now(timezone.utc).isoformat(),'site_writes':0,'checks':checks,'review_image':image_check}
+          (ROOT/'public_verification.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+          if verified:
+              j['status']='published_verified_all_nine'
+              j['public_verification']=out
+              j['finished_utc']=out['checked_utc']
+              (ROOT/'application.json').write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps(out,ensure_ascii=False))
+          assert verified,'Public verification failed; inspect snapshot, do not repeat mutations'
+          PY
+      - name: Save public verification
+        if: always()
+        run: bash .github/scripts/save_data.sh data/tilda_mechatronics_reviews_20261207/application.json data/tilda_mechatronics_reviews_20261207/public_verification.json
