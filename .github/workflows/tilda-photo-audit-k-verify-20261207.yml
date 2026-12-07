@@ -1,0 +1,69 @@
+name: Verify DQ200 website photo counts and repaired K cover READONLY
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tilda-photo-audit-k-verify-20261207.yml']
+permissions: {contents: write}
+concurrency: {group: tilda-with-board-copy-read, cancel-in-progress: false}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow
+      - name: Verify public galleries, counts and K cover without site writes
+        run: |
+          python - <<'PY'
+          import json,time,io,hashlib
+          from pathlib import Path
+          from datetime import datetime,timezone
+          import requests
+          from PIL import Image,ImageOps,ImageDraw
+          audit_path=Path('data/tilda_advertised_photo_audit_20261207.json')
+          k_path=Path('data/tilda_board_k_cover_fix_20261207.json')
+          audit=json.loads(audit_path.read_text());j=json.loads(k_path.read_text())
+          found={};page=1
+          while True:
+              r=requests.get('https://store.tildaapi.com/api/getproductslist/',params={'storepartuid':'419144347374','recid':'1928468643','size':100,'slice':page,'getparts':'true','getoptions':'true','c':time.time_ns()},timeout=45)
+              r.raise_for_status();data=r.json();found.update({str(x['uid']):x for x in data.get('products',[])})
+              nxt=data.get('nextslice')
+              if not nxt:break
+              assert page<int(nxt)<=20;page=int(nxt)
+          checks=[]
+          for x in audit['products']:
+              p=found[str(x['uid'])];g=p.get('gallery') or []
+              if isinstance(g,str):g=json.loads(g)
+              checks.append({'uid':x['uid'],'sku':x['sku'],'photos':sum(bool(v.get('img')) and not v.get('video') for v in g),'videos':sum(bool(v.get('video')) for v in g),'gallery_matches':g==x['gallery']})
+          k=found[str(j['productuid'])];g=k.get('gallery') or []
+          if isinstance(g,str):g=json.loads(g)
+          before=j['before']
+          flags={'gallery_correct':g==j['desired_gallery'],
+            'price_unchanged':k['price']==before['price'],'quantity_unchanged':k['quantity']==before['quantity'],
+            'title_unchanged':k['title']==before['title'],'text_unchanged':k['text']==before['text'],
+            'video_unchanged':[x.get('video') for x in g if x.get('video')]==[x.get('video') for x in json.loads(before['gallery']) if x.get('video')]}
+          r=requests.get(j['new_image_url'],timeout=25);r.raise_for_status()
+          im=Image.open(io.BytesIO(r.content));im.load()
+          flags['correct_cover_dimensions']=list(im.size)==[1254,1254]
+          sheet=Image.new('RGB',(780,440),'white');draw=ImageDraw.Draw(sheet)
+          for col,(label,url) in enumerate([('Before',json.loads(before['gallery'])[0]['img']),('Correct cover',j['new_image_url'])]):
+              resp=requests.get(url,timeout=20);resp.raise_for_status()
+              pic=Image.open(io.BytesIO(resp.content)).convert('RGB')
+              thumb=ImageOps.contain(pic,(370,390));sheet.paste(thumb,(col*390+(390-thumb.width)//2,35+(390-thumb.height)//2))
+              draw.text((col*390+10,10),label,fill='black')
+          sheet.save('data/tilda_board_k_cover_fix_20261207_visual.jpg',quality=90)
+          verified=all(x['gallery_matches'] for x in checks) and all(flags.values())
+          result={'status':'public_verified' if verified else 'requires_review','checked_utc':datetime.now(timezone.utc).isoformat(),'product_checks':checks,'k_checks':flags,'image':{'url':j['new_image_url'],'http_status':r.status_code,'bytes':len(r.content),'size':list(im.size),'sha256':hashlib.sha256(r.content).hexdigest()}}
+          audit['status']=result['status'];audit['public_verification']=result
+          j['status']=result['status'];j['public_verification']=result;j['finished_utc']=result['checked_utc']
+          audit_path.write_text(json.dumps(audit,ensure_ascii=False,indent=2)+'\n')
+          k_path.write_text(json.dumps(j,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps(result,ensure_ascii=False))
+          assert verified,'Public verification mismatch'
+          PY
+      - name: Save verification and before-after comparison
+        if: always()
+        run: bash .github/scripts/save_data.sh data/tilda_advertised_photo_audit_20261207.json data/tilda_board_k_cover_fix_20261207.json data/tilda_board_k_cover_fix_20261207_visual.jpg
