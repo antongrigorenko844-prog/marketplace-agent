@@ -1,0 +1,116 @@
+name: Prepare existing Avito reviews for Tilda mechatronics READONLY
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tilda-mechatronics-reviews-plan-20261207.yml']
+permissions: {contents: write}
+concurrency: {group: tilda-with-board-copy-read, cancel-in-progress: false}
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow
+      - name: Read public galleries and prepare additive review image plan without site credentials
+        run: |
+          cat > /tmp/tilda_reviews_plan.py <<'PY'
+          import json,time,re,io,hashlib,copy,concurrent.futures
+          from pathlib import Path
+          from datetime import datetime,timezone
+          import requests
+          from PIL import Image,ImageOps,ImageDraw
+          ROOT=Path('data/tilda_mechatronics_reviews_20261207')
+          ROOT.mkdir(exist_ok=True)
+          SOURCE=Path('assets/product-intake-v2/bridge/avito-dq200-20261126/06_reviews_blurred.png')
+          source_bytes=SOURCE.read_bytes()
+          assert hashlib.sha256(source_bytes).hexdigest()=='578322477df73a581ec7c7f3773389ea296cd89147427fcdc50daeec5cbc6f64'
+          review_url='https://raw.githubusercontent.com/antongrigorenko844-prog/marketplace-agent/main/assets/product-intake-v2/bridge/avito-dq200-20261126/06_reviews_blurred.png'
+          caption='Сокращённые отзывы покупателей мехатроников DQ200 на Ozon'
+          all_products={};page=1
+          while True:
+              r=requests.get('https://store.tildaapi.com/api/getproductslist/',params={'storepartuid':'419144347374','recid':'1928468643','size':100,'slice':page,'getparts':'true','getoptions':'true','c':time.time_ns()},timeout=45)
+              r.raise_for_status();data=r.json()
+              assert isinstance(data.get('products'),list),'Invalid public catalog response'
+              for p in data['products']:
+                  uid=str(p['uid'])
+                  assert uid not in all_products,'Duplicate product UID'
+                  all_products[uid]=p
+              nxt=data.get('nextslice')
+              if not nxt:break
+              assert page<int(nxt)<=20,'Invalid pagination'
+              page=int(nxt)
+          mechanics=[p for p in all_products.values() if re.match(r'^\s*мехатроник(?:\s|$)',str(p.get('title') or ''),re.I)]
+          assert mechanics,'No complete mechatronic products found'
+          def gallery(p):
+              g=p.get('gallery') or []
+              if isinstance(g,str):g=json.loads(g)
+              assert isinstance(g,list),'Invalid gallery'
+              return [x if isinstance(x,dict) else {'img':x} for x in g]
+          def dhash(im):
+              im=im.convert('L').resize((17,16))
+              px=list(im.getdata())
+              return [px[y*17+x]>px[y*17+x+1] for y in range(16) for x in range(16)]
+          original=Image.open(io.BytesIO(source_bytes));original.load()
+          original_hash=dhash(original)
+          probes=[(str(p['uid']),p.get('sku'),n,x['img']) for p in mechanics for n,x in enumerate(gallery(p)) if x.get('img')]
+          def inspect(item):
+              uid,sku,n,url=item
+              row={'uid':uid,'sku':sku,'index':n,'url':url}
+              try:
+                  r=requests.get(url,timeout=18)
+                  row['http_status']=r.status_code;r.raise_for_status()
+                  assert len(r.content)<15000000,'Oversize image'
+                  im=Image.open(io.BytesIO(r.content));im.load()
+                  h=dhash(im)
+                  distance=sum(a!=b for a,b in zip(original_hash,h))
+                  row.update(size=list(im.size),sha256=hashlib.sha256(r.content).hexdigest(),review_dhash_distance=distance,
+                    possible_same_review=(abs(im.width/im.height-original.width/original.height)<0.1 and distance<=22))
+                  thumb=ImageOps.contain(im.convert('RGB'),(250,215))
+                  return row,thumb
+              except Exception as e:
+                  row['error_type']=type(e).__name__
+                  return row,None
+          checked=list(concurrent.futures.ThreadPoolExecutor(max_workers=6).map(inspect,probes))
+          tiles=[]
+          for row,thumb in checked:
+              tile=Image.new('RGB',(270,265),'white');draw=ImageDraw.Draw(tile)
+              draw.text((7,5),str(row['sku'])+' #'+str(row['index']+1),fill='black')
+              if thumb:tile.paste(thumb,((270-thumb.width)//2,30+(215-thumb.height)//2))
+              draw.text((7,246),'Review distance '+str(row.get('review_dhash_distance','?')),fill='black')
+              tiles.append(tile)
+          if tiles:
+              sheet=Image.new('RGB',(270*5,265*((len(tiles)+4)//5)),(230,230,230))
+              for n,tile in enumerate(tiles):sheet.paste(tile,((n%5)*270,(n//5)*265))
+              sheet.save(ROOT/'existing_galleries.jpg',quality=82)
+          patches=[]
+          for p in mechanics:
+              uid=str(p['uid']);g=gallery(p)
+              is_dq200=bool(re.search(r'dq\s*200|0am|0cw',str(p.get('title') or ''),re.I))
+              checks=[x for x,_ in checked if x['uid']==uid]
+              possible=[x for x in checks if x.get('possible_same_review')]
+              after=copy.deepcopy(g)
+              if is_dq200 and not possible:after.append({'img':review_url,'alt':caption})
+              patches.append({'uid':uid,'sku':p.get('sku'),'externalid':p.get('externalid'),'title':p.get('title'),'url':p.get('url'),
+                'family':'DQ200' if is_dq200 else 'other_requires_matching_review',
+                'action':'review_possible_duplicate' if possible else ('append_one_review_image' if is_dq200 else 'needs_review_for_this_transmission'),
+                'baseline':{k:p.get(k) for k in ('price','quantity','title','descr','text','editions','gallery')},
+                'before_gallery_raw':g,'desired_gallery_raw':after,'possible_existing_review':possible})
+          report={'status':'prepared_not_published','site_writes':0,'read_at_utc':datetime.now(timezone.utc).isoformat(),
+            'source':'public Tilda catalog; existing owner-provided Avito review image',
+            'review':{'repository_path':str(SOURCE),'sha256':hashlib.sha256(source_bytes).hexdigest(),'size':list(original.size),'url':review_url,'caption':caption},
+            'catalog_products':len(all_products),'complete_mechatronics_count':len(mechanics),'products':patches,
+            'photo_checks':[x for x,_ in checked],
+            'preserve_fields':['prices','quantities','titles','descriptions','existing gallery order','cover photographs','video URLs','other products'],
+            'publication_blocker':'Tilda MCP/catalog editing connection not yet available. No CommerceML photo mutation attempted.'}
+          (ROOT/'plan.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+          print(json.dumps({'status':report['status'],'catalog_products':len(all_products),'mechatronics_count':len(mechanics),
+           'products':[{'sku':p['sku'],'uid':p['uid'],'family':p['family'],'images_before':len(p['before_gallery_raw']),'action':p['action']} for p in patches]},ensure_ascii=False))
+          PY
+          python -m py_compile /tmp/tilda_reviews_plan.py
+          python -u /tmp/tilda_reviews_plan.py
+      - name: Save review placement plan and current gallery contact sheet
+        run: bash .github/scripts/save_data.sh data/tilda_mechatronics_reviews_20261207
