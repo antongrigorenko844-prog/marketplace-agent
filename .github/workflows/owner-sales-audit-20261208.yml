@@ -1,0 +1,448 @@
+name: LEOPARTS owner Direct Ozon Avito read-only audit 20261208
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/owner-sales-audit-20261208.yml']
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: LIVE READ ONLY Yandex Direct campaign, queries, targeting, protected phrases
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: |
+          python - <<'PY'
+          import os,json,re,sys,time,collections,decimal,hashlib
+          from datetime import datetime,timedelta,timezone
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          sys.path.insert(0,'.github/scripts')
+          import direct_preflight_20261120 as api
+          import direct_performance_deep_20261125 as deep
+          CID=716316525
+          OUT=Path('data/direct_semantics_20261208_live.json')
+          today=datetime.now(ZoneInfo('Europe/Moscow')).date()
+          start=today-timedelta(days=6)
+          api.ALLOWED=('campaigns','adgroups','keywords','ads','reports')
+          deep.CID=CID
+          doc={'campaign_id':CID,'mode':'read_only','mutations':0,'checked_utc':datetime.now(timezone.utc).isoformat(),
+               'dates_msk':{'from':start.isoformat(),'to':today.isoformat(),'incomplete_today':True},
+               'sections':{},'errors':{}}
+          def save():
+            OUT.write_text(json.dumps(doc,ensure_ascii=False,indent=2,default=str)+'\n')
+            print('DIRECT_SEMANTIC_AUDIT',json.dumps({'status':doc.get('status'),'sections':list(doc['sections']),'errors':doc['errors']},ensure_ascii=False)[:1600],flush=True)
+          def section(key,run):
+            try:doc['sections'][key]={'status':'ok','result':run()}
+            except Exception as e:doc['errors'][key]=api.scrub(e);doc['sections'][key]={'status':'error','error':api.scrub(e)}
+            save()
+          def num(x):
+            if x in (None,'','--','-'):return 0.
+            try:return float(str(x).replace(',','.'))
+            except ValueError:return 0.
+          def tokens(text):
+            return re.findall(r'[a-zа-яё0-9]+',re.sub(r'[+"!\[\](){}]',' ',str(text).lower()))
+          def simple_overlap(neg,search):
+            # Approximation only. Real Direct operators/morphology/lemmas differ.
+            n=tokens(neg);q=tokens(search)
+            if not n:return False
+            count=collections.Counter(q)
+            if any(count[t]<c for t,c in collections.Counter(n).items()):return False
+            # for exact quoted negatives, token count must match
+            return not ('"' in neg and len(q)!=len(n))
+          camp=None;groups=[];keywords=[];ads=[]
+          def campaign():
+            global camp
+            camp=api.campaign()
+            ns=(camp.get('NegativeKeywords') or {}).get('Items') or []
+            return {'id':camp.get('Id'),'name':camp.get('Name'),'state':camp.get('State'),
+                    'status':camp.get('Status'),'type':camp.get('Type'),
+                    'campaign_negatives':ns,'campaign_negatives_count':len(ns),'campaign_negatives_sha256':hashlib.sha256(json.dumps(ns,ensure_ascii=False).encode()).hexdigest(),
+                    'campaign_negatives_char_length':len(''.join(ns)),
+                    'latest_three_present':{t:t in ns for t in ['"куплю платы"','"клонирование платы 0am"','"шкода йети мехатроник что это"']},
+                    'hydro_negative_rows':[x for x in ns if re.search(r'гидроаккумулятор|гидроплит|аккумулятор давления',x,re.I)],
+                    'service_rules_sample':[x for x in ns if re.search(r'ремонт мехатроник|диагностика мехатроник|клон|прошив',x,re.I)][:30],
+                    'dangerously_generic_unquoted':[x for x in ns if not x.startswith('"') and (len(tokens(x))<=1 or x in ('плата','мехатроник','купить','соленоид','гидроблок','запчасти','гидроаккумулятор'))][:45],
+                    'original_2dec_negative_mutation_diff':0}
+          section('campaign',campaign)
+          def inv():
+            nonlocal_dummy=None
+            global groups,keywords,ads
+            groups=api.groups()
+            keywords=api.keywords()
+            ads=api.get('ads',{'SelectionCriteria':{'CampaignIds':[CID]},
+                 'FieldNames':['Id','CampaignId','AdGroupId','Type','State','Status'],
+                 'Page':{'Limit':1000}},'Ads')
+            by_group=collections.defaultdict(list)
+            for x in keywords:by_group[x.get('AdGroupId')].append(x)
+            adg=collections.defaultdict(list)
+            for x in ads:adg[x.get('AdGroupId')].append(x)
+            out=[]
+            for g in groups:
+              neg=(g.get('NegativeKeywords') or {}).get('Items') or []
+              ks=by_group[g['Id']]
+              out.append({'group_id':g['Id'],'group_name':g['Name'],'group_status':g.get('Status'),
+                 'negative_count':len(neg),'group_negatives':neg,'manual_keys':sum(k.get('Keyword')!='---autotargeting' for k in ks),
+                 'autotargeting':sum(k.get('Keyword')=='---autotargeting' for k in ks),
+                 'ads':len(adg[g['Id']]),'active_ads':sum(x.get('State')=='ON' for x in adg[g['Id']]),
+                 'keys_with_inline_minus':[{'id':k['Id'],'keyword':k['Keyword']} for k in ks if ' -' in k.get('Keyword','')][:12],
+                 'sample_keywords':[{'id':k['Id'],'keyword':k['Keyword'],'state':k.get('State'),'serving':k.get('ServingStatus')} for k in ks if k.get('Keyword')!='---autotargeting'][:10]})
+            return {'groups':out,'manual_keywords':[{'id':k['Id'],'group_id':k['AdGroupId'],'keyword':k['Keyword'],'state':k.get('State'),'serving':k.get('ServingStatus')} for k in keywords if k.get('Keyword')!='---autotargeting'],'manual_keyword_count':sum(x.get('Keyword')!='---autotargeting' for x in keywords),
+                    'autotargeting_condition_count':sum(x.get('Keyword')=='---autotargeting' for x in keywords),
+                    'keywords_total':len(keywords),'ads_total':len(ads),
+                    'all_inline_minus':[{'id':k['Id'],'group_id':k['AdGroupId'],'keyword':k['Keyword']} for k in keywords if ' -' in k.get('Keyword','')][:60]}
+          section('inventory',inv)
+          def reports():
+            queried=[];chunks=[];errs=[]
+            for lo,hi in [(start,today-timedelta(days=3)),(today-timedelta(days=2),today)]:
+              if lo>hi:continue
+              try:
+                r=deep.report(lo,hi,'SEARCH_QUERY_PERFORMANCE_REPORT',
+                  ['Date','CampaignId','AdGroupId','Query','CriterionType','MatchedKeyword','Impressions','Clicks','Cost','Conversions'],
+                  'semantics-'+lo.isoformat())
+                queried.extend(r)
+                chunks.append({'from':lo.isoformat(),'to':hi.isoformat(),'rows':len(r)})
+              except Exception as ex:errs.append({'from':lo.isoformat(),'to':hi.isoformat(),'error':api.scrub(ex)})
+            groups_byid={g.get('Id'):g.get('Name') for g in groups}
+            paid=[q for q in queried if num(q.get('Cost'))>0 or num(q.get('Clicks'))>0]
+            overall=lambda arr:{'cost_rub':round(sum(num(x.get('Cost')) for x in arr),2),
+                                'clicks':int(sum(num(x.get('Clicks')) for x in arr)),
+                                'impressions':int(sum(num(x.get('Impressions')) for x in arr)),
+                                'conversions_reported':round(sum(num(x.get('Conversions')) for x in arr),2)}
+            buckets=collections.defaultdict(list)
+            for x in paid:buckets[(x.get('Query'),x.get('AdGroupId'),x.get('CriterionType'))].append(x)
+            ranked=[]
+            for (q,g,c),items in buckets.items():
+                ranked.append({'query':q,'group_id':g,'group':groups_byid.get(int(g)) if str(g).isdigit() else None,
+                               'criterion_type':c,'matched_keywords':list(dict.fromkeys(x.get('MatchedKeyword') for x in items)),
+                               'dates':sorted({x.get('Date') for x in items}),**overall(items)})
+            ranked.sort(key=lambda x:(-x['cost_rub'],-x['clicks'],x['query']))
+            byday={}
+            for date in sorted({x['Date'] for x in queried}):byday[date]=overall([x for x in paid if x['Date']==date])
+            bycrit={}
+            for typ in sorted({x.get('CriterionType','') for x in paid}):bycrit[typ]=overall([x for x in paid if x.get('CriterionType','')==typ])
+            bygroup={}
+            for g in groups:
+                ss=[x for x in paid if str(x.get('AdGroupId'))==str(g['Id'])]
+                bygroup[str(g['Id'])]={'name':g['Name'],**overall(ss)}
+            never_commercial=re.compile(r'(?:^|\W)(?:форум|скачать|прошивк|мануал|своими руками|видео|обучение|вакансии|работа|как разобрать|сколько масла|замена масла|как снять|как установить|цена ремонта|устройство|схема|болезни|отзывы)(?:\W|$)',re.I)
+            unrelated=re.compile(r'купить машину|дром запчасти|автозапчасти [а-я]+|контрактные запчасти|плата ноутбук|автосалон|коробка [а-я ]*в сборе',re.I)
+            flagged=[{'reason':'informational_or_service','row':x} for x in ranked if never_commercial.search(x['query'])]
+            flagged +=[{'reason':'possible_unrelated','row':x} for x in ranked if unrelated.search(x['query']) and x not in [z['row'] for z in flagged]]
+            flagged.sort(key=lambda x:-x['row']['cost_rub'])
+            protected=[
+                'гидроаккумулятор мехатроник дсг7 усиленный',
+                'гидроаккумулятор мехатроник дсг 7 усиленный',
+                'мехатроник dq200 купить','мехатроник dq200 с платой купить','мехатроник dq200 без платы купить',
+                'купить плату мехатроника 0am927769k','купить плату мехатроника 0am927769f',
+                'плата мехатроника dq200 купить','гидроплита мехатроника dq200 купить','шток мехатроника dq200 купить']
+            campneg=(camp.get('NegativeKeywords') or {}).get('Items') or []
+            collisions=[]
+            for q in protected:
+                c=[n for n in campneg if simple_overlap(n,q)]
+                dg=[{'group_id':g['Id'],'group':g['Name'],'negative':n}
+                    for g in groups for n in ((g.get('NegativeKeywords') or {}).get('Items') or []) if simple_overlap(n,q)]
+                collisions.append({'query':q,'campaign_possible_collision':c[:15],
+                      'group_possible_collision':dg[:12],'heuristic_only':True})
+            return {'date_window':{'from':start.isoformat(),'to':today.isoformat()},
+                    'chunks':chunks,'errors':errs,'coverage_complete':not errs,
+                    'rows_total':len(queried),'paid_rows':len(paid),'paid_query_rows':paid,'unique_paid_queries':len({x['Query'] for x in paid}),
+                    'sum_paid':overall(paid),'by_date':byday,'by_targeting':bycrit,'by_group':bygroup,
+                    'most_expensive_queries':ranked,'suspect_paid_queries':flagged[:45],
+                    'protected_query_lexical_screen':collisions,
+                    'note':'Lexical overlap is not exact Yandex Direct matching; negative phrases do not prove blocked impressions.'}
+          section('search_queries',reports)
+          def campaign_daily():
+            r=deep.report(start,today,'CAMPAIGN_PERFORMANCE_REPORT',
+              ['Date','CampaignId','Impressions','Clicks','Cost','Conversions'],'summary')
+            return {'rows':r}
+          section('campaign_day_performance',campaign_daily)
+          doc['status']='complete' if not doc['errors'] else 'partial'
+          doc['finished_utc']=datetime.now(timezone.utc).isoformat()
+          save()
+          PY
+      - name: Persist read-only report
+        if: always()
+        run: |
+          test ! -f data/direct_semantics_20261208_live.json || bash .github/scripts/save_data.sh data/direct_semantics_20261208_live.json
+
+# Owner requested fresh read-only Metrika/Direct semantic review on 2026-12-03. No ad mutations.
+
+# Owner requested read-only semantics recheck 2026-12-03 11:52 Asia/Ho_Chi_Minh; no campaign writes.
+
+# 2026-12-05: owner requested actual live campaign and paid-query review; read only.
+
+# Include live OEM keyword evidence and all paid-query rows for exact review.
+
+# Owner requested current paid-query review and exact remaining exclusions at 2026-12-05T10:15:47.696Z; read only.
+
+# Owner requested a fresh live semantic audit at 2026-12-06T13:34:50.700Z. Read-only; no campaign, keyword or negative changes.
+
+# Owner requested a fresh live semantic audit on 2026-12-07 at 2026-12-07T08:50:48.032Z. Read-only verification after two exact group negatives; no Direct writes.
+
+# 2026-12-07 evening: owner requested fresh read-only semantics audit. No ad changes.
+
+
+  ozon_sales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read Ozon daily analytics and order cohorts without seller writes
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python -u - <<'PY'
+          import os,json,math,time,collections
+          from pathlib import Path
+          from datetime import datetime,date,timedelta,timezone
+          from zoneinfo import ZoneInfo
+          import requests
+          from scripts.ozon_profit_snapshot import ReadOnlyOzonClient,read_pages,validate_finance_records,money,stamp
+          from price_audit import comm_sign_fix
+          msk=ZoneInfo('Europe/Moscow')
+          end=datetime.now(msk).date()-timedelta(days=1)
+          first=end-timedelta(days=59)
+          out=Path('data/ozon_sales_windows_20261208.json')
+          J={'checked_utc':stamp(),'mode':'read_only','seller_writes':0,'start':str(first),'end':str(end),'sections':{},'errors':{}}
+          def save():out.write_text(json.dumps(J,ensure_ascii=False,indent=2)+'\n')
+          def sec(k,fn):
+              try:J['sections'][k]={'status':'ok','result':fn()}
+              except Exception as e:J['sections'][k]={'status':'error','error_type':type(e).__name__,'safe_error':str(e)[:160] if isinstance(e,ValueError) else 'read failed'}
+              save();print(k,J['sections'][k]['status'],flush=True)
+          headers={'Client-Id':os.environ['OZON_CLIENT_ID'],'Api-Key':os.environ['OZON_API_KEY'],'Content-Type':'application/json'}
+          allowed={'/v1/analytics/data','/v4/posting/fbs/list','/v3/posting/fbo/list'}
+          def post(path,body):
+              assert path in allowed
+              for attempt in range(4):
+                  r=requests.post('https://api-seller.ozon.ru'+path,headers=headers,json=body,timeout=35,allow_redirects=False)
+                  if r.status_code==429 or r.status_code>=500:
+                      if attempt==3:raise ValueError(path+' HTTP '+str(r.status_code))
+                      time.sleep(min(62,max(2,int(r.headers.get('Retry-After','0') or '0'),2**attempt)));continue
+                  if not r.ok:raise ValueError(path+' HTTP '+str(r.status_code))
+                  a=r.json()
+                  if not isinstance(a,dict):raise ValueError('response schema')
+                  return a
+              raise ValueError('retry exhausted')
+          def bounds(n,old=False):
+              hi=end-timedelta(days=n if old else 0)
+              return hi-timedelta(days=n-1),hi
+          def windows():
+              return [(str(n)+'d_'+label,*bounds(n,label=='prior')) for n in (30,14,7) for label in ('current','prior')]
+          def number(x):
+              if isinstance(x,dict):x=x.get('amount',x.get('value'))
+              return float(x)
+          def analytics():
+              body={'date_from':str(first),'date_to':str(end),'metrics':['revenue','ordered_units'],'dimension':['day'],'filters':[],'sort':[],'limit':1000,'offset':0}
+              a=post('/v1/analytics/data',body).get('result') or {}
+              rows=a.get('data') or [];days={}
+              for r in rows:
+                  dd=r.get('dimensions') or [];mm=r.get('metrics') or []
+                  if len(dd)!=1 or len(mm)!=2:raise ValueError('analytics dimensions')
+                  day=str(dd[0].get('id') or dd[0].get('name'))[:10]
+                  date.fromisoformat(day)
+                  if day in days:raise ValueError('duplicate analytics date')
+                  days[day]={'revenue':number(mm[0]),'ordered_units':number(mm[1])}
+              missing=[str(first+timedelta(days=i)) for i in range(60) if str(first+timedelta(days=i)) not in days]
+              sums={}
+              for label,lo,hi in windows():
+                  ss=[v for day,v in days.items() if str(lo)<=day<=str(hi)]
+                  sums[label]={'from':str(lo),'to':str(hi),'days_returned':len(ss),'revenue':round(sum(x['revenue'] for x in ss),2),'ordered_units':sum(x['ordered_units'] for x in ss)}
+              return {'metrics':['revenue','ordered_units'],'missing_dates':missing,'rows':len(rows),'daily':days,'windows':sums,'definition':'Ozon analytics ordered revenue and units, not delivered sales or profit'}
+          def posting_rows():
+              rows=[];seen=set();coverage=[];missing=collections.Counter()
+              for scheme,path in [('FBS','/v4/posting/fbs/list'),('FBO','/v3/posting/fbo/list')]:
+                  for offset in (0,30):
+                      lo=first+timedelta(days=offset);hi=lo+timedelta(days=29)
+                      since=datetime.combine(lo,datetime.min.time(),tzinfo=msk).astimezone(timezone.utc).isoformat()
+                      to=(datetime.combine(hi+timedelta(days=1),datetime.min.time(),tzinfo=msk).astimezone(timezone.utc)-timedelta(microseconds=1)).isoformat()
+                      cursor='';used=set();off=0;count=0
+                      fields={'analytics_data':False,'financial_data':False}
+                      if scheme=='FBO':fields['legal_info']=False
+                      for page in range(1,101):
+                          body={'filter':{'since':since,'to':to},'limit':100,'with':fields}
+                          if cursor:body['cursor']=cursor
+                          elif off:body['offset']=off
+                          res=post(path,body);res=res.get('result',res)
+                          if isinstance(res,list):rr=res;more=len(rr)>=100;nxt=''
+                          else:rr=res.get('postings');more=bool(res.get('has_next'));nxt=res.get('cursor') or ''
+                          if not isinstance(rr,list):raise ValueError('posting response schema')
+                          count+=len(rr)
+                          for r in rr:
+                              no=r.get('posting_number')
+                              if not no:missing['posting_number']+=1;continue
+                              key=(scheme,no)
+                              if key in seen:missing['duplicate_postings']+=1;continue
+                              seen.add(key)
+                              raw=(r.get('in_process_at') or r.get('created_at')) if scheme=='FBS' else (r.get('created_at') or r.get('in_process_at'))
+                              if not raw:missing['date']+=1;continue
+                              dt=datetime.fromisoformat(raw.replace('Z','+00:00'));day=dt.astimezone(msk).date()
+                              if not first<=day<=end:missing['outside_window']+=1;continue
+                              items=[]
+                              for x in r.get('products') or []:
+                                  offer=str(x.get('offer_id') or ('sku:'+str(x.get('sku'))))
+                                  try:q=int(x['quantity']);assert q>0
+                                  except Exception:missing['quantity']+=1;continue
+                                  try:price=number(x['price']);assert price>=0 and math.isfinite(price)
+                                  except Exception:price=None
+                                  items.append((offer,q,price))
+                              if not items:missing['no_items']+=1
+                              rows.append({'day':str(day),'scheme':scheme,'status':str(r.get('status') or 'unknown'),'items':items})
+                          if not more:break
+                          if not rr:raise ValueError('empty page with has_next')
+                          if nxt:
+                              if nxt in used:raise ValueError('repeated cursor')
+                              used.add(nxt);cursor=nxt
+                          else:
+                              if cursor:raise ValueError('cursor disappeared')
+                              off+=len(rr)
+                      else:raise ValueError('page limit reached')
+                      coverage.append({'scheme':scheme,'from':str(lo),'to':str(hi),'pages':page,'api_rows':count})
+              return rows,coverage,dict(missing)
+          def orders():
+              rows,coverage,missing=posting_rows()
+              out={};sku_windows={}
+              for label,lo,hi in windows():
+                  g=[r for r in rows if str(lo)<=r['day']<=str(hi)]
+                  totals=collections.Counter();by_scheme=collections.defaultdict(collections.Counter);by_sku=collections.defaultdict(collections.Counter);status=collections.Counter()
+                  for r in g:
+                      totals['postings']+=1
+                      cancelled=r['status'].lower() in ('cancelled','canceled')
+                      delivered=r['status'].lower()=='delivered'
+                      for offer,q,price in r['items']:
+                          for b in (totals,by_scheme[r['scheme']],by_sku[offer]):
+                              b['ordered_units']+=q
+                              b['cancelled_units']+=q*cancelled
+                              b['delivered_units_at_snapshot']+=q*delivered
+                              b['not_cancelled_units']+=q*(not cancelled)
+                              if price is not None:
+                                  b['priced_units']+=q;b['ordered_value']+=price*q;b['not_cancelled_value']+=price*q*(not cancelled)
+                          status[r['status']]+=q
+                  out[label]={'from':str(lo),'to':str(hi),**dict(totals),'by_scheme':{k:dict(v) for k,v in by_scheme.items()},'units_by_status':dict(status)}
+                  sku_windows[label]={k:dict(v) for k,v in by_sku.items()}
+              deltas={}
+              for n in (30,14,7):
+                  a=sku_windows[str(n)+'d_prior'];b=sku_windows[str(n)+'d_current']
+                  dd=[]
+                  for k in a.keys()|b.keys():
+                      v=a.get(k,{});w=b.get(k,{})
+                      dd.append({'offer_id':k,'prior_units':v.get('ordered_units',0),'current_units':w.get('ordered_units',0),'delta_units':w.get('ordered_units',0)-v.get('ordered_units',0),'prior_value':round(v.get('ordered_value',0),2),'current_value':round(w.get('ordered_value',0),2),'delta_value':round(w.get('ordered_value',0)-v.get('ordered_value',0),2)})
+                  deltas[str(n)]={'decline_units':sorted(dd,key=lambda x:x['delta_units'])[:15],'growth_units':sorted(dd,key=lambda x:-x['delta_units'])[:12],'decline_value':sorted(dd,key=lambda x:x['delta_value'])[:12]}
+              return {'definition':'Order creation date MSK; status at snapshot, not calendar-day delivery count. Value from posting item price, not accounting payout.','coverage':coverage,'issues':missing,'windows':out,'sku_deltas':deltas}
+          def finance():
+              client=ReadOnlyOzonClient(os.environ['OZON_CLIENT_ID'],os.environ['OZON_API_KEY'])
+              daily={};fail={}
+              for i in range(60):
+                  day=str(first+timedelta(days=i))
+                  rr,meta=read_pages(client,'/v1/finance/accrual/by-day',{'date':day},keys=('accruals',),limit=None,identity=lambda r:__import__('hashlib').sha256(json.dumps(r,sort_keys=True,ensure_ascii=False).encode()).hexdigest())
+                  if meta['errors']:fail[day]=meta['errors'];continue
+                  try:
+                      validate_finance_records(rr)
+                      net=sales=returns=0.;units=returned=0
+                      for a in rr:
+                          net+=float(money(a.get('total_amount',a.get('amount'))))
+                          if a.get('accrued_category')!='POSTING':continue
+                          for pr in (a.get('posting') or {}).get('products') or []:
+                              cm=pr.get('commission') or {}
+                              q=int(abs(money(pr.get('quantity') or 1)))
+                              if cm.get('sale_amount') is not None:val=float(money(cm['sale_amount']))
+                              elif cm.get('seller_price') is not None:val=float(money(cm['seller_price']))*q
+                              else:continue
+                              if val>0 and comm_sign_fix(cm)<0:val=-val
+                              if val>0:sales+=val;units+=q
+                              elif val<0:returns+=-val;returned+=q
+                      daily[day]={'net_accruals':round(net,2),'sales_accrued':round(sales,2),'returns_value':round(returns,2),'sold_units':units,'returned_units':returned,'operations':len(rr)}
+                  except Exception as ex:fail[day]=[{'code':type(ex).__name__}]
+              results={}
+              for label,lo,hi in windows():
+                  ss=[v for day,v in daily.items() if str(lo)<=day<=str(hi)]
+                  sums={k:round(sum(v[k] for v in ss),2) for k in ('net_accruals','sales_accrued','returns_value','sold_units','returned_units','operations')}
+                  results[label]={'from':str(lo),'to':str(hi),'dates_collected':len(ss),**sums}
+              return {'definition':'Finance accrual calendar dates UTC; net accruals include Ozon debits/credits, not bank payout or net profit. Sale quantities based on recognized posting charges.','failed_dates':fail,'daily':daily,'windows':results}
+          save()
+          sec('analytics',analytics)
+          sec('posting_cohorts',orders)
+          sec('finance_accruals',finance)
+          J['finished_utc']=stamp();save()
+          PY
+      - name: Persist Ozon sales report
+        if: always()
+        run: |
+          test ! -s data/ozon_sales_windows_20261208.json || bash .github/scripts/save_data.sh data/ozon_sales_windows_20261208.json
+  avito_readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt pillow
+      - name: Read last Avito import and gallery links
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python -u - <<'PY'
+          import json,requests
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from scripts import avito_delivery_three_options_20261208 as delivery
+          from scripts import avito_boards_listing_20261127 as boards
+          from scripts import avito_dq200_watermarks_20261126 as books
+          from scripts import avito_designer_galleries_20261205 as safe
+          r=json.loads(Path('data/avito_delivery_three_options_20261208_result.json').read_text())
+          wanted=r['banner']['url'];targets=r['targets']
+          out={'checked_utc':books.p.stamp(),'seller_writes':0,'banner_url':wanted,'expected':len(targets),'public':{},'imports':[],'super':{}}
+          try:
+              for name in delivery.FILES:
+                  _,raw=safe.public_snapshot(name)
+                  for row in delivery.all_rows(raw,name):
+                      for aid,t in targets.items():
+                          if t.get('feed')==name and t.get('feed_id')==row['fid']:
+                              out['public'][aid]={'banner_present':wanted in row['urls'],'photos':len(row['urls'])}
+                      if row['fid'] in ('leoparts-avito-electronic-boards-20261127-01','leoparts-avito-mechatronics-dq200-all-boards-20261130-01'):
+                          out['super'][row['fid']]={'photos':len(row['urls']),'banner_present':wanted in row['urls']}
+          except Exception as e:out['public_error']=type(e).__name__
+          for kind in ('last_successful','current'):
+              try:
+                  head,rows=boards.report_items(kind)
+                  d={'kind':kind,'status':head.get('status'),'upload_id':head.get('upload_id'),'started_at':head.get('started_at'),'finished_at':head.get('finished_at'),'matches':{},'received':{}}
+                  out['imports'].append(d)
+                  for row in rows:
+                      aid=str(row.get('avito_id'))
+                      if aid in targets and row.get('ad_id')==targets[aid].get('feed_id'):
+                          d['matches'][aid]={'section':row.get('section'),'status':row.get('avito_status'),'messages':[m.get('code') for m in row.get('messages') or []]}
+                  for source in head.get('feed_urls') or []:
+                      url=source.get('url','');p=urlsplit(url)
+                      if p.scheme!='https' or p.netloc!='api.avito.ru' or not p.path.startswith('/autoload/v2/feed/content/'):continue
+                      res=requests.get(url,headers={'Authorization':boards.av._headers()['Authorization']},allow_redirects=False,timeout=30)
+                      if res.status_code!=200:continue
+                      for name in delivery.FILES:
+                          try:rr=delivery.all_rows(res.content,name)
+                          except Exception:continue
+                          for row in rr:
+                              for aid,t in targets.items():
+                                  if t.get('feed_id')==row['fid']:d['received'][aid]=wanted in row['urls']
+              except Exception as e:out['imports'].append({'kind':kind,'error':type(e).__name__})
+          Path('data/avito_delivery_readback_20261208.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
+          PY
+      - name: Save Avito readback
+        if: always()
+        run: |
+          test ! -s data/avito_delivery_readback_20261208.json || bash .github/scripts/save_data.sh data/avito_delivery_readback_20261208.json
