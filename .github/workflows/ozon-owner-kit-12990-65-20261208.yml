@@ -1,0 +1,67 @@
+name: Ozon owner exact DQ200 plate repair kit price 12990 and FBS 65
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ozon-owner-kit-12990-65-20261208.yml'
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  approved-single-kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r requirements.txt
+      - name: Compile strict exact-SKU plan and verify existing commercial guard
+        run: |
+          python -m py_compile ozon_owner_kit_20261208.py ozon_control_guard.py scripts/ozon_owner_kit_12990_65_20261208.py
+          python -m unittest discover -s tests -p 'test_ozon_control_guard.py' -q
+          python - <<'PY'
+          import json
+          import ozon_control_guard as guard
+          import ozon_owner_kit_20261208 as owner
+          from sales_availability import PAUSED_OFFER_IDS
+          p=json.load(open(owner.DEFAULT_PLAN,encoding='utf8'))
+          assert owner.validate_approved_plan(p)
+          assert set(guard._items(p))=={owner.SKU}
+          assert guard._load_active_plan(owner.DECISION_ID) is not None
+          assert guard.superseding_decision(guard.LEGACY_DECISION_ID,owner.SKU)==owner.DECISION_ID
+          assert (owner.TARGET,owner.STOCK_FBS,owner.PRODUCT_ID)==(12990,65,1502064768)
+          assert {'0am325025u','0am325025z','0am325091e-set','0am325091f-set'}<=set(PAUSED_OFFER_IDS)
+          assert owner.SKU not in PAUSED_OFFER_IDS
+          print('Owner approval, price guard, stock scope and sold-out kit holds verified')
+          PY
+      - name: Execute exactly one seller price and one FBS stock update with readback
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          OZON_WAREHOUSE_ID: ${{ secrets.OZON_WAREHOUSE_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -u scripts/ozon_owner_kit_12990_65_20261208.py --execute
+      - name: Show final durable status without repeating mutations
+        if: always()
+        run: |
+          if test -s data/ozon_owner_kit_20261208/result.json; then
+            python - <<'PY'
+          import json
+          d=json.load(open('data/ozon_owner_kit_20261208/result.json'))
+          print('OWNER_KIT_RESULT',json.dumps({k:d.get(k) for k in ('status','price_write_attempted','price_api_acknowledged','stock_write_attempted','stock_api_acknowledged','price_after','stock_after','error')},ensure_ascii=False))
+          PY
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ozon-one-kit-12990-65-${{ github.run_id }}
+          path: data/ozon_owner_kit_20261208/result.json
+          if-no-files-found: warn
