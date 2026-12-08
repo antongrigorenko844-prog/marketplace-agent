@@ -6,6 +6,7 @@ on:
       - .github/workflows/mechatronics-main-video-20261208.yml
       - scripts/publish_mechatronics_video_20261208.py
       - scripts/publish_mechatronics_avito_video_20261208.py
+      - data/mechatronics_main_video_20261208.json
   workflow_dispatch:
     inputs:
       mode:
@@ -47,8 +48,26 @@ jobs:
               assert not is_mechatronic(x),x
           print('Video source digest pinned; cover, photos and commercial fields protected')
           PY
+      - name: Resolve safe plan versus explicitly ready media
+        id: selection
+        env:
+          EVENT_KIND: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          python - <<'PY'
+          import os,json
+          d=json.load(open('data/mechatronics_main_video_20261208.json',encoding='utf-8'))
+          if os.environ['EVENT_KIND']=='workflow_dispatch':
+              mode=os.environ.get('INPUT_MODE') or 'plan'
+          else:
+              mode='apply' if d.get('source_status')=='ready_verified_github_release_asset' else 'plan'
+          assert mode in ('plan','apply')
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
+              f.write('mode='+mode+'\n')
+          print('Selected:',mode)
+          PY
       - name: Read-only plan of all seller mechatronic cards
-        if: github.event_name == 'push' || inputs.mode == 'plan'
+        if: steps.selection.outputs.mode == 'plan'
         env:
           OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
           OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
@@ -60,7 +79,7 @@ jobs:
           AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
         run: python -u -m scripts.publish_mechatronics_video_20261208 --mode plan
       - name: Replace Ozon, Wildberries and Yandex Market main videos only
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'
+        if: steps.selection.outputs.mode == 'apply'
         id: marketplace
         continue-on-error: true
         env:
@@ -72,7 +91,7 @@ jobs:
           YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
         run: python -u -m scripts.publish_mechatronics_video_20261208 --mode apply
       - name: Replace Avito main videos only in existing registered autoload feeds
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'
+        if: steps.selection.outputs.mode == 'apply'
         id: avito
         continue-on-error: true
         env:
@@ -90,7 +109,7 @@ jobs:
             data/mechatronics_video_avito_20261208_result.json
           if-no-files-found: warn
       - name: Fail if any publication channel failed
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'
+        if: steps.selection.outputs.mode == 'apply'
         env:
           MARKETPLACE_OUTCOME: ${{ steps.marketplace.outcome }}
           AVITO_OUTCOME: ${{ steps.avito.outcome }}
