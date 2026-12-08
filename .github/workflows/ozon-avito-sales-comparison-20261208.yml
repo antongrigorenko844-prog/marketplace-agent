@@ -1,0 +1,39 @@
+name: LEOPARTS Ozon vs Avito sales: 7 14 30d read-only comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ozon-avito-sales-comparison-20261208.yml']
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Compile and read Ozon sales and Avito orders; no marketplace writes
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python -m py_compile scripts/leoparts_ozon_avito_comparison_20261208.py
+          python -u scripts/leoparts_ozon_avito_comparison_20261208.py
+      - name: Save read-only evidence and exact SKU price references
+        if: always()
+        run: |
+          test ! -s data/leoparts_ozon_avito_comparison_20261208.json || bash .github/scripts/save_data.sh data/leoparts_ozon_avito_comparison_20261208.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ozon-avito-7-14-30days-${{ github.run_id }}
+          path: data/leoparts_ozon_avito_comparison_20261208.json
+          if-no-files-found: warn
