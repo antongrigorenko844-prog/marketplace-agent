@@ -5,7 +5,7 @@
   "approval_text": "исправляй — точечное исключение девяти нецелевых запросов из проверки 8 декабря 2026",
   "audit_time": "2026-12-08T13:22:45.493070+00:00",
   "started_utc": "2026-12-08T14:21:47.013250+00:00",
-  "status": "readback_unverified_do_not_retry",
+  "status": "blocked_or_unverified",
   "attempted_write": true,
   "api_acknowledged": true,
   "historical_waste_rub": 742.61,
@@ -3931,7 +3931,7 @@
   ],
   "already_present": [],
   "phrases_added": 9,
-  "updated_utc": "2026-12-08T14:22:06.563727+00:00",
+  "updated_utc": "2026-12-08T14:22:08.085641+00:00",
   "api_result": {
     "UpdateResults": [
       {
@@ -3961,5 +3961,7 @@
     "all_verified": false
   },
   "all_nine_verified": false,
-  "finished_utc": "2026-12-08T14:22:06.563702+00:00"
+  "finished_utc": "2026-12-08T14:22:08.085623+00:00",
+  "error_type": "RuntimeError",
+  "error": "Direct group exclusions not fully verified"
 }
