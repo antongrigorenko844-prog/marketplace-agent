@@ -141,7 +141,7 @@ def main():
         report["last_readback_utc"]=stamp()
         report["price_latest"]=before_price
         report["stock_latest"]=before_fbs
-        report["status"]="verified" if price_is_target(before_price) and before_fbs["present"]==65 else "prior_attempt_requires_manual_reconciliation"
+        report["status"]="verified" if (price_is_target(before_price) and before_fbs["present"]==65 and before_cat=={"price":kit.TARGET,"quantity":kit.STOCK_FBS} and before_master=={"price":kit.TARGET,"quantity":kit.STOCK_FBS}) else "prior_attempt_requires_manual_reconciliation"
         save(report)
         require(report["status"]=="verified","Previous mutation unresolved; no retry")
         return
@@ -217,12 +217,14 @@ def main():
             "Catalogue workbook did not persist")
     require(workbook_snapshot(MASTER,8,10)=={"price":kit.TARGET,"quantity":kit.STOCK_FBS},
             "Master workbook did not persist")
-    report["status"]="verified"
-    report["completed_utc"]=stamp()
+    report["status"]="workbook_changes_staged"
     save(report)
     from subprocess import run
     run(["bash",".github/scripts/save_data.sh",
          str(CAT.relative_to(ROOT)),str(MASTER.relative_to(ROOT))],check=True,timeout=180)
+    report["status"]="verified"
+    report["completed_utc"]=stamp()
+    save(report)
     print("OWNER_KIT_12990_65_VERIFIED",json.dumps({"sku":kit.SKU,"price":12990,
           "FBS":65,"FBO_UNTOUCHED":True,"sleeves_on_hold":True},
          ensure_ascii=False),flush=True)
