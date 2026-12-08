@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "decision_id": "ozon-owner-kit-20261208",
+  "approved": true,
+  "enabled": true,
+  "approvalReference": "Owner instruction 2026-12-08: ремкомплект с гидроплитой 0am325025, делаем цену 12990 ₽ и остаток 65 FBS",
+  "approval_scope": "Only Ozon exact offer_id 0am325025 product_id 1502064768 seller price and minimum price to 12990 RUB, preserve old_price 19500, promo flags, FBO, other products. FBS quantity 65 on existing warehouse. Sleeve-containing kits remain on sales hold.",
+  "source": {
+    "report": "data/leoparts_ozon_avito_comparison_20261208.json",
+    "last_price_snapshot": "2026-12-08",
+    "owner_confirmed_stock": 65
+  },
+  "items": [
+    {
+      "sku": "0am325025",
+      "product_id": 1502064768,
+      "expected_current_price": 13850,
+      "target_price": 12990,
+      "experiment_floor_rub": 12990,
+      "expected_before_fields": {
+        "price": 13850,
+        "min_price": 13850,
+        "old_price": 19500,
+        "currency_code": "RUB",
+        "auto_action_enabled": false,
+        "auto_add_to_ozon_actions_list_enabled": false
+      },
+      "allowed_action_ids": [],
+      "initial_verified": null,
+      "last_verified": null,
+      "requests": []
+    }
+  ],
+  "scope_sha256": "df387056ae5246b61058f0d0f2f6f2b5b6533b8dd9d1f65fcc0acf51dd6a7010"
+}
