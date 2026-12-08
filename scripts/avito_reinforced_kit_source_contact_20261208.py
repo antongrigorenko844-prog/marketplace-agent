@@ -2,6 +2,7 @@
 No AI-generated or redrawn product parts. No seller/API writes.
 """
 from pathlib import Path
+from shutil import copy2
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import json
 
@@ -16,6 +17,8 @@ GROUPS=[
  ("2 ORIGINAL BOOTS","plita-filtr-pylniki-orig",["plita-filtr-pylniki-orig_1.jpg","plita-filtr-pylniki-orig_2.jpg"]),
  ("BOOT ALT","123014‑AF",["123014‑AF_1.jpg"]),
  ("SEPARATOR VAG","0AM325467J",["0AM325467J_1.jpg"]),
+ ("SEPARATOR PHOTO ALT","separatornaya-plastina-dq200",["separatornaya-plastina-dq200_1.png"]),
+ ("SEP + SOLENOID","0am325025j",["0am325025j_1.jpg","0am325025j_2.jpg"]),
  ("SOLENOID PLATES VAG","plastiny-solenoid-orig",["plastiny-solenoid-orig_1.jpg","plastiny-solenoid-orig_2.jpg"]),
  ("2 REINFORCED PISTONS","porshni-usil-pylniki-kryshki-v2",["porshni-usil-pylniki-kryshki-v2_1.jpg","porshni-usil-pylniki-kryshki-v2_2.jpg"]),
  ("REINFORCED PISTON","0am325066AC",["0am325066AC_1.jpg"]),
@@ -31,6 +34,9 @@ for label,folder,names in GROUPS:
     for name in names:
         path=ROOT_PHOTOS/folder/name
         if not path.is_file(): raise FileNotFoundError(path)
+        source_copy=OUT/"assets"/folder/name
+        source_copy.parent.mkdir(parents=True,exist_ok=True)
+        copy2(path,source_copy)
         with Image.open(path) as image:
             rgb=ImageOps.exif_transpose(image).convert("RGB")
             tiles.append((label,name,rgb.copy()))
