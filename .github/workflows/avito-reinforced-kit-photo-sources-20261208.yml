@@ -1,0 +1,22 @@
+name: LEOPARTS verify actual SKU photos for reinforced DQ200 kit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-reinforced-kit-photo-sources-20261208.yml']
+permissions: {contents: read}
+jobs:
+  contact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install pillow
+      - name: Build photographic contact sheet, no AI-generated parts
+        run: python scripts/avito_reinforced_kit_source_contact_20261208.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reinforced-DQ200-actual-product-photos
+          path: data/avito_reinforced_kit_sources_20261208/
+          if-no-files-found: error
