@@ -1,0 +1,50 @@
+name: LEOPARTS Direct — 9 owner-approved irrelevant paid queries 20261208
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/direct-nine-negatives-20261208.yml
+permissions:
+  contents: write
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  apply-and-verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+      YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate exact surgical operation before any advertising write
+        run: |
+          python -m py_compile .github/scripts/direct_nine_negatives_20261208.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, '.github/scripts')
+          import direct_nine_negatives_20261208 as step
+          evidence, _=step.safe_evidence()
+          assert len(evidence)==9
+          assert set(step.GROUPS)=={5826171512,5828476541}
+          assert sum(row['historical_cost_rub'] for row in evidence)>742.60
+          assert all(len(step.previous.tokens(row['negative']))<=7 for row in evidence)
+          assert all(len(step.previous.tokens(row['negative']))>=3 for row in evidence)
+          print('Preflight: exactly nine reviewed paid queries in two known groups, no commercial field updates')
+          PY
+      - name: Persist intent, apply exact group negatives only, verify live Direct API
+        run: python -u .github/scripts/direct_nine_negatives_20261208.py
+      - name: Persist outcome receipt
+        if: always()
+        run: |
+          if test -f data/direct_nine_negatives_20261208_result.json; then
+            bash .github/scripts/save_data.sh data/direct_nine_negatives_20261208_result.json
+          fi
