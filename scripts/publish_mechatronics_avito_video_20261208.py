@@ -156,11 +156,22 @@ def apply(url):
         replacement = books.upload(state, stage, amended, mime)
         require(replacement.get("id") != old_asset["id"], "Stage points to old feed")
         require(not books.asset(books.release(), backup), "Backup name already exists")
-        rename_asset(old_asset["id"], backup)
-        rename_asset(replacement["id"], name)
-        current_asset, current_bytes = books.stable(books.release(), name)
-        require(current_asset["id"] == replacement["id"] and current_bytes == amended,
-                "Changed public Avito feed did not pass byte readback")
+        try:
+            rename_asset(old_asset["id"], backup)
+            rename_asset(replacement["id"], name)
+            current_asset, current_bytes = books.stable(books.release(), name)
+            require(current_asset["id"] == replacement["id"] and current_bytes == amended,
+                    "Changed public Avito feed did not pass byte readback")
+        except Exception:
+            # Restore the exact original stable release asset on an uncertain promotion.
+            present = books.release()
+            current = books.asset(present, name)
+            saved = books.asset(present, backup)
+            if current and current["id"] == replacement["id"]:
+                rename_asset(replacement["id"], stage)
+            if saved and saved["id"] == old_asset["id"]:
+                rename_asset(old_asset["id"], name)
+            raise
         report["public_feeds_changed"][name] = {
             "rows": ids, "old_asset_id": old_asset["id"],
             "new_asset_id": replacement["id"], "backup_asset": backup,
