@@ -1,0 +1,98 @@
+name: LEOPARTS — all mechatronics main video (preserve video covers)
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mechatronics-main-video-20261208.yml
+      - scripts/publish_mechatronics_video_20261208.py
+      - scripts/publish_mechatronics_avito_video_20261208.py
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "plan = read-only; apply = replace main video only after SHA-verified GitHub Release upload"
+        required: true
+        type: choice
+        options: [plan, apply]
+        default: plan
+permissions:
+  contents: write
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Compile and check media-only scope
+        run: |
+          python -m py_compile scripts/inspect_mechatronics_video_20261208.py scripts/publish_mechatronics_video_20261208.py scripts/publish_mechatronics_avito_video_20261208.py
+          python - <<'PY'
+          import json
+          from scripts.inspect_mechatronics_video_20261208 import is_mechatronic
+          from scripts.publish_mechatronics_video_20261208 import read_config
+          d=read_config()
+          assert d['size_bytes']==38215042
+          assert d['sha256']=='f6b0fbb24dfabdf92b6531ac8591636e1e8f3394796fe25f94a9d967f73fef7b'
+          assert is_mechatronic('Мехатроник DSG7 DQ200 в сборе с платой')
+          for x in ('Электронная плата мехатроника DQ200','Крышка мехатроника','Шток мехатроника','Сальник мехатроника'):
+              assert not is_mechatronic(x),x
+          print('Video source digest pinned; cover, photos and commercial fields protected')
+          PY
+      - name: Read-only plan of all seller mechatronic cards
+        if: github.event_name == 'push' || inputs.mode == 'plan'
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_BUSINESS_ID: ${{ secrets.YANDEX_MARKET_BUSINESS_ID }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u -m scripts.publish_mechatronics_video_20261208 --mode plan
+      - name: Replace Ozon, Wildberries and Yandex Market main videos only
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'
+        id: marketplace
+        continue-on-error: true
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_BUSINESS_ID: ${{ secrets.YANDEX_MARKET_BUSINESS_ID }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+        run: python -u -m scripts.publish_mechatronics_video_20261208 --mode apply
+      - name: Replace Avito main videos only in existing registered autoload feeds
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'
+        id: avito
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u -m scripts.publish_mechatronics_avito_video_20261208
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: all-mechatronics-main-video-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            data/mechatronics_video_inventory_20261208.json
+            data/mechatronics_main_video_20261208_result.json
+            data/mechatronics_video_avito_20261208_result.json
+          if-no-files-found: warn
+      - name: Fail if any publication channel failed
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'apply'
+        env:
+          MARKETPLACE_OUTCOME: ${{ steps.marketplace.outcome }}
+          AVITO_OUTCOME: ${{ steps.avito.outcome }}
+        run: |
+          test "$MARKETPLACE_OUTCOME" = success && test "$AVITO_OUTCOME" = success
