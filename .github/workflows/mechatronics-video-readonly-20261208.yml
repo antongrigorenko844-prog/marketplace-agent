@@ -1,0 +1,51 @@
+name: LEOPARTS mechatronics video — read-only all-platform inventory
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mechatronics-video-readonly-20261208.yml
+      - scripts/inspect_mechatronics_video_20261208.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Verify script syntax and classify examples
+        run: |
+          python -m py_compile scripts/inspect_mechatronics_video_20261208.py
+          python - <<'PY'
+          from scripts.inspect_mechatronics_video_20261208 import is_mechatronic
+          assert is_mechatronic("Мехатроник DSG7 DQ200 без платы")
+          assert is_mechatronic("Мехатроник DSG6 DQ250 в сборе с платой")
+          for title in ("Болт мехатроника DQ200", "Крышка мехатроника DSG7",
+                        "Электронная плата мехатроника", "Ремкомплект мехатроника"):
+              assert not is_mechatronic(title), title
+          PY
+      - name: Read seller listings without any modifications
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+          YANDEX_MARKET_BUSINESS_ID: ${{ secrets.YANDEX_MARKET_BUSINESS_ID }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/inspect_mechatronics_video_20261208.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mechatronics-video-inventory-${{ github.run_id }}
+          path: data/mechatronics_video_inventory_20261208.json
+          if-no-files-found: warn
