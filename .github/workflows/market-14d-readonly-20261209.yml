@@ -1,0 +1,121 @@
+name: LEOPARTS Market 14d read-only verification 20261209
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/market-14d-readonly-20261209.yml']
+permissions:
+  contents: read
+concurrency:
+  group: market-growth-analytics-20261125
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+      YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read only Market catalog orders and a single funnel report
+        run: |
+          PYTHONPATH=.:scripts python -u - <<'PY'
+          import json,collections,datetime,time,io,zipfile
+          from urllib.parse import urlsplit
+          import requests
+          import market_full_seo_20261125 as s
+          import market_growth_recovery_20261125 as r
+          import yandex_market_client as ym
+          from market_dated_funnel_20261125 import extract
+          B,C=194752944,141377963
+          allowed={f"/v2/businesses/{B}/offer-mappings",f"/v2/businesses/{B}/offer-cards",f"/v2/campaigns/{C}/offers",f"/v2/campaigns/{C}/stats/skus",f"/v2/campaigns/{C}/stats/orders"}
+          original=ym._request
+          def guard(method,path,*args,**kwargs):
+              if not (method.upper()=="GET" or (method.upper()=="POST" and path in allowed)): raise RuntimeError("Blocked nonread endpoint")
+              return original(method,path,*args,**kwargs)
+          ym._request=guard
+          biz,cam=s.account()
+          assert biz==B and int(cam)==C
+          periods={"before13":("2026-11-11","2026-11-23"),"before14":("2026-11-10","2026-11-23"),"after13":("2026-11-26","2026-12-08"),"planned_before":("2026-11-11","2026-11-24")}
+          focus={"0am325025H","0am325025HX","0am325025","0am325025m","0AM325587E","0AM325443D","0am325025z","0AM927769D","0AM927769E","0AM927769F","0AM927769G","0AM927769K","0am325025HXE","0am325025HXF","0am325025HXG","0am325025HXK","6t30-solenoids-gen2","6t30-tcm-gen1","6t30-tcm-gen2","EA888gen3-filter-kit"}
+          def emit(tag,x):
+              print(tag+" "+json.dumps(x,ensure_ascii=False,default=str),flush=True)
+          def err(tag,e): emit(tag,{"error":type(e).__name__})
+          emit("META",{"checked_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"business_id":B,"campaign_id":C,"market_mutations":0,"periods":periods})
+          try:
+              m,c,st=r.read_all(biz,cam)
+              ids=set(m); stocks={}
+              for i in range(0,len(ids),50):
+                  seq=sorted(ids)[i:i+50]
+                  rr=s.post(f"/v2/campaigns/{C}/stats/skus",{"shopSkus":seq},retries=1)["result"]
+                  for x in rr.get("shopSkus",[]):
+                      stocks[x["shopSku"]]=sum(t.get("count",0) for w in x.get("warehouses",[]) for t in w.get("stocks",[]) if t.get("type")=="AVAILABLE")
+              ratings=[c[k].get("contentRating") for k in ids if st[k].get("status")=="PUBLISHED" and isinstance(c[k].get("contentRating"),(float,int))]
+              recs=collections.Counter(x.get("type") for k in ids if st[k].get("status")=="PUBLISHED" for x in c[k].get("recommendations") or [])
+              def snap(k):
+                  a=c[k];v=st[k];o=m[k]["offer"]
+                  return {"sku":k,"status":v.get("status"),"card":a.get("cardStatus"),"rating":a.get("contentRating"),"stock":stocks.get(k),"category":s.catid(m[k],a),"desc_len":len(o.get("description") or ""),"diagnostics":{n:src.get(f) or [] for n,src,f in [("card_errors",a,"errors"),("card_warnings",a,"warnings"),("campaign_errors",v,"errors"),("campaign_warnings",v,"warnings")]}}
+              disabled=[snap(k) for k in sorted(ids) if st[k].get("status")=="DISABLED_AUTOMATICALLY"]
+              emit("CATALOG",{"coverage":len(ids),"stock_coverage":len(stocks),"counts":dict(collections.Counter(v.get("status") for v in st.values())),"rated":len(ratings),"mean":sum(ratings)/len(ratings) if ratings else None,"below50":sum(x<50 for x in ratings),"recommendations":dict(recs),"disabled_units":sum(x["stock"] or 0 for x in disabled),"empty_descriptions":sum(not (m[k]["offer"].get("description") or "").strip() for k in ids),"focus":[snap(k) for k in sorted(ids&focus)],"disabled":disabled})
+          except Exception as e: err("CATALOG_ERROR",e)
+          try:
+              rows=[];token=None;seen=set()
+              for _ in range(20):
+                  params={"limit":200}
+                  if token:params["pageToken"]=token
+                  res=s.post(f"/v2/campaigns/{C}/stats/orders",{"dateFrom":"2026-11-10","dateTo":"2026-12-08"},params=params,retries=1)["result"]
+                  rows.extend(x for x in res.get("orders",[]) if not x.get("fake"))
+                  token=(res.get("paging") or {}).get("nextPageToken")
+                  if not token:break
+                  if token in seen:raise ValueError("repeated page")
+                  seen.add(token)
+              else:raise ValueError("incomplete pagination")
+              for label,(lo,hi) in periods.items():
+                  subset=[x for x in rows if lo<=str(x.get("creationDate",""))[:10]<=hi]
+                  comm=collections.defaultdict(float);pay=collections.defaultdict(float);sub=collections.defaultdict(float)
+                  for o in subset:
+                      for a,key,field in [(comm,"commissions","actual"),(pay,"payments","total"),(sub,"subsidies","amount")]:
+                          for x in o.get(key,[]):
+                              if isinstance(x.get(field),(int,float)):a[str(x.get("type"))+":"+str(x.get("source") or x.get("operationType") or "")]+=x[field]
+                  emit("ORDER_COHORT",{"period":label,"orders":len(subset),"statuses":dict(collections.Counter(x.get("status") for x in subset)),"commissions":dict(comm),"payments":dict(pay),"subsidies":dict(sub),"note":"Creation date cohorts, latest status and actual fields, not cash accounting"})
+          except Exception as e:err("ORDER_ERROR",e)
+          # A single report-generation request. No automatic retries or further generations.
+          try:
+              token,_=ym._creds()
+              resp=requests.post(ym.BASE_URL+"/v2/reports/shows-sales/generate",headers=ym._headers(token),params={"format":"JSON"},json={"campaignId":C,"dateFrom":"2026-11-10","dateTo":"2026-12-08","grouping":"OFFERS"},timeout=60)
+              x=resp.json()
+              rid=(x.get("result") or {}).get("reportId")
+              emit("REPORT_GENERATION",{"http":resp.status_code,"report_id":rid,"retry_after":resp.headers.get("Retry-After"),"api_status":x.get("status")})
+              if resp.status_code!=200 or not rid:raise ValueError("report not generated")
+              for _ in range(18):
+                  code,body=ym._request("GET",f"/v2/reports/info/{rid}",retries=1)
+                  if code!=200:raise ValueError("report info error")
+                  result=body.get("result") or {}
+                  status=result.get("status")
+                  if status=="FAILED":break
+                  if status=="DONE":
+                      u=result.get("file")
+                      if not u or urlsplit(u).scheme!="https":raise ValueError("missing secure file")
+                      file=requests.get(u,timeout=40);file.raise_for_status()
+                      if len(file.content)>15*1024*1024:raise ValueError("too large")
+                      daily=[]
+                      with zipfile.ZipFile(io.BytesIO(file.content)) as z:
+                          for n in z.namelist():
+                              if n.lower().endswith(".json") and z.getinfo(n).file_size<=30*1024*1024:daily.extend(extract(json.loads(z.read(n))))
+                      def date(x):return datetime.datetime.strptime(x["day"],"%d-%m-%Y").date().isoformat()
+                      keys=[(date(x),x["offerId"]) for x in daily]
+                      if not keys or len(set(keys))!=len(keys):raise ValueError("missing or duplicate report rows")
+                      fields=("shows","clicks","toCart","orderItems","orderItemsTotalAmount","orderItemsDeliveredCount","orderItemsDeliveredTotalAmount","orderItemsCanceledCount","orderItemsReturnedCount","orderItemsDeliveredFromOrderedCount","orderItemsDeliveredFromOrderedTotalAmount")
+                      def metrics(xs):return {k:sum(x[k] for x in xs if isinstance(x.get(k),(int,float))) for k in fields}
+                      for label,(lo,hi) in periods.items():
+                          subset=[x for x in daily if lo<=date(x)<=hi]
+                          emit("FUNNEL",{"period":label,"date_count":len({date(x) for x in subset}),"row_count":len(subset),"metrics":metrics(subset),"sku":{k:metrics([x for x in subset if x["offerId"]==k]) for k in sorted(focus) if any(x["offerId"]==k for x in subset)}})
+                      break
+                  time.sleep(8)
+              emit("REPORT_STATUS",{"status":status,"report_id":rid})
+          except Exception as e:err("REPORT_ERROR",e)
+          PY
