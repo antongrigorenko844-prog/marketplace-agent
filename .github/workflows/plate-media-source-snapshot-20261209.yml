@@ -1,0 +1,21 @@
+name: LEOPARTS plate media source snapshot read-only 20261209
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/plate-media-source-snapshot-20261209.yml']
+permissions: {contents: read}
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: python scripts/plate_media_source_dump_20261209.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leoparts-plate-raw-photo-evidence-20261209
+          path: data/plate_media_source_dump_20261209/raw_source_bundle.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 15
