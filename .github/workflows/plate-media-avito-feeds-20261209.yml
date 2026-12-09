@@ -1,0 +1,24 @@
+name: LEOPARTS exact three Avito registered feeds backup and photo slots READONLY
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/plate-media-avito-feeds-20261209.yml']
+permissions: {contents: read}
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: pip install -q requests
+      - name: Copy exact active Avito release feeds, no listing changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u scripts/plate_media_avito_feeds_20261209.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leoparts-current-three-avito-feed-backups-20261209
+          path: data/plate_media_avito_feeds_20261209/
+          if-no-files-found: error
+          retention-days: 15
