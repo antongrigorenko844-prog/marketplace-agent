@@ -1,0 +1,22 @@
+name: LEOPARTS entire source image visual index for plate replacements
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/plate-media-review-20261209.yml']
+permissions: {contents: read}
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: pip install -q pillow
+      - run: python scripts/plate_media_review_20261209.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leoparts-source-media-thumbnails-20261209
+          path: data/plate_media_review_20261209/
+          compression-level: 7
+          if-no-files-found: error
+          retention-days: 15
