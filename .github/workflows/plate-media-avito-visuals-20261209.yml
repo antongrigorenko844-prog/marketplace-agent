@@ -1,0 +1,26 @@
+name: LEOPARTS exact Avito DQ200 plate image evidence READ ONLY
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/plate-media-avito-visuals-20261209.yml']
+permissions: {contents: read}
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: pip install -q -r requirements.txt pillow
+      - name: Read current Avito registered feed photos and copy original public files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -u scripts/plate_media_avito_photos_20261209.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leoparts-exact-avito-plate-photo-source-review-20261209
+          path: data/plate_media_avito_photos_20261209/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 15
