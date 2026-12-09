@@ -1,0 +1,57 @@
+name: "LEOPARTS Direct — 5 owner-approved paid-query exclusions 20261209"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-five-negatives-20261209.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  apply-five:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate approved five exact paid queries before any advertising write
+        run: |
+          python -m py_compile .github/scripts/direct_five_negatives_20261209.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_five_negatives_20261209 as f
+          rows,stamp=f.read_audit()
+          assert len(rows)==5
+          assert {x['group_id'] for x in rows}=={5826171512,5826183946,5826320196}
+          assert round(sum(x['cost_rub'] for x in rows),2)==245.55
+          assert all(3<=len(f.previous.tokens(x['negative']))<=7 for x in rows)
+          assert f.canon('"ремонт дсг в подольске"')==f.canon('"ремонт дсг !в подольске"')
+          assert f.canon('как попадает масло на плату мехатроника')==f.canon('!как попадает масло !на плату мехатроника')
+          assert f.CID==716316525
+          print('Five exact owner-approved group negatives; budget/ads/bids/keywords/hydroplate untouched')
+          PY
+      - name: Read fresh Direct state, write only three exact negative lists, verify API readback
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_five_negatives_20261209.py
+      - name: Preserve final receipt (including API-normalized minus operators)
+        if: always()
+        run: |
+          if test -s data/direct_five_negatives_20261209_result.json; then
+            bash .github/scripts/save_data.sh data/direct_five_negatives_20261209_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-five-exclusions-20261209-${{ github.run_id }}
+          path: data/direct_five_negatives_20261209_result.json
+          if-no-files-found: warn
