@@ -1,0 +1,38 @@
+name: LEOPARTS live platform image contact sheets read-only 20261209
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/plate-media-platform-photos-20261209.yml']
+permissions: {contents: read}
+jobs:
+  current-platform-visuals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt pillow
+      - name: Read only media mappings from five platforms
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/plate_media_platform_snapshot_20261209.py
+      - name: Download public SKU media thumbnails to indexed contact sheets
+        run: python -u scripts/plate_media_live_thumbs_20261209.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leoparts-five-platform-photo-review-20261209
+          path: |
+            data/plate_media_platform_snapshot_20261209/platform_media_current.json
+            data/plate_media_platform_thumbs_20261209/
+          compression-level: 6
+          if-no-files-found: error
+          retention-days: 15
