@@ -1,0 +1,32 @@
+name: Verify DQ200 two XL activations read-only after API orders
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq200-two-xl-readback-20261209.yml']
+permissions: {contents: write}
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  verify-xl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Read only XL activation state for two exact Avito IDs, no paid requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/avito_dq200_two_xl_20261209_readback.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avito-xl-two-readback-${{ github.run_id }}
+          path: data/avito_dq200_two_xl_20261209_receipt.json
+          retention-days: 30
+          if-no-files-found: warn
