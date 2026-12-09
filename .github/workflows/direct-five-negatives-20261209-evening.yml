@@ -1,0 +1,53 @@
+name: "LEOPARTS Direct — five precise owner-requested negative phrases 20261209 evening"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-five-negatives-20261209-evening.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  apply-five:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Validate five exact negative phrases and current read-only audit (no writes)
+        run: |
+          python -m py_compile .github/scripts/direct_five_negatives_20261209_evening.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_five_negatives_20261209_evening as m
+          rows,stamp=m.read_audit()
+          assert m.CID==716316525
+          assert len(rows)==5 and round(sum(x['cost_rub'] for x in rows),2)==237.82
+          assert {x['group_id'] for x in rows}=={5826183946,5826320196,5828476541}
+          assert all(x['negative'].startswith('"') and x['negative'].endswith('"') for x in rows)
+          assert len([x for x in rows if x['group_id']==5826183946])==3
+          assert all(3<=len(m.previous.tokens(x['negative']))<=7 for x in rows)
+          print('EXACT FIVE REVIEWED; NO BID/BUDGET/CAMPAIGN/AD/KEYWORD CHANGES')
+          PY
+      - name: Read live Direct state and apply only approved ad-group exact negatives; verify
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_five_negatives_20261209_evening.py
+      - name: Preserve application journal and API readback
+        if: always()
+        run: |
+          if test -s data/direct_five_negatives_20261209_evening_result.json; then
+            bash .github/scripts/save_data.sh data/direct_five_negatives_20261209_evening_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-five-negatives-evening-${{ github.run_id }}
+          path: data/direct_five_negatives_20261209_evening_result.json
+          if-no-files-found: warn
