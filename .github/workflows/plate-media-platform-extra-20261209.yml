@@ -1,0 +1,23 @@
+name: Seven current DQ200 platform-only plate images original download READ ONLY
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/plate-media-platform-extra-20261209.yml']
+permissions: {contents: read}
+jobs:
+  originals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: pip install -q pillow requests
+      - name: Read public originals only, no platform API writes
+        run: python -u scripts/plate_media_platform_extra_20261209.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leoparts-seven-extra-real-plate-images-20261209
+          path: data/plate_media_platform_extra_20261209/platform_only_originals.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 15
