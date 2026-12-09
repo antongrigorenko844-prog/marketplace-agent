@@ -1,0 +1,21 @@
+name: LEOPARTS selected originals for hydroplate designer exact source archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/plate-media-selected-sources-20261209.yml']
+permissions: {contents: read}
+jobs:
+  selected-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - run: python -u scripts/plate_media_selected_sources_20261209.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leoparts-selected-actual-plate-sources-20261209
+          path: data/plate_media_selected_sources_20261209/selected_source_originals.zip
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 15
