@@ -2,13 +2,13 @@
   "schema_version": 1,
   "mode": "READ_ONLY",
   "seller_writes": 0,
-  "started_at": "2026-12-09T11:24:09.764253+00:00",
+  "started_at": "2026-12-10T03:02:59.624103+00:00",
   "status": "partial",
   "sections": {
     "products": {
       "status": "ok",
-      "started_at": "2026-12-09T11:24:09.764384+00:00",
-      "completed_at": "2026-12-09T11:24:11.089646+00:00",
+      "started_at": "2026-12-10T03:02:59.624263+00:00",
+      "completed_at": "2026-12-10T03:03:01.002805+00:00",
       "count": 147,
       "coverage": {
         "pages": 2,
@@ -28,8 +28,8 @@
     },
     "master": {
       "status": "ok",
-      "started_at": "2026-12-09T11:24:11.193789+00:00",
-      "completed_at": "2026-12-09T11:24:11.211436+00:00",
+      "started_at": "2026-12-10T03:03:01.121961+00:00",
+      "completed_at": "2026-12-10T03:03:01.141023+00:00",
       "count": 160,
       "coverage": {
         "duplicate_offer_ids": [],
@@ -40,8 +40,8 @@
     },
     "prices": {
       "status": "ok",
-      "started_at": "2026-12-09T11:24:11.212123+00:00",
-      "completed_at": "2026-12-09T11:24:11.818271+00:00",
+      "started_at": "2026-12-10T03:03:01.141809+00:00",
+      "completed_at": "2026-12-10T03:03:01.706428+00:00",
       "count": 147,
       "coverage": {
         "expected_count": 147,
@@ -54,8 +54,8 @@
     },
     "product_info": {
       "status": "ok",
-      "started_at": "2026-12-09T11:24:11.826899+00:00",
-      "completed_at": "2026-12-09T11:24:12.535873+00:00",
+      "started_at": "2026-12-10T03:03:01.716012+00:00",
+      "completed_at": "2026-12-10T03:03:02.411974+00:00",
       "count": 147,
       "coverage": {
         "expected_count": 147,
@@ -68,8 +68,8 @@
     },
     "stocks": {
       "status": "ok",
-      "started_at": "2026-12-09T11:24:12.547186+00:00",
-      "completed_at": "2026-12-09T11:24:12.978144+00:00",
+      "started_at": "2026-12-10T03:03:02.424762+00:00",
+      "completed_at": "2026-12-10T03:03:02.864280+00:00",
       "count": 147,
       "coverage": {
         "expected_count": 147,
@@ -82,20 +82,20 @@
     },
     "promotions": {
       "status": "ok",
-      "started_at": "2026-12-09T11:24:12.979609+00:00",
-      "completed_at": "2026-12-09T11:24:19.200015+00:00",
-      "count": 9,
+      "started_at": "2026-12-10T03:03:02.865875+00:00",
+      "completed_at": "2026-12-10T03:03:07.480627+00:00",
+      "count": 7,
       "coverage": {
-        "action_count": 9,
-        "collected_action_count": 9,
+        "action_count": 7,
+        "collected_action_count": 7,
         "active_catalogue_count": 147
       },
       "errors": []
     },
     "protection": {
       "status": "ok",
-      "started_at": "2026-12-09T11:24:19.236568+00:00",
-      "completed_at": "2026-12-09T11:24:19.607847+00:00",
+      "started_at": "2026-12-10T03:03:07.512427+00:00",
+      "completed_at": "2026-12-10T03:03:07.893313+00:00",
       "count": 147,
       "coverage": {
         "expected_count": 147,
@@ -108,8 +108,8 @@
     },
     "finance": {
       "status": "partial",
-      "started_at": "2026-12-09T11:24:19.617418+00:00",
-      "completed_at": "2026-12-09T11:24:33.332972+00:00",
+      "started_at": "2026-12-10T03:03:07.904223+00:00",
+      "completed_at": "2026-12-10T03:03:21.646972+00:00",
       "count": 75,
       "coverage": {
         "expected_dates": 30,
@@ -443,486 +443,454 @@
       "7089641146"
     ]
   },
-  "completed_at": "2026-12-09T11:24:33.333824+00:00",
+  "completed_at": "2026-12-10T03:03:21.648013+00:00",
   "requests": [
     {
       "method": "POST",
       "endpoint": "/v3/product/list",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:09.764404+00:00",
-      "completed_at": "2026-12-09T11:24:10.853061+00:00",
+      "started_at": "2026-12-10T03:02:59.624285+00:00",
+      "completed_at": "2026-12-10T03:03:00.778756+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v3/product/list",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:10.853418+00:00",
-      "completed_at": "2026-12-09T11:24:11.089496+00:00",
+      "started_at": "2026-12-10T03:03:00.779150+00:00",
+      "completed_at": "2026-12-10T03:03:01.002650+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v5/product/info/prices",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:11.212171+00:00",
-      "completed_at": "2026-12-09T11:24:11.532487+00:00",
+      "started_at": "2026-12-10T03:03:01.141868+00:00",
+      "completed_at": "2026-12-10T03:03:01.440334+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v5/product/info/prices",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:11.534180+00:00",
-      "completed_at": "2026-12-09T11:24:11.817180+00:00",
+      "started_at": "2026-12-10T03:03:01.442148+00:00",
+      "completed_at": "2026-12-10T03:03:01.705217+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v3/product/info/list",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:11.826947+00:00",
-      "completed_at": "2026-12-09T11:24:12.281431+00:00",
+      "started_at": "2026-12-10T03:03:01.716096+00:00",
+      "completed_at": "2026-12-10T03:03:02.147274+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v3/product/info/list",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:12.282995+00:00",
-      "completed_at": "2026-12-09T11:24:12.534847+00:00",
+      "started_at": "2026-12-10T03:03:02.149022+00:00",
+      "completed_at": "2026-12-10T03:03:02.410826+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v4/product/info/stocks",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:12.547244+00:00",
-      "completed_at": "2026-12-09T11:24:12.769223+00:00",
+      "started_at": "2026-12-10T03:03:02.424833+00:00",
+      "completed_at": "2026-12-10T03:03:02.654453+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v4/product/info/stocks",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:12.769659+00:00",
-      "completed_at": "2026-12-09T11:24:12.977676+00:00",
+      "started_at": "2026-12-10T03:03:02.654928+00:00",
+      "completed_at": "2026-12-10T03:03:02.863750+00:00",
       "http_status": 200
     },
     {
       "method": "GET",
       "endpoint": "/v1/actions",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:12.979623+00:00",
-      "completed_at": "2026-12-09T11:24:13.172575+00:00",
+      "started_at": "2026-12-10T03:03:02.865891+00:00",
+      "completed_at": "2026-12-10T03:03:03.057740+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/products",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:13.172723+00:00",
-      "completed_at": "2026-12-09T11:24:13.721846+00:00",
+      "started_at": "2026-12-10T03:03:03.057886+00:00",
+      "completed_at": "2026-12-10T03:03:03.440773+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/candidates",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:13.722487+00:00",
-      "completed_at": "2026-12-09T11:24:14.094051+00:00",
+      "started_at": "2026-12-10T03:03:03.441454+00:00",
+      "completed_at": "2026-12-10T03:03:03.871478+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/products",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:14.095152+00:00",
-      "completed_at": "2026-12-09T11:24:14.286145+00:00",
+      "started_at": "2026-12-10T03:03:03.872622+00:00",
+      "completed_at": "2026-12-10T03:03:04.067797+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/candidates",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:14.286241+00:00",
-      "completed_at": "2026-12-09T11:24:14.708194+00:00",
+      "started_at": "2026-12-10T03:03:04.067901+00:00",
+      "completed_at": "2026-12-10T03:03:04.471271+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/products",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:14.708784+00:00",
-      "completed_at": "2026-12-09T11:24:14.903149+00:00",
+      "started_at": "2026-12-10T03:03:04.471912+00:00",
+      "completed_at": "2026-12-10T03:03:04.673006+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/candidates",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:14.903244+00:00",
-      "completed_at": "2026-12-09T11:24:15.298256+00:00",
+      "started_at": "2026-12-10T03:03:04.673141+00:00",
+      "completed_at": "2026-12-10T03:03:05.058775+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/products",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:15.298839+00:00",
-      "completed_at": "2026-12-09T11:24:15.486165+00:00",
+      "started_at": "2026-12-10T03:03:05.059439+00:00",
+      "completed_at": "2026-12-10T03:03:05.312113+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/candidates",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:15.486259+00:00",
-      "completed_at": "2026-12-09T11:24:15.907646+00:00",
+      "started_at": "2026-12-10T03:03:05.312246+00:00",
+      "completed_at": "2026-12-10T03:03:05.670447+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/products",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:15.908368+00:00",
-      "completed_at": "2026-12-09T11:24:16.267841+00:00",
+      "started_at": "2026-12-10T03:03:05.671221+00:00",
+      "completed_at": "2026-12-10T03:03:05.987610+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/candidates",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:16.268296+00:00",
-      "completed_at": "2026-12-09T11:24:16.628897+00:00",
+      "started_at": "2026-12-10T03:03:05.988050+00:00",
+      "completed_at": "2026-12-10T03:03:06.321728+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/products",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:16.629381+00:00",
-      "completed_at": "2026-12-09T11:24:16.999994+00:00",
+      "started_at": "2026-12-10T03:03:06.322255+00:00",
+      "completed_at": "2026-12-10T03:03:06.651216+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/candidates",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:17.000378+00:00",
-      "completed_at": "2026-12-09T11:24:17.356348+00:00",
+      "started_at": "2026-12-10T03:03:06.651629+00:00",
+      "completed_at": "2026-12-10T03:03:07.000737+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/products",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:17.356866+00:00",
-      "completed_at": "2026-12-09T11:24:17.682153+00:00",
+      "started_at": "2026-12-10T03:03:07.001306+00:00",
+      "completed_at": "2026-12-10T03:03:07.189882+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v2/actions/candidates",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:17.682443+00:00",
-      "completed_at": "2026-12-09T11:24:18.023024+00:00",
-      "http_status": 200
-    },
-    {
-      "method": "POST",
-      "endpoint": "/v2/actions/products",
-      "attempt": 1,
-      "started_at": "2026-12-09T11:24:18.024005+00:00",
-      "completed_at": "2026-12-09T11:24:18.349662+00:00",
-      "http_status": 200
-    },
-    {
-      "method": "POST",
-      "endpoint": "/v2/actions/candidates",
-      "attempt": 1,
-      "started_at": "2026-12-09T11:24:18.350065+00:00",
-      "completed_at": "2026-12-09T11:24:18.720667+00:00",
-      "http_status": 200
-    },
-    {
-      "method": "POST",
-      "endpoint": "/v2/actions/products",
-      "attempt": 1,
-      "started_at": "2026-12-09T11:24:18.721202+00:00",
-      "completed_at": "2026-12-09T11:24:18.915217+00:00",
-      "http_status": 200
-    },
-    {
-      "method": "POST",
-      "endpoint": "/v2/actions/candidates",
-      "attempt": 1,
-      "started_at": "2026-12-09T11:24:18.915308+00:00",
-      "completed_at": "2026-12-09T11:24:19.199775+00:00",
+      "started_at": "2026-12-10T03:03:07.189972+00:00",
+      "completed_at": "2026-12-10T03:03:07.480420+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/product/action/timer/status",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:19.236630+00:00",
-      "completed_at": "2026-12-09T11:24:19.425432+00:00",
+      "started_at": "2026-12-10T03:03:07.512496+00:00",
+      "completed_at": "2026-12-10T03:03:07.703445+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/product/action/timer/status",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:19.425792+00:00",
-      "completed_at": "2026-12-09T11:24:19.607614+00:00",
+      "started_at": "2026-12-10T03:03:07.703794+00:00",
+      "completed_at": "2026-12-10T03:03:07.893035+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/types",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:19.617789+00:00",
-      "completed_at": "2026-12-09T11:24:19.798775+00:00",
+      "started_at": "2026-12-10T03:03:07.904640+00:00",
+      "completed_at": "2026-12-10T03:03:08.082705+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:19.799018+00:00",
-      "completed_at": "2026-12-09T11:24:20.020293+00:00",
+      "started_at": "2026-12-10T03:03:08.082886+00:00",
+      "completed_at": "2026-12-10T03:03:08.291115+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:20.272120+00:00",
-      "completed_at": "2026-12-09T11:24:20.475506+00:00",
+      "started_at": "2026-12-10T03:03:08.542638+00:00",
+      "completed_at": "2026-12-10T03:03:08.748716+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:20.726788+00:00",
-      "completed_at": "2026-12-09T11:24:20.928839+00:00",
+      "started_at": "2026-12-10T03:03:09.000204+00:00",
+      "completed_at": "2026-12-10T03:03:09.189607+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:21.180204+00:00",
-      "completed_at": "2026-12-09T11:24:21.382607+00:00",
+      "started_at": "2026-12-10T03:03:09.440355+00:00",
+      "completed_at": "2026-12-10T03:03:09.651354+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:21.633316+00:00",
-      "completed_at": "2026-12-09T11:24:21.837322+00:00",
+      "started_at": "2026-12-10T03:03:09.902912+00:00",
+      "completed_at": "2026-12-10T03:03:10.117195+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:22.088730+00:00",
-      "completed_at": "2026-12-09T11:24:22.306871+00:00",
+      "started_at": "2026-12-10T03:03:10.368898+00:00",
+      "completed_at": "2026-12-10T03:03:10.577055+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:22.558564+00:00",
-      "completed_at": "2026-12-09T11:24:22.759138+00:00",
+      "started_at": "2026-12-10T03:03:10.828514+00:00",
+      "completed_at": "2026-12-10T03:03:11.032770+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:23.010503+00:00",
-      "completed_at": "2026-12-09T11:24:23.207198+00:00",
+      "started_at": "2026-12-10T03:03:11.284050+00:00",
+      "completed_at": "2026-12-10T03:03:11.477929+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:23.458346+00:00",
-      "completed_at": "2026-12-09T11:24:23.649930+00:00",
+      "started_at": "2026-12-10T03:03:11.728874+00:00",
+      "completed_at": "2026-12-10T03:03:11.952704+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:23.900793+00:00",
-      "completed_at": "2026-12-09T11:24:24.100552+00:00",
+      "started_at": "2026-12-10T03:03:12.204640+00:00",
+      "completed_at": "2026-12-10T03:03:12.390500+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:24.352991+00:00",
-      "completed_at": "2026-12-09T11:24:24.544478+00:00",
+      "started_at": "2026-12-10T03:03:12.641207+00:00",
+      "completed_at": "2026-12-10T03:03:12.848191+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:24.795071+00:00",
-      "completed_at": "2026-12-09T11:24:25.017499+00:00",
+      "started_at": "2026-12-10T03:03:13.099423+00:00",
+      "completed_at": "2026-12-10T03:03:13.290942+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:25.268745+00:00",
-      "completed_at": "2026-12-09T11:24:25.461034+00:00",
+      "started_at": "2026-12-10T03:03:13.542099+00:00",
+      "completed_at": "2026-12-10T03:03:13.736578+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:25.712190+00:00",
-      "completed_at": "2026-12-09T11:24:25.899027+00:00",
+      "started_at": "2026-12-10T03:03:13.987730+00:00",
+      "completed_at": "2026-12-10T03:03:14.183979+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:26.150167+00:00",
-      "completed_at": "2026-12-09T11:24:26.345046+00:00",
+      "started_at": "2026-12-10T03:03:14.434982+00:00",
+      "completed_at": "2026-12-10T03:03:14.656019+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:26.595909+00:00",
-      "completed_at": "2026-12-09T11:24:26.804899+00:00",
+      "started_at": "2026-12-10T03:03:14.907998+00:00",
+      "completed_at": "2026-12-10T03:03:15.123200+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:27.056752+00:00",
-      "completed_at": "2026-12-09T11:24:27.275665+00:00",
+      "started_at": "2026-12-10T03:03:15.375575+00:00",
+      "completed_at": "2026-12-10T03:03:15.566952+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:27.527248+00:00",
-      "completed_at": "2026-12-09T11:24:27.716460+00:00",
+      "started_at": "2026-12-10T03:03:15.830821+00:00",
+      "completed_at": "2026-12-10T03:03:16.023038+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:27.967428+00:00",
-      "completed_at": "2026-12-09T11:24:28.164890+00:00",
+      "started_at": "2026-12-10T03:03:16.274102+00:00",
+      "completed_at": "2026-12-10T03:03:16.477892+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:28.415830+00:00",
-      "completed_at": "2026-12-09T11:24:28.624233+00:00",
+      "started_at": "2026-12-10T03:03:16.729722+00:00",
+      "completed_at": "2026-12-10T03:03:16.920581+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:28.875842+00:00",
-      "completed_at": "2026-12-09T11:24:29.068467+00:00",
+      "started_at": "2026-12-10T03:03:17.171529+00:00",
+      "completed_at": "2026-12-10T03:03:17.359968+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:29.319374+00:00",
-      "completed_at": "2026-12-09T11:24:29.506876+00:00",
+      "started_at": "2026-12-10T03:03:17.610946+00:00",
+      "completed_at": "2026-12-10T03:03:17.800242+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:29.757841+00:00",
-      "completed_at": "2026-12-09T11:24:29.956633+00:00",
+      "started_at": "2026-12-10T03:03:18.051385+00:00",
+      "completed_at": "2026-12-10T03:03:18.253792+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:30.207730+00:00",
-      "completed_at": "2026-12-09T11:24:30.414297+00:00",
+      "started_at": "2026-12-10T03:03:18.505131+00:00",
+      "completed_at": "2026-12-10T03:03:18.702045+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:30.665530+00:00",
-      "completed_at": "2026-12-09T11:24:30.863111+00:00",
+      "started_at": "2026-12-10T03:03:18.953947+00:00",
+      "completed_at": "2026-12-10T03:03:19.148471+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:31.114937+00:00",
-      "completed_at": "2026-12-09T11:24:31.302397+00:00",
+      "started_at": "2026-12-10T03:03:19.399346+00:00",
+      "completed_at": "2026-12-10T03:03:19.589473+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:31.553174+00:00",
-      "completed_at": "2026-12-09T11:24:31.739004+00:00",
+      "started_at": "2026-12-10T03:03:19.841692+00:00",
+      "completed_at": "2026-12-10T03:03:20.043687+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:31.990218+00:00",
-      "completed_at": "2026-12-09T11:24:32.183016+00:00",
+      "started_at": "2026-12-10T03:03:20.295252+00:00",
+      "completed_at": "2026-12-10T03:03:20.488657+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:32.434520+00:00",
-      "completed_at": "2026-12-09T11:24:32.632901+00:00",
+      "started_at": "2026-12-10T03:03:20.740183+00:00",
+      "completed_at": "2026-12-10T03:03:20.931915+00:00",
       "http_status": 200
     },
     {
       "method": "POST",
       "endpoint": "/v1/finance/accrual/by-day",
       "attempt": 1,
-      "started_at": "2026-12-09T11:24:32.884265+00:00",
-      "completed_at": "2026-12-09T11:24:33.072143+00:00",
+      "started_at": "2026-12-10T03:03:21.183055+00:00",
+      "completed_at": "2026-12-10T03:03:21.383822+00:00",
       "http_status": 200
     }
   ]

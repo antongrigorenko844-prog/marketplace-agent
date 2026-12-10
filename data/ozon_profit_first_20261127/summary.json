@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "mode": "READ_ONLY",
-  "generated_at": "2026-12-09T11:24:33.452031+00:00",
+  "generated_at": "2026-12-10T03:03:21.787239+00:00",
   "source_mode": "LIVE_READ_ONLY",
-  "snapshot_at": "2026-12-09T11:24:11.818271+00:00",
+  "snapshot_at": "2026-12-10T03:03:01.706428+00:00",
   "count": 147,
   "groups": {
     "A": 0,
     "B": 39,
-    "C": 76,
-    "D": 1,
+    "C": 73,
+    "D": 2,
     "E": 0,
-    "F": 7,
+    "F": 9,
     "G": 24
   },
   "labels": {
@@ -32,36 +32,36 @@
   "financial": {
     "known_procurement": 121,
     "current_subtotals_available": 116,
-    "historical_unit_contribution_available": 34,
-    "current_services_estimated": 57,
+    "historical_unit_contribution_available": 33,
+    "current_services_estimated": 58,
     "verified_full_profit": 0
   },
   "opportunities": {
     "preservation_raise": 0,
     "same_price_new_action_skus": 40,
-    "active_same_price_new_action_skus": 5,
+    "active_same_price_new_action_skus": 6,
     "future_same_price_new_action_skus": 35,
-    "closest_discount_positive_partial": 115,
-    "max_boost_nonpositive_partial": 1
+    "closest_discount_positive_partial": 113,
+    "max_boost_nonpositive_partial": 2
   },
   "flags": {
     "BOM_COST_DIFFERS_FROM_MASTER": 32,
     "COMPETITOR_INDEX_IS_NOT_INDEPENDENT_MARKET_REVIEW": 147,
     "CONSERVATIVE_REFERENCE_ABOVE_MASTER": 22,
     "CURRENT_REGISTRY_COST_NOT_HISTORICAL_LANDED_COST": 69,
-    "ELASTIC_STRENGTH_DOES_NOT_SUPPORT_PRICE_RAISE": 41,
+    "ELASTIC_STRENGTH_DOES_NOT_SUPPORT_PRICE_RAISE": 40,
     "EXISTING_PROMOTION_TERMS_REQUIRE_SEPARATE_REVIEW": 1,
-    "FINANCE_COMPONENTS_UNRECONCILED": 28,
+    "FINANCE_COMPONENTS_UNRECONCILED": 30,
     "FULL_PROFIT_NOT_VERIFIED": 147,
     "HISTORICAL_COST_USES_CONSERVATIVE_REFERENCE": 22,
-    "HISTORICAL_SERVICE_TERMS_ASSUMED_UNCHANGED": 57,
+    "HISTORICAL_SERVICE_TERMS_ASSUMED_UNCHANGED": 58,
     "LIVE_COLLECTION_PARTIAL_OR_CATALOG_CHANGED": 147,
-    "LOW_OBSERVATION_COUNT": 35,
+    "LOW_OBSERVATION_COUNT": 37,
     "MISSING_OR_INCOMPLETE_FINANCE": 73,
     "MISSING_PROCUREMENT_COST": 26,
-    "NON_POSITIVE_REVENUE": 8,
+    "NON_POSITIVE_REVENUE": 7,
     "NO_CONFIRMED_STOCK_SCHEME": 12,
-    "NO_SALES": 7,
+    "NO_SALES": 6,
     "NO_STOCK_IN_SNAPSHOT_FLAGS": 19,
     "OLDER_NOTE_CONFLICTS_WITH_CURRENT_CHANNEL_FLAG": 7,
     "OWNER_FINANCIAL_RULES_NOT_APPROVED": 147,
@@ -72,7 +72,7 @@
     "PROTECTION_ACTIVE_STATE_NOT_CONFIRMED": 48,
     "RETURNS_REQUIRE_POSTING_AND_INVENTORY_RECONCILIATION": 5,
     "SERVICE_COSTS_UNESTIMATED": 50,
-    "SERVICE_COSTS_UNESTIMATED_RETURN_OR_NO_SALE_HISTORY": 9,
+    "SERVICE_COSTS_UNESTIMATED_RETURN_OR_NO_SALE_HISTORY": 8,
     "SOURCE_SECTION_FINANCE_INCOMPLETE": 147,
     "SUSPECT_ALL_ZERO_TARIFFS_UNVERIFIED": 5,
     "TEST_ITEM_NOT_COMMERCIAL": 1
@@ -96,13 +96,13 @@
   ],
   "finance_period": {
     "collection_complete": false,
-    "from": "2026-11-09",
-    "to": "2026-12-08",
+    "from": "2026-11-10",
+    "to": "2026-12-09",
     "window": {
       "timezone": "UTC",
       "complete_calendar_dates": 30,
-      "from": "2026-11-09",
-      "to": "2026-12-08",
+      "from": "2026-11-10",
+      "to": "2026-12-09",
       "includes_partial_current_day": false
     },
     "coverage": {
@@ -126,13 +126,6 @@
       }
     },
     "daily_coverage": [
-      {
-        "date": "2026-11-09",
-        "status": "ok",
-        "count": 75,
-        "pages": 1,
-        "errors": []
-      },
       {
         "date": "2026-11-10",
         "status": "ok",
@@ -335,6 +328,13 @@
         "count": 35,
         "pages": 1,
         "errors": []
+      },
+      {
+        "date": "2026-12-09",
+        "status": "ok",
+        "count": 41,
+        "pages": 1,
+        "errors": []
       }
     ],
     "source_status": "partial",
@@ -342,11 +342,11 @@
   },
   "unassigned_marketplace_fees": {
     "Превышение индекса ошибок": -10090.5,
-    "Гибкий график выплат": -35782.41,
-    "Ускоренный сбор отзывов": -1525.0,
+    "Гибкий график выплат": -33323.4,
     "Размещение товаров на складах Ozon": -78.9,
     "Отгрузка в нерекомендованный слот": -137.0,
-    "Дополнительная упаковка на складе Ozon": -60.0,
+    "Ускоренный сбор отзывов": -1220.0,
+    "Дополнительная упаковка на складе Ozon": -75.0,
     "Обеспечение материалами для упаковки товара": -10.0,
     "Упаковка товара партнёрами": -20.0,
     "Прочее (CONTAINER_FEES)": -637.26,
