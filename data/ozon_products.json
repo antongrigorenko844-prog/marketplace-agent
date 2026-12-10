@@ -333,7 +333,7 @@
     {
       "product_id": 1790610716,
       "offer_id": "0am325025G",
-      "has_fbo_stocks": true,
+      "has_fbo_stocks": false,
       "has_fbs_stocks": true,
       "archived": false,
       "is_discounted": false,
@@ -508,7 +508,7 @@
     {
       "product_id": 3171023605,
       "offer_id": "0am325025H",
-      "has_fbo_stocks": false,
+      "has_fbo_stocks": true,
       "has_fbs_stocks": true,
       "archived": false,
       "is_discounted": false,
@@ -1468,7 +1468,7 @@
     {
       "product_id": 7088227476,
       "offer_id": "EA888gen3-filter-kit",
-      "has_fbo_stocks": false,
+      "has_fbo_stocks": true,
       "has_fbs_stocks": true,
       "archived": false,
       "is_discounted": false,
@@ -1559,6 +1559,12 @@
             "date_to": "2027-12-31T20:59:59Z"
           },
           {
+            "title": "РК. Рассрочка 0-0-4",
+            "value": 4,
+            "date_from": "2026-09-03T11:00:00Z",
+            "date_to": "2027-01-20T20:59:00Z"
+          },
+          {
             "title": "РК. Рассрочка 0-0-12 до 31.12.2026",
             "value": 12,
             "date_from": "2026-09-10T08:00:00Z",
@@ -1577,22 +1583,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 12990,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 12990,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -1604,6 +1598,12 @@
             "title": "Новогодний максимальный бустинг: усиление",
             "value": 12990,
             "date_from": "2026-12-06T21:00:00Z",
+            "date_to": "2027-01-12T20:59:59Z"
+          },
+          {
+            "title": "Новогодний супербустинг",
+            "value": 12990,
+            "date_from": "2026-12-09T21:00:00Z",
             "date_to": "2027-01-12T20:59:59Z"
           }
         ],
@@ -1627,28 +1627,28 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 9614,
+          "min_price": 9313,
           "min_price_currency": "RUB",
-          "price_index_value": 0.86,
+          "price_index_value": 0.89,
           "price_index_color": "SUPER",
-          "min_price_in_seller": 9614,
+          "min_price_in_seller": 9313,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
-          "min_price": 3419,
+          "min_price": 3425,
           "min_price_currency": "RUB",
           "price_index_value": 1.59,
           "price_index_color": "RED",
-          "min_price_in_seller": 3419,
+          "min_price_in_seller": 3425,
           "min_price_in_seller_currency": "RUB"
         },
         "color_index": "RED",
         "self_marketplaces_index_data": {
-          "min_price": 9614,
+          "min_price": 9313,
           "min_price_currency": "RUB",
-          "price_index_value": 0.86,
+          "price_index_value": 0.89,
           "price_index_color": "SUPER",
-          "min_price_in_seller": 9614,
+          "min_price_in_seller": 9313,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -1710,22 +1710,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 7760,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 7760,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -1877,12 +1865,12 @@
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
-          "min_price": 4723,
-          "min_price_currency": "RUB",
-          "price_index_value": 1.25,
-          "price_index_color": "RED",
-          "min_price_in_seller": 4723,
-          "min_price_in_seller_currency": "RUB"
+          "min_price": 0,
+          "min_price_currency": "",
+          "price_index_value": 0,
+          "price_index_color": "WITHOUT_INDEX",
+          "min_price_in_seller": 0,
+          "min_price_in_seller_currency": ""
         },
         "color_index": "RED",
         "self_marketplaces_index_data": {
@@ -2055,22 +2043,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 8761,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 8761,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -2186,12 +2162,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 1850,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
@@ -2349,11 +2319,11 @@
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
-          "min_price": 944,
+          "min_price": 1363,
           "min_price_currency": "RUB",
-          "price_index_value": 0.94,
+          "price_index_value": 0.65,
           "price_index_color": "SUPER",
-          "min_price_in_seller": 944,
+          "min_price_in_seller": 1363,
           "min_price_in_seller_currency": "RUB"
         },
         "color_index": "GREEN",
@@ -2416,12 +2386,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 3850,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
@@ -2545,22 +2509,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 1990,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 1990,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -2603,11 +2555,11 @@
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
-          "min_price": 1529,
+          "min_price": 1528,
           "min_price_currency": "RUB",
           "price_index_value": 0.82,
           "price_index_color": "SUPER",
-          "min_price_in_seller": 1529,
+          "min_price_in_seller": 1528,
           "min_price_in_seller_currency": "RUB"
         },
         "color_index": "SUPER",
@@ -2654,34 +2606,10 @@
             "date_to": "2027-12-31T20:59:59Z"
           },
           {
-            "title": "РК. Рассрочка 0-0-12 до 31.12.2026",
-            "value": 12,
-            "date_from": "2026-09-10T08:00:00Z",
-            "date_to": "2027-01-20T20:59:00Z"
-          },
-          {
-            "title": "РК. Рассрочка 0-0-6 до 20.01.2027",
-            "value": 6,
-            "date_from": "2026-09-10T21:00:00Z",
-            "date_to": "2027-01-20T20:59:00Z"
-          },
-          {
             "title": "Призоловля в Узбекистане // Моментальные призы (лутбоксы) // 2-21.11 скидка 15%",
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 2490,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 2490,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           }
         ],
         "ozon_actions_exist": false
@@ -2785,12 +2713,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 1980,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
@@ -2942,7 +2864,7 @@
         "external_index_data": {
           "min_price": 1172,
           "min_price_currency": "RUB",
-          "price_index_value": 1.22,
+          "price_index_value": 1.21,
           "price_index_color": "RED",
           "min_price_in_seller": 1172,
           "min_price_in_seller_currency": "RUB"
@@ -2950,7 +2872,7 @@
         "ozon_index_data": {
           "min_price": 1503,
           "min_price_currency": "RUB",
-          "price_index_value": 1,
+          "price_index_value": 0.99,
           "price_index_color": "GREEN",
           "min_price_in_seller": 1503,
           "min_price_in_seller_currency": "RUB"
@@ -2959,7 +2881,7 @@
         "self_marketplaces_index_data": {
           "min_price": 1172,
           "min_price_currency": "RUB",
-          "price_index_value": 1.22,
+          "price_index_value": 1.21,
           "price_index_color": "RED",
           "min_price_in_seller": 1172,
           "min_price_in_seller_currency": "RUB"
@@ -3019,11 +2941,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 6350,
+          "min_price": 6151,
           "min_price_currency": "RUB",
-          "price_index_value": 0.96,
+          "price_index_value": 0.99,
           "price_index_color": "GREEN",
-          "min_price_in_seller": 6350,
+          "min_price_in_seller": 6151,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -3036,11 +2958,11 @@
         },
         "color_index": "GREEN",
         "self_marketplaces_index_data": {
-          "min_price": 6350,
+          "min_price": 6151,
           "min_price_currency": "RUB",
-          "price_index_value": 0.96,
+          "price_index_value": 0.99,
           "price_index_color": "GREEN",
-          "min_price_in_seller": 6350,
+          "min_price_in_seller": 6151,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -3100,12 +3022,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 1490,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
@@ -3459,12 +3375,6 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 2990,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
@@ -3513,7 +3423,7 @@
         "ozon_index_data": {
           "min_price": 2147,
           "min_price_currency": "RUB",
-          "price_index_value": 0.89,
+          "price_index_value": 0.9,
           "price_index_color": "SUPER",
           "min_price_in_seller": 2147,
           "min_price_in_seller_currency": "RUB"
@@ -3586,12 +3496,6 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 1350,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
@@ -3626,7 +3530,7 @@
         "external_index_data": {
           "min_price": 1007,
           "min_price_currency": "RUB",
-          "price_index_value": 0.86,
+          "price_index_value": 0.87,
           "price_index_color": "SUPER",
           "min_price_in_seller": 1007,
           "min_price_in_seller_currency": "RUB"
@@ -3643,7 +3547,7 @@
         "self_marketplaces_index_data": {
           "min_price": 1007,
           "min_price_currency": "RUB",
-          "price_index_value": 0.86,
+          "price_index_value": 0.87,
           "price_index_color": "SUPER",
           "min_price_in_seller": 1007,
           "min_price_in_seller_currency": "RUB"
@@ -3810,22 +3714,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 950,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 950,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -4052,22 +3944,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 1990,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 1990,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -4518,12 +4398,6 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 1250,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
@@ -4562,11 +4436,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 647,
+          "min_price": 652,
           "min_price_currency": "RUB",
           "price_index_value": 1.19,
           "price_index_color": "RED",
-          "min_price_in_seller": 647,
+          "min_price_in_seller": 652,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -4851,22 +4725,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 1270,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 1270,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -4984,22 +4846,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 3195,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 3195,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -5137,11 +4987,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 878,
+          "min_price": 852,
           "min_price_currency": "RUB",
-          "price_index_value": 1,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 878,
+          "price_index_value": 1.03,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 852,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -5152,13 +5002,13 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "GREEN",
+        "color_index": "YELLOW",
         "self_marketplaces_index_data": {
-          "min_price": 878,
+          "min_price": 852,
           "min_price_currency": "RUB",
-          "price_index_value": 1,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 878,
+          "price_index_value": 1.03,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 852,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -5212,12 +5062,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 1850,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
@@ -5921,22 +5765,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 3290,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 3290,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           }
         ],
         "ozon_actions_exist": false
@@ -6042,22 +5874,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 3290,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 3290,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           }
         ],
         "ozon_actions_exist": false
@@ -6630,12 +6450,6 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 68850,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
@@ -6981,22 +6795,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 2350,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 2350,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -7423,22 +7225,10 @@
             "date_to": "2027-01-20T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 8761,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 8761,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -8118,12 +7908,6 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 78850,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
@@ -8233,12 +8017,6 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 118850,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
@@ -8277,11 +8055,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -8292,13 +8070,13 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "GREEN",
+        "color_index": "YELLOW",
         "self_marketplaces_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -8457,22 +8235,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 74101,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 74101,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -8507,11 +8273,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 50313,
+          "min_price": 54452,
           "min_price_currency": "RUB",
-          "price_index_value": 0.91,
+          "price_index_value": 0.84,
           "price_index_color": "SUPER",
-          "min_price_in_seller": 50313,
+          "min_price_in_seller": 54452,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -8524,11 +8290,11 @@
         },
         "color_index": "SUPER",
         "self_marketplaces_index_data": {
-          "min_price": 50313,
+          "min_price": 54452,
           "min_price_currency": "RUB",
-          "price_index_value": 0.91,
+          "price_index_value": 0.84,
           "price_index_color": "SUPER",
-          "min_price_in_seller": 50313,
+          "min_price_in_seller": 54452,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -8662,22 +8428,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 2880,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 2880,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -8923,18 +8677,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 6190,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 6190,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           }
         ],
         "ozon_actions_exist": false
@@ -9065,18 +8807,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 6190,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 6190,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           }
         ],
         "ozon_actions_exist": false
@@ -9170,22 +8900,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 117661,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 117661,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -9222,7 +8940,7 @@
         "external_index_data": {
           "min_price": 86462,
           "min_price_currency": "RUB",
-          "price_index_value": 0.82,
+          "price_index_value": 0.83,
           "price_index_color": "SUPER",
           "min_price_in_seller": 86462,
           "min_price_in_seller_currency": "RUB"
@@ -9239,7 +8957,7 @@
         "self_marketplaces_index_data": {
           "min_price": 86462,
           "min_price_currency": "RUB",
-          "price_index_value": 0.82,
+          "price_index_value": 0.83,
           "price_index_color": "SUPER",
           "min_price_in_seller": 86462,
           "min_price_in_seller_currency": "RUB"
@@ -9598,12 +9316,6 @@
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 16475,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -10139,22 +9851,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 10741,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 10741,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -10403,7 +10103,7 @@
         "external_index_data": {
           "min_price": 1247,
           "min_price_currency": "RUB",
-          "price_index_value": 0.92,
+          "price_index_value": 0.93,
           "price_index_color": "SUPER",
           "min_price_in_seller": 1247,
           "min_price_in_seller_currency": "RUB"
@@ -10420,7 +10120,7 @@
         "self_marketplaces_index_data": {
           "min_price": 1247,
           "min_price_currency": "RUB",
-          "price_index_value": 0.92,
+          "price_index_value": 0.93,
           "price_index_color": "SUPER",
           "min_price_in_seller": 1247,
           "min_price_in_seller_currency": "RUB"
@@ -10567,18 +10267,6 @@
             "value": 15,
             "date_from": "2026-11-01T21:00:00Z",
             "date_to": "2026-12-31T20:59:00Z"
-          },
-          {
-            "title": "Супербустинг 11.11",
-            "value": 3790,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 3790,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           }
         ],
         "ozon_actions_exist": false
@@ -10678,22 +10366,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 2821,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 2821,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -11821,11 +11497,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 2017,
+          "min_price": 1963,
           "min_price_currency": "RUB",
-          "price_index_value": 1.08,
+          "price_index_value": 1.11,
           "price_index_color": "RED",
-          "min_price_in_seller": 2017,
+          "min_price_in_seller": 1963,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -12207,22 +11883,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 3195,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 3195,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -13801,22 +13465,10 @@
             "date_to": "2026-12-31T20:59:00Z"
           },
           {
-            "title": "Супербустинг 11.11",
-            "value": 1450,
-            "date_from": "2026-11-10T21:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
-          },
-          {
             "title": "0024 рассрочка в РК 30.11-13.12.26",
             "value": 24,
             "date_from": "2026-11-29T15:00:00Z",
             "date_to": "2026-12-14T07:01:00Z"
-          },
-          {
-            "title": "Супербустинг Чёрная пятница",
-            "value": 1450,
-            "date_from": "2026-11-26T23:00:00Z",
-            "date_to": "2026-12-09T20:59:59Z"
           },
           {
             "title": "Новогодний максимальный бустинг",
@@ -14469,11 +14121,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -14484,13 +14136,13 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "GREEN",
+        "color_index": "YELLOW",
         "self_marketplaces_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -14651,11 +14303,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 15335,
+          "min_price": 14817,
           "min_price_currency": "RUB",
-          "price_index_value": 1.01,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 15335,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 14817,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -14666,13 +14318,13 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "GREEN",
+        "color_index": "YELLOW",
         "self_marketplaces_index_data": {
-          "min_price": 15335,
+          "min_price": 14817,
           "min_price_currency": "RUB",
-          "price_index_value": 1.01,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 15335,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 14817,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -15712,11 +15364,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -15727,13 +15379,13 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "GREEN",
+        "color_index": "YELLOW",
         "self_marketplaces_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -15803,11 +15455,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -15818,13 +15470,13 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "GREEN",
+        "color_index": "YELLOW",
         "self_marketplaces_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
@@ -16076,12 +15728,12 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 50313,
-          "min_price_currency": "RUB",
-          "price_index_value": 0.92,
-          "price_index_color": "SUPER",
-          "min_price_in_seller": 50313,
-          "min_price_in_seller_currency": "RUB"
+          "min_price": 0,
+          "min_price_currency": "",
+          "price_index_value": 0,
+          "price_index_color": "WITHOUT_INDEX",
+          "min_price_in_seller": 0,
+          "min_price_in_seller_currency": ""
         },
         "ozon_index_data": {
           "min_price": 0,
@@ -16091,14 +15743,14 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "SUPER",
+        "color_index": "WITHOUT_INDEX",
         "self_marketplaces_index_data": {
-          "min_price": 50313,
-          "min_price_currency": "RUB",
-          "price_index_value": 0.92,
-          "price_index_color": "SUPER",
-          "min_price_in_seller": 50313,
-          "min_price_in_seller_currency": "RUB"
+          "min_price": 0,
+          "min_price_currency": "",
+          "price_index_value": 0,
+          "price_index_color": "WITHOUT_INDEX",
+          "min_price_in_seller": 0,
+          "min_price_in_seller_currency": ""
         },
         "competitor_index_data": null
       }
@@ -16167,11 +15819,11 @@
       },
       "price_indexes": {
         "external_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "ozon_index_data": {
@@ -16182,20 +15834,20 @@
           "min_price_in_seller": 0,
           "min_price_in_seller_currency": ""
         },
-        "color_index": "GREEN",
+        "color_index": "YELLOW",
         "self_marketplaces_index_data": {
-          "min_price": 73493,
+          "min_price": 69170,
           "min_price_currency": "RUB",
-          "price_index_value": 0.98,
-          "price_index_color": "GREEN",
-          "min_price_in_seller": 73493,
+          "price_index_value": 1.04,
+          "price_index_color": "YELLOW",
+          "min_price_in_seller": 69170,
           "min_price_in_seller_currency": "RUB"
         },
         "competitor_index_data": null
       }
     },
     {
-      "acquiring": 66.72,
+      "acquiring": 65.15,
       "offer_id": "EA888gen3-filter-kit",
       "product_id": 7088227476,
       "volume_weight": 0.8,
@@ -16221,7 +15873,7 @@
         "actions": [
           {
             "title": "Эластичный бустинг. Без ограничения срока действия",
-            "value": 6672,
+            "value": 6515,
             "date_from": "2025-03-19T21:00:44Z",
             "date_to": "2027-12-31T20:59:59Z"
           },
@@ -16251,8 +15903,20 @@
           },
           {
             "title": "Новогодний максимальный бустинг",
-            "value": 6672,
+            "value": 6515,
             "date_from": "2026-12-02T21:00:00Z",
+            "date_to": "2027-01-12T20:59:59Z"
+          },
+          {
+            "title": "Новогодний максимальный бустинг: усиление",
+            "value": 6515,
+            "date_from": "2026-12-06T21:00:00Z",
+            "date_to": "2027-01-12T20:59:59Z"
+          },
+          {
+            "title": "Новогодний супербустинг",
+            "value": 6515,
+            "date_from": "2026-12-09T21:00:00Z",
             "date_to": "2027-01-12T20:59:59Z"
           }
         ],
@@ -16261,10 +15925,10 @@
       "price": {
         "auto_action_enabled": false,
         "currency_code": "RUB",
-        "marketing_seller_price": 6672,
+        "marketing_seller_price": 6515,
         "min_price": 0,
         "old_price": 0,
-        "price": 6672,
+        "price": 6515,
         "retail_price": 0,
         "vat": 0,
         "auto_add_to_ozon_actions_list_enabled": true,
@@ -18020,22 +17684,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21841,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "https://v-1.ozone.ru/vod/video-67/01JWE2YHZXN25D0WEFQ5CJM8MN/asset_2_h264.mp4"
-            }
-          ]
-        },
-        {
           "id": 21837,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "video-29-05-25-08-08.mov"
+            }
+          ]
+        },
+        {
+          "id": 21841,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "https://v-1.ozone.ru/vod/video-67/01JWE2YHZXN25D0WEFQ5CJM8MN/asset_2_h264.mp4"
             }
           ]
         }
@@ -19046,22 +18710,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "Видео плитка товара от 17.10.2026 06:09"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-71/01M53XCB3WZVR969RQQ6C0G641/asset_1_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "Видео плитка товара от 17.10.2026 06:09"
             }
           ]
         }
@@ -20968,22 +20632,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "Видео плитка товара от 17.10.2026 06:11"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-73/01M53XFBD0QQ8RVETPYCRMDDB5/asset_1_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "Видео плитка товара от 17.10.2026 06:11"
             }
           ]
         }
@@ -22519,22 +22183,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "0AM325443D"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-71/01M53Y16BXFKV8CVWYXMQSR90W/asset_2_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "0AM325443D"
             }
           ]
         }
@@ -26246,22 +25910,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "0am325025z"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-73/01M5YTFJ8WWY6HXW4E0NW27ER8/asset_2_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "0am325025z"
             }
           ]
         }
@@ -27588,22 +27252,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21841,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "https://v-1.ozone.ru/vod/video-73/01M53XGASEWC61SPJ28EA07AHC/asset_1_h264.mp4"
-            }
-          ]
-        },
-        {
           "id": 21837,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "Видео плитка товара от 17.10.2026 06:11"
+            }
+          ]
+        },
+        {
+          "id": 21841,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "https://v-1.ozone.ru/vod/video-73/01M53XGASEWC61SPJ28EA07AHC/asset_1_h264.mp4"
             }
           ]
         }
@@ -30985,22 +30649,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21841,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "https://v-1.ozone.ru/vod/video-71/01M9AVDCHNGV1W4YXX0J3SP4M9/asset_2_h264.mp4"
-            }
-          ]
-        },
-        {
           "id": 21837,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "LEOPARTS — обзор и проверка мехатроника"
+            }
+          ]
+        },
+        {
+          "id": 21841,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "https://v-1.ozone.ru/vod/video-71/01M9AVDCHNGV1W4YXX0J3SP4M9/asset_2_h264.mp4"
             }
           ]
         }
@@ -31736,22 +31400,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "0AM927769D"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-73/01M60SXZSN6C0R9Z6AMCJW40BN/asset_3_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "0AM927769D"
             }
           ]
         }
@@ -32807,22 +32471,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21841,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "https://v-1.ozone.ru/vod/video-71/01M53XCB3WZVR969RQQ6C0G641/asset_1_h264.mp4"
-            }
-          ]
-        },
-        {
           "id": 21837,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "Видео плитка товара от 17.10.2026 06:09"
+            }
+          ]
+        },
+        {
+          "id": 21841,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "https://v-1.ozone.ru/vod/video-71/01M53XCB3WZVR969RQQ6C0G641/asset_1_h264.mp4"
             }
           ]
         }
@@ -33525,22 +33189,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "LEOPARTS — обзор и проверка мехатроника"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-71/01M9AVDCHNGV1W4YXX0J3SP4M9/asset_2_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "LEOPARTS — обзор и проверка мехатроника"
             }
           ]
         }
@@ -38778,22 +38442,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "salnik-tolkatelya-alum"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-73/01M5Z8R9SKF1YKH5NXKA09BDPX/asset_2_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "salnik-tolkatelya-alum"
             }
           ]
         }
@@ -49270,22 +48934,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21841,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "https://v-1.ozone.ru/vod/video-73/01M60SXZSN6C0R9Z6AMCJW40BN/asset_3_h264.mp4"
-            }
-          ]
-        },
-        {
           "id": 21837,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "0AM927769D"
+            }
+          ]
+        },
+        {
+          "id": 21841,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "https://v-1.ozone.ru/vod/video-73/01M60SXZSN6C0R9Z6AMCJW40BN/asset_3_h264.mp4"
             }
           ]
         }
@@ -49810,22 +49474,22 @@
       ],
       "complex_attributes": [
         {
-          "id": 21837,
-          "complex_id": 100001,
-          "values": [
-            {
-              "dictionary_value_id": 0,
-              "value": "LEOPARTS — обзор и проверка мехатроника"
-            }
-          ]
-        },
-        {
           "id": 21841,
           "complex_id": 100001,
           "values": [
             {
               "dictionary_value_id": 0,
               "value": "https://v-1.ozone.ru/vod/video-71/01M9AVDCHNGV1W4YXX0J3SP4M9/asset_2_h264.mp4"
+            }
+          ]
+        },
+        {
+          "id": 21837,
+          "complex_id": 100001,
+          "values": [
+            {
+              "dictionary_value_id": 0,
+              "value": "LEOPARTS — обзор и проверка мехатроника"
             }
           ]
         }
