@@ -4,9 +4,9 @@
   "campaign_id": 716316525,
   "audit_at": "2026-12-10T06:15:30.633328+00:00",
   "started_utc": "2026-12-10T06:41:31.463188+00:00",
-  "status": "write_intent",
+  "status": "applied_verified",
   "attempted_write": true,
-  "api_acknowledged": false,
+  "api_acknowledged": true,
   "historical_three_spend_rub": 153.06,
   "exact_paid_query_evidence": [
     {
@@ -3888,5 +3888,106 @@
   ],
   "already_present": [],
   "phrases_added": 7,
-  "updated_utc": "2026-12-10T06:41:41.157202+00:00"
+  "updated_utc": "2026-12-10T06:41:53.989593+00:00",
+  "api_result": {
+    "UpdateResults": [
+      {
+        "Id": 5826171512,
+        "Errors": []
+      },
+      {
+        "Id": 5826183946,
+        "Errors": []
+      },
+      {
+        "Id": 5826320196,
+        "Errors": []
+      },
+      {
+        "Id": 5828476541,
+        "Errors": []
+      }
+    ]
+  },
+  "readback": {
+    "all_verified": true,
+    "campaign_unchanged": true,
+    "ads_unchanged": true,
+    "keywords_unchanged": true,
+    "groups": {
+      "5826171512": {
+        "name": "DQ200 | Мехатроники без платы | Поиск",
+        "other_fields_unchanged": true,
+        "exact_expected_set": true,
+        "all_required_present": true,
+        "city_stopword_operator_preserved": true,
+        "old_count": 24,
+        "new_count": 27,
+        "additions": [
+          "\"автозапчасти для легковых автомобилей\"",
+          "\"авторазбор в якутске\"",
+          "авторазбор +в"
+        ]
+      },
+      "5826183946": {
+        "name": "DQ200 | Мехатроники с платой | Поиск",
+        "other_fields_unchanged": true,
+        "exact_expected_set": true,
+        "all_required_present": true,
+        "city_stopword_operator_preserved": true,
+        "old_count": 19,
+        "new_count": 20,
+        "additions": [
+          "авторазбор +в"
+        ]
+      },
+      "5826320196": {
+        "name": "Название: DQ200 | Электронные платы | Поиск.",
+        "other_fields_unchanged": true,
+        "exact_expected_set": true,
+        "all_required_present": true,
+        "city_stopword_operator_preserved": true,
+        "old_count": 10,
+        "new_count": 12,
+        "additions": [
+          "\"плата мехатроника dsg 7 dq500\"",
+          "авторазбор +в"
+        ]
+      },
+      "5828476541": {
+        "name": "DQ200 | Мехатроники общий запрос | Поиск",
+        "other_fields_unchanged": true,
+        "exact_expected_set": true,
+        "all_required_present": true,
+        "city_stopword_operator_preserved": true,
+        "old_count": 24,
+        "new_count": 25,
+        "additions": [
+          "авторазбор +в"
+        ]
+      },
+      "5828501772": {
+        "name": "DQ200 | Гидроплита и гидроблок | Поиск",
+        "other_fields_unchanged": true,
+        "exact_expected_set": true,
+        "all_required_present": true,
+        "city_stopword_operator_preserved": true,
+        "old_count": 0,
+        "new_count": 0,
+        "additions": []
+      },
+      "5828501773": {
+        "name": "DQ200 | Втулка штока 0AM325025D | Поиск",
+        "other_fields_unchanged": true,
+        "exact_expected_set": true,
+        "all_required_present": true,
+        "city_stopword_operator_preserved": true,
+        "old_count": 0,
+        "new_count": 0,
+        "additions": []
+      }
+    }
+  },
+  "all_verified": true,
+  "finished_utc": "2026-12-10T06:41:53.989573+00:00"
 }
