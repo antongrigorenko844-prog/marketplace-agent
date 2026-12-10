@@ -1,0 +1,50 @@
+name: "LEOPARTS Direct — exclude авторазбор and авторазборка broadly in 4 active groups"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-autoyard-broad-negatives-20261210.yml"]
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  exclude-auto-yards:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Validate only two broad auto-yard negatives and no commercial collisions
+        run: |
+          python -m py_compile .github/scripts/direct_autoyard_broad_negatives_20261210.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_autoyard_broad_negatives_20261210 as a
+          assert a.CID==716316525
+          assert a.TERMS==('авторазбор','авторазборка')
+          assert len(a.GROUPS)==4
+          assert set(a.GROUPS)=={5826171512,5826183946,5826320196,5828476541}
+          assert all(a.previous.tokens(x)==[x] for x in a.TERMS)
+          print('PRECHECK: two one-word negative terms, four active DQ200 groups, no campaign or paused components')
+          PY
+      - name: Safely apply group negative additions only; compare live API readback
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_autoyard_broad_negatives_20261210.py
+      - name: Preserve immutable operation receipt
+        if: always()
+        run: |
+          if test -s data/direct_autoyard_broad_negatives_20261210_result.json; then
+            bash .github/scripts/save_data.sh data/direct_autoyard_broad_negatives_20261210_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-autoyard-broad-${{ github.run_id }}
+          path: data/direct_autoyard_broad_negatives_20261210_result.json
+          if-no-files-found: warn
