@@ -12,9 +12,9 @@
     "авторазбор",
     "авторазборка"
   ],
-  "status": "write_intent",
+  "status": "applied_verified",
   "attempted_write": true,
-  "api_acknowledged": false,
+  "api_acknowledged": true,
   "phrases_added": 8,
   "already_present": [],
   "started_utc": "2026-12-10T07:52:50.569151+00:00",
@@ -3881,5 +3881,101 @@
       }
     }
   ],
-  "updated_utc": "2026-12-10T07:52:59.956777+00:00"
+  "updated_utc": "2026-12-10T07:53:11.905927+00:00",
+  "api_result": {
+    "UpdateResults": [
+      {
+        "Id": 5826171512,
+        "Errors": []
+      },
+      {
+        "Id": 5826183946,
+        "Errors": []
+      },
+      {
+        "Id": 5826320196,
+        "Errors": []
+      },
+      {
+        "Id": 5828476541,
+        "Errors": []
+      }
+    ]
+  },
+  "readback": {
+    "all_verified": true,
+    "campaign_unchanged": true,
+    "ads_unchanged": true,
+    "keywords_unchanged": true,
+    "groups": {
+      "5826171512": {
+        "name": "DQ200 | Мехатроники без платы | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_single_words_present": true,
+        "before_count": 27,
+        "after_count": 29,
+        "new_negatives": [
+          "авторазбор",
+          "авторазборка"
+        ]
+      },
+      "5826183946": {
+        "name": "DQ200 | Мехатроники с платой | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_single_words_present": true,
+        "before_count": 20,
+        "after_count": 22,
+        "new_negatives": [
+          "авторазбор",
+          "авторазборка"
+        ]
+      },
+      "5826320196": {
+        "name": "Название: DQ200 | Электронные платы | Поиск.",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_single_words_present": true,
+        "before_count": 12,
+        "after_count": 14,
+        "new_negatives": [
+          "авторазбор",
+          "авторазборка"
+        ]
+      },
+      "5828476541": {
+        "name": "DQ200 | Мехатроники общий запрос | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_single_words_present": true,
+        "before_count": 25,
+        "after_count": 27,
+        "new_negatives": [
+          "авторазбор",
+          "авторазборка"
+        ]
+      },
+      "5828501772": {
+        "name": "DQ200 | Гидроплита и гидроблок | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_single_words_present": true,
+        "before_count": 0,
+        "after_count": 0,
+        "new_negatives": []
+      },
+      "5828501773": {
+        "name": "DQ200 | Втулка штока 0AM325025D | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_single_words_present": true,
+        "before_count": 0,
+        "after_count": 0,
+        "new_negatives": []
+      }
+    }
+  },
+  "all_verified": true,
+  "finished_utc": "2026-12-10T07:53:11.905910+00:00"
 }
