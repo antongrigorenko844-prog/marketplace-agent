@@ -1,0 +1,53 @@
+name: "LEOPARTS Direct — three exact junk queries + conservative auto-yard city exclusion 20261210"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-three-and-auto-city-negatives-20261210.yml"]
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  precise-negatives:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Validate owner-requested exact phrases, campaign and city pattern without writing
+        run: |
+          python -m py_compile .github/scripts/direct_three_and_auto_city_negatives_20261210.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_three_and_auto_city_negatives_20261210 as m
+          rows,stamp=m.read_audit()
+          plan=m.negatives_by_group()
+          assert m.CID == 716316525
+          assert m.AUTO_CITY == 'авторазбор +в'
+          assert len(rows)==3 and round(sum(x['cost_rub'] for x in rows),2)==153.06
+          assert len(m.COVERED_GROUPS)==4 and sum(map(len,plan.values()))==7
+          assert all(x['negative'].startswith('"') and x['negative'].endswith('"') for x in rows)
+          assert set(plan)=={5826171512,5826183946,5826320196,5828476541}
+          print('Verified exactly 3 paid queries, 4 city-negative group scopes; no budgets, ads, bids or keywords')
+          PY
+      - name: Apply only group negatives after fresh API preflight, verify full readback
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_three_and_auto_city_negatives_20261210.py
+      - name: Preserve exact API receipt and outcome
+        if: always()
+        run: |
+          if test -s data/direct_three_and_auto_city_negatives_20261210_result.json; then
+            bash .github/scripts/save_data.sh data/direct_three_and_auto_city_negatives_20261210_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-negatives-20261210-${{ github.run_id }}
+          path: data/direct_three_and_auto_city_negatives_20261210_result.json
+          if-no-files-found: warn
