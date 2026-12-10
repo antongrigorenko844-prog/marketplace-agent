@@ -1,0 +1,50 @@
+name: "LEOPARTS Direct — exclude informational Skoda Octavia query 20261210"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-octavia-information-negative-20261210.yml"]
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  apply-one-information-negative:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Verify paid search evidence and narrow one-adgroup negative
+        run: |
+          python -m py_compile .github/scripts/direct_octa_information_negative_20261210.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_octa_information_negative_20261210 as m
+          q,date=m.read_evidence()
+          assert m.CID==716316525 and m.GID==5828476541
+          assert m.NEG=='!что !такое мехатроник шкода октавия'
+          assert len(m.previous.tokens(m.NEG))<=7
+          assert q['cost_rub']==49.33 and q['conversions_reported']==0
+          print('Preflight: one informational negative, only in general DQ200 ad group; other settings protected')
+          PY
+      - name: Live preflight, update only group negative list, verify API readback
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_octa_information_negative_20261210.py
+      - name: Preserve API receipt for review
+        if: always()
+        run: |
+          if test -s data/direct_octa_information_negative_20261210_result.json; then
+            bash .github/scripts/save_data.sh data/direct_octa_information_negative_20261210_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-info-octavia-${{ github.run_id }}
+          path: data/direct_octa_information_negative_20261210_result.json
+          if-no-files-found: warn
