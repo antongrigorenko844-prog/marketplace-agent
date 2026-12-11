@@ -1,0 +1,74 @@
+name: "LEOPARTS Direct — DQ500 negative live readback ONLY no repeat writes"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-mechatronic-dq500-readback-only-20261211.yml"]
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  verify-dq500:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Verify four DQ500 adgroup negative settings from live Yandex Direct API, strictly READONLY
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: |
+          python - <<'PY'
+          import json,sys
+          from pathlib import Path
+          from datetime import datetime,timezone
+          sys.path.insert(0,'.github/scripts')
+          import direct_mechatronic_dq500_broad_negative_20261211 as op
+          from direct_mass_negatives_apply_20261120 import atomic_save
+          result=Path('data/direct_mechatronic_dq500_readback_20261211_result.json')
+          prior=json.loads(Path('data/direct_mechatronic_dq500_broad_negative_20261211_result.json').read_text())
+          assert prior['campaign_id']==716316525
+          assert prior['attempted_write'] and prior['status']=='blocked_or_unverified'
+          assert prior.get('error_type')=='KeyError'
+          assert prior['phrases_added']==4
+          assert prior['terms']==['мехатроник dq500']
+          assert len(prior['planned_changes'])==4
+          before=prior['baseline']
+          after=op.snap()  # Read-only API get(), no adgroup update
+          verified=op.validate(before,after)
+          doc={'operation':'LEOPARTS_DQ500_POST_FAILURE_READBACK_20261211',
+               'mode':'read_only_reconciliation','ad_mutations':0,
+               'checked_utc':datetime.now(timezone.utc).isoformat(),
+               'campaign_id':716316525,
+               'original_attempted_write':True,
+               'original_journal_status':prior['status'],
+               'source_exception':prior.get('error'),
+               'api_live_readback':verified,
+               'all_four_negatives_present':all(
+                 row['broad_dq500_negative_present'] and row['expected_negative_set']
+                 for gid,row in verified['groups'].items() if int(gid) in op.GROUPS),
+               'no_other_campaign_changes':verified['campaign_unchanged'] and
+                  verified['ads_unchanged'] and verified['keywords_unchanged'],
+               'status':'applied_verified_readonly' if verified['all_verified'] else 'unverified_do_not_retry'}
+          atomic_save(result,doc)
+          print('DIRECT_DQ500_POST_FAILURE_READBACK',json.dumps(
+            {k:doc[k] for k in ['status','all_four_negatives_present','no_other_campaign_changes']},
+            ensure_ascii=False),flush=True)
+          assert verified['all_verified'], 'Live API readback mismatch, DO NOT retry a write'
+          PY
+      - name: Preserve read-only reconciliation result
+        if: always()
+        run: |
+          if test -s data/direct_mechatronic_dq500_readback_20261211_result.json; then
+            bash .github/scripts/save_data.sh data/direct_mechatronic_dq500_readback_20261211_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-dq500-readback-${{ github.run_id }}
+          path: data/direct_mechatronic_dq500_readback_20261211_result.json
+          if-no-files-found: warn
