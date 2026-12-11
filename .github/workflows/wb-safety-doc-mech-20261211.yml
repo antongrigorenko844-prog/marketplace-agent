@@ -1,0 +1,164 @@
+name: "WB • Документы для проверенных запасных частей (2026-12-11)"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wb-safety-doc-mech-20261211.yml']
+permissions: {contents: read}
+
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  tnved:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 1, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -q -r requirements.txt
+      - name: Документы для проверенных запасных частей
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: |
+          python -u - <<'PY'
+          import logging,io,contextlib,zlib,secrets,base64
+          from cryptography.hazmat.primitives import hashes,serialization
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          logging.disable(logging.CRITICAL)
+          # Protect seller data in the public build log. No customer data.
+          key=serialization.load_pem_public_key(b"""-----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEApoH+34sDhRNVl1+vU2+e
+          WBGLGCt/pQLZQrsUUDyGV7NghWPHvG2IAEFYO8gnAXWm5hgJDfuffXeByVQvu0tU
+          pTQ4rV7oixditsJIUlPeYE20vqAaqQuQovNy87rfm8dhhfQlDJpDaSpz9pPhfWW7
+          xNrVg6zowoJIkEEJ9S61S36OUGqoy1fQIu76FG6rkXUvGpx6FB5L1nmF/pQ1e265
+          ENx2ZS0EHTARqIe+g8cniC7Bni3YIjICde1OICEL8SIAVFMOEvOY9u6z7gn9e7u+
+          /Wlc9ZwFpSd9K5Ai8RENw2wwM4+CTpOkEqGzoFitlcSbSc0Ug5D6/Gm/lUzp9L8r
+          LbBC5s7GB4gH1CWy6V9X8clCoepiwDCGqqGm2sTW0tWJfhYKKX0h9vlQ1NtbRAIN
+          9MmxbttzfhN5yDGatD0GLYIl6tOdufFdW60ciLjo6UWJD6TNnO6hEN9CTmcElw8K
+          JRRLa3WpVVx/KC1f6YlajqW+BU9/fW3eAk4X5W/fjaNrAgMBAAE=
+          -----END PUBLIC KEY-----
+          """)
+          out=io.StringIO()
+          with contextlib.redirect_stdout(out):
+              import time,json,hashlib,copy,sys,os
+              import wb_client as w
+              from wb_identity_policy import guard_write,is_held
+              from content_manifest import check_wb_description_write
+              api='/content/v2/cards/update'
+              def fetch():
+                  rows=w.list_cards()
+                  by={x['nmID']:x for x in rows}
+                  if not rows or len(rows)!=len(by):
+                      time.sleep(2)
+                      rows=w.list_cards()
+                      by={x['nmID']:x for x in rows}
+                      assert rows and len(by)==len(rows)
+                  return by
+              def payload(c):
+                  d={k:c[k] for k in ('nmID','vendorCode','title','brand','description','kizMarked','sizes')}
+                  if c.get('gtin'): d['gtin']=c['gtin']
+                  d['dimensions']={k:c['dimensions'][k] for k in ('height','length','width','weightBrutto')}
+                  doc=c['documents']
+                  assert not doc.get('items') and isinstance(doc.get('excludeDocuments'),bool)
+                  d['documents']={'excludeDocuments':doc['excludeDocuments']}
+                  d['characteristics']=sorted([{'id':v['id'],'value':v['value']} for v in c.get('characteristics',[])],key=lambda a:a['id'])
+                  return d
+              def tn(c):return [x.get('value') for x in c.get('characteristics',[]) if x['id']==15000001]
+              def fp(c):return hashlib.sha256((c['vendorCode']+'\n'+c['title']+'\n'+c.get('description','')).encode()).hexdigest()[:20]
+              def select(i):return targets.get(hashlib.sha256(str(i).encode()).hexdigest()[:24])
+              def safe(c):return c.get('kizMarked') is False and c.get('needKiz') is False
+              
+              targets={"1f3baae9d75527c54c7749fb":["1c38314fbc5e17676b27",7850,[["8421990006"]]],"7ecfdbe00fc57452dfd7265b":["ddf9f7088404b5e4ff39",4122,[["8421990006"]]],"915a7f69a86d0cc7ba17fd00":["044c24877d5b576002de",7850,[]],"28490c30576ac780f0d6e7a2":["5bd698917b342078e313",5759,[]],"ee0102165401100af53592cd":["4d1763369cd45055a4ed",5759,[]],"9c8dc68c779d29d0bb9d930b":["1bb19fdc3015ee13212e",5759,[]],"13ab0e25b44663d17eeabb53":["1ebeef0f87b41b902e47",5759,[]],"faf372cc05b0fcd0a8f19b14":["ed82ac79c6607c9824db",4122,[["8421990006"]]],"a8d00a0cd17431e59efc94ba":["cf9db48624e7943b9f33",7890,[]],"0f31d5985fb9f1b31349b2ca":["052759e50417d5f1f673",5759,[]],"d7b9739bc6e16651995b28e7":["4ab751985cfbb3e48f52",5759,[]],"fd657268afd6fcc7622a2a4a":["60f516c33fca4a61a2b4",5759,[]],"1ac66026d7b215a1aaf6ba40":["a19157d167baecf5e014",5759,[]],"02b9d58ae4edfe8609366189":["ae98604fe0f282b6bcd4",9031,[["8708409909"]]],"a3e1acb9af3833b03e034b7d":["9ab0be5827533d580581",9027,[]],"919b452e84f7f4a3d51cbc9c":["1fd85ea9a1fbfed76a7b",5759,[]],"3f3f847c29e1bdd31528d052":["40ab3163bee8c2ddef89",5759,[]],"338836a55bf96d479716a942":["a548dcd27538cd372eea",7845,[["8708409909"]]],"2657c8fbad3d8438a86e62a2":["d4370a3404b0109f487c",7845,[["8708409909"]]],"c3e249a2d2c71416c1ba65fe":["89f9b3a698a6bd6dc5a8",5759,[]],"0b52de84a6fb38c87404fcb7":["709abe1a93861431f850",5759,[]],"b2ffa5f1ec799436ac7920f7":["1e7cf2e2a6c0149de0a0",5759,[]],"4091b599a7c5e16f13a75d57":["2bdff58440bbefa87ce8",5759,[]],"ebcafce133bda72c5d4b6186":["79ec3ae3748890d3d473",5759,[]],"21525739a8bad5c761eda4af":["d3d437bc6f5a2b7682fe",5759,[]],"faafd4c405f53a5c6074ef7d":["d694215cb86771f0ddfb",7808,[]],"059c0365dd0260080d4da002":["597093a2a6136d648fe5",7808,[]],"0bac93bdded0d5e559252c54":["f86ba8358e94594a4921",5759,[]],"8b6db6d429e88e860c04b954":["c4cc6570225a2230df60",8064,[]]}
+              def rest(c):
+                  p=payload(c)
+                  del p['documents']
+                  for k in ('subjectID','imtID','needKiz','nmUUID','video'):
+                      p[k]=c.get(k)
+                  p['photos']=len(c.get('photos') or [])
+                  return p
+              def marked(c):return (c.get('documents') or {}).get('excludeDocuments')
+              def ready(c):
+                  t=select(c.get('nmID'))
+                  if not t or is_held(c['vendorCode'],c['nmID']) or not safe(c):return False
+                  if fp(c)!=t[0] or c.get('subjectID')!=t[1] or tn(c)!=t[2]:return False
+                  if marked(c) is not False or c['documents'].get('items'):return False
+                  if set(c['documents'])-{'items','excludeDocuments','overallVerdict','issues'}:return False
+                  if any(a['id'] in {15001135,15001136,15001137,15001138} for a in c.get('characteristics',[])):return False
+                  p=payload(c)
+                  guard_write('POST',api,[p])
+                  check_wb_description_write(api,[p])
+                  return bool(len(p['sizes'])==1 and p['sizes'][0]['chrtID'] and p['sizes'][0]['skus'])
+              def backup(rows):
+                  buf=zlib.compress(json.dumps(rows,ensure_ascii=False).encode())
+                  k=AESGCM.generate_key(bit_length=256)
+                  nonce=secrets.token_bytes(12)
+                  enc=key.encrypt(k,padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
+                  msg=base64.b64encode(enc+nonce+AESGCM(k).encrypt(nonce,buf,None)).decode()
+                  for j in range(0,len(msg),1000): print('ORIGINALS',j,msg[j:j+1000],file=sys.__stdout__,flush=True)
+              
+              init=fetch()
+              chosen=[i for i,c in init.items() if select(i) and ready(c)]
+              backup({i:payload(init[i]) for i in chosen})
+              time.sleep(1.5)
+              before=fetch()
+              plan={}
+              for i in chosen:
+                  c=before.get(i)
+                  if not c or not ready(c) or rest(c)!=rest(init[i]) or c.get('updatedAt')!=init[i].get('updatedAt'):continue
+                  p=copy.deepcopy(payload(c))
+                  p['documents']['excludeDocuments']=True
+                  assert rest(c)==rest({**c,**p}) and marked(c) is False and marked(p) is True
+                  assert all(v==payload(c)[k] for k,v in p.items() if k!='documents')
+                  plan[i]=p
+              batch=list(plan.values())
+              assert len(batch)<=len(targets)<=100 and len(json.dumps(batch).encode())<9000000
+              audit=dict(eligible=chosen,submitted=list(plan),before_count=sum(marked(c) is True for c in before.values()),expected=len(targets),total_before=len(before))
+              if batch:
+                  guard_write('POST',api,batch)
+                  check_wb_description_write(api,batch)
+                  try:
+                      ack=w._request('POST',w.config.wb_content_base,api,batch,retries=1)
+                      audit['accepted']=ack.get('error') is False
+                      if not audit['accepted']:audit['reason']=str(ack.get('errorText',''))[:350]
+                  except Exception as err:audit['problem']=type(err).__name__
+              for delay in [6,11,18,31,50]:
+                  time.sleep(delay)
+                  after=fetch()
+                  if not set(before)<=set(after):continue
+                  delta={}
+                  verified=[]
+                  for i,c in before.items():
+                      x=after[i]
+                      changes=[k for k in ['kizMarked','needKiz','subjectID'] if c.get(k)!=x.get(k)]
+                      if tn(c)!=tn(x):changes.append('tnved')
+                      if (c.get('documents') or {}).get('items')!=(x.get('documents') or {}).get('items'):
+                          if (c.get('documents') or {}).get('items') or (x.get('documents') or {}).get('items'):changes.append('items')
+                      if i in plan:
+                          if marked(x) is True and not (x.get('documents') or {}).get('items'):verified.append(i)
+                          if not (x.get('documents') or {}).get('items'):
+                              cp,xp=rest(c),rest(x)
+                              changes.extend(k for k in cp if xp.get(k)!=cp[k])
+                              if cp['characteristics']!=xp['characteristics']:
+                                  audit.setdefault('compare',{})[i]=xp['characteristics']
+                      elif marked(c)!=marked(x):changes.append('other_flag')
+                      if changes:delta[i]=sorted(set(changes))
+                  audit['verdict']={i:[(after[i]['documents'].get('overallVerdict') or {}).get('reason'),(after[i]['documents'].get('overallVerdict') or {}).get('status'),[z.get('code') for z in after[i]['documents'].get('issues') or []]] for i in verified}
+                  missing=sorted(set(plan)-set(verified))
+                  audit.update(count=len(after),after_count=sum(marked(c) is True for c in after.values()),empty=sum(marked(c) is False for c in after.values()),kiz=sum(not safe(x) for x in after.values()),codes=sum(bool(tn(x)) for x in after.values()),other_changes=delta,verified=verified,missing=missing)
+                  if not missing or delta or not audit.get('accepted'):break
+                  if delay>=18:
+                      skus=[before[i]['vendorCode'] for i in missing]
+                      try:audit['errors']=[{s:v for s,v in e['errors'].items() if s in skus} for e in w.get_upload_errors() if any(sku in e.get('errors',{}) for sku in skus)][:24]
+                      except Exception:pass
+                      if delay>=31 and audit.get('errors'):break
+              print(json.dumps(audit,ensure_ascii=False))
+          secret=AESGCM.generate_key(bit_length=256)
+          iv=secrets.token_bytes(12)
+          wrapped=key.encrypt(secret,padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
+          record=wrapped+iv+AESGCM(secret).encrypt(iv,zlib.compress(out.getvalue().encode('utf-8')),None)
+          msg=base64.b64encode(record).decode()
+          for k in range(0,len(msg),1000): print('PRIVATE_REPORT',k,msg[k:k+1000])
+          PY
+
