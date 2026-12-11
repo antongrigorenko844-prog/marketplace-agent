@@ -1,0 +1,83 @@
+{
+  "operation": "LEOPARTS_DQ500_POST_FAILURE_READBACK_20261211",
+  "mode": "read_only_reconciliation",
+  "ad_mutations": 0,
+  "checked_utc": "2026-12-11T00:28:53.340437+00:00",
+  "campaign_id": 716316525,
+  "original_attempted_write": true,
+  "original_journal_status": "blocked_or_unverified",
+  "source_exception": "'broad_single_words_present'",
+  "api_live_readback": {
+    "all_verified": true,
+    "campaign_unchanged": true,
+    "ads_unchanged": true,
+    "keywords_unchanged": true,
+    "groups": {
+      "5826171512": {
+        "name": "DQ200 | Мехатроники без платы | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_dq500_negative_present": true,
+        "before_count": 29,
+        "after_count": 30,
+        "new_negatives": [
+          "мехатроник dq500"
+        ]
+      },
+      "5826183946": {
+        "name": "DQ200 | Мехатроники с платой | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_dq500_negative_present": true,
+        "before_count": 22,
+        "after_count": 23,
+        "new_negatives": [
+          "мехатроник dq500"
+        ]
+      },
+      "5826320196": {
+        "name": "Название: DQ200 | Электронные платы | Поиск.",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_dq500_negative_present": true,
+        "before_count": 14,
+        "after_count": 15,
+        "new_negatives": [
+          "мехатроник dq500"
+        ]
+      },
+      "5828476541": {
+        "name": "DQ200 | Мехатроники общий запрос | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_dq500_negative_present": true,
+        "before_count": 28,
+        "after_count": 29,
+        "new_negatives": [
+          "мехатроник dq500"
+        ]
+      },
+      "5828501772": {
+        "name": "DQ200 | Гидроплита и гидроблок | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_dq500_negative_present": true,
+        "before_count": 0,
+        "after_count": 0,
+        "new_negatives": []
+      },
+      "5828501773": {
+        "name": "DQ200 | Втулка штока 0AM325025D | Поиск",
+        "other_fields_unchanged": true,
+        "expected_negative_set": true,
+        "broad_dq500_negative_present": true,
+        "before_count": 0,
+        "after_count": 0,
+        "new_negatives": []
+      }
+    }
+  },
+  "all_four_negatives_present": true,
+  "no_other_campaign_changes": true,
+  "status": "applied_verified_readonly"
+}
