@@ -119,7 +119,7 @@ def validate(before,after):
     keys_ok=stable(before["keywords"])==stable(after["keywords"])
     verified=campaign_ok and ads_ok and keys_ok and all(
         v["other_fields_unchanged"] and v["expected_negative_set"]
-          and v["broad_single_words_present"] for v in results.values())
+          and v["broad_dq500_negative_present"] for v in results.values())
     return {"all_verified":verified,"campaign_unchanged":campaign_ok,
             "ads_unchanged":ads_ok,"keywords_unchanged":keys_ok,
             "groups":results}
