@@ -1,0 +1,50 @@
+name: "LEOPARTS Direct — exclude мехатроник dq500 in 4 active DQ200 groups"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-mechatronic-dq500-broad-negative-20261211.yml"]
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  exclude-dq500-mechatronic:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Validate the exact two-word unquoted DQ500 negative and commercial protection
+        run: |
+          python -m py_compile .github/scripts/direct_mechatronic_dq500_broad_negative_20261211.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_mechatronic_dq500_broad_negative_20261211 as a
+          assert a.CID == 716316525
+          assert a.TERMS == ('мехатроник dq500',)
+          assert set(a.GROUPS)=={5826171512,5826183946,5826320196,5828476541}
+          assert a.previous.tokens(a.TERMS[0]) == ['мехатроник','dq500']
+          assert not any('dq500' in a.previous.tokens(s) for s in a.previous.PROTECTED)
+          print('Only four active DQ200 groups and one unquoted two-word DQ500 phrase. No campaign, budgets or paused groups')
+          PY
+      - name: Apply one unquoted DQ500 negative per active group and verify full readback
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_mechatronic_dq500_broad_negative_20261211.py
+      - name: Preserve readback receipt
+        if: always()
+        run: |
+          if test -s data/direct_mechatronic_dq500_broad_negative_20261211_result.json; then
+            bash .github/scripts/save_data.sh data/direct_mechatronic_dq500_broad_negative_20261211_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-mech-dq500-negative-${{ github.run_id }}
+          path: data/direct_mechatronic_dq500_broad_negative_20261211_result.json
+          if-no-files-found: warn
