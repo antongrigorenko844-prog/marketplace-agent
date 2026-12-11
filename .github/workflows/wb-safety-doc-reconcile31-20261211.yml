@@ -1,0 +1,77 @@
+name: "WB • Сверка причин блокировки по выгрузке WB (2026-12-11)"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wb-safety-doc-reconcile31-20261211.yml']
+permissions: {contents: read}
+
+jobs:
+  tnved:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 1, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -q -r requirements.txt
+      - name: Сверка причин блокировки по выгрузке WB
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: |
+          python -u - <<'PY'
+          import logging,io,contextlib,zlib,secrets,base64
+          from cryptography.hazmat.primitives import hashes,serialization
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          logging.disable(logging.CRITICAL)
+          # Protect seller data in the public build log. No customer data.
+          key=serialization.load_pem_public_key(b"""-----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEApoH+34sDhRNVl1+vU2+e
+          WBGLGCt/pQLZQrsUUDyGV7NghWPHvG2IAEFYO8gnAXWm5hgJDfuffXeByVQvu0tU
+          pTQ4rV7oixditsJIUlPeYE20vqAaqQuQovNy87rfm8dhhfQlDJpDaSpz9pPhfWW7
+          xNrVg6zowoJIkEEJ9S61S36OUGqoy1fQIu76FG6rkXUvGpx6FB5L1nmF/pQ1e265
+          ENx2ZS0EHTARqIe+g8cniC7Bni3YIjICde1OICEL8SIAVFMOEvOY9u6z7gn9e7u+
+          /Wlc9ZwFpSd9K5Ai8RENw2wwM4+CTpOkEqGzoFitlcSbSc0Ug5D6/Gm/lUzp9L8r
+          LbBC5s7GB4gH1CWy6V9X8clCoepiwDCGqqGm2sTW0tWJfhYKKX0h9vlQ1NtbRAIN
+          9MmxbttzfhN5yDGatD0GLYIl6tOdufFdW60ciLjo6UWJD6TNnO6hEN9CTmcElw8K
+          JRRLa3WpVVx/KC1f6YlajqW+BU9/fW3eAk4X5W/fjaNrAgMBAAE=
+          -----END PUBLIC KEY-----
+          """)
+          out=io.StringIO()
+          with contextlib.redirect_stdout(out):
+              import json,hashlib,time,wb_client as w
+              targets=["96adfdc5ab9360e6b331eca8","3fdb3f384ce70efdc6294f18","714341233a40b543fc9aeca2","02cbe5a2cba9b59877faa6b5","19570b5400933844ec26e45a","4d51dd50aa8669d3516532e5","fca95e43ef44a1c8cde26cce","5e6b0b63341b71cf79e802d0","f1b9b21eadbb123f3213c369","7a116285e7147135ac392d1c","409bd6921828d75ae666e93b","46fe98d11a958508884a2cee","8b6db6d429e88e860c04b954","915a7f69a86d0cc7ba17fd00","89c343dc7c6d5e0ed9ae07ba","e1e861c66599a5a3596b579c","2e640c1df7c91bf97d686c67","f1969370ffd002dff2e64940","3b49edae36460ad1e935201d","49d81ecaa7989b2ff5eb2c14","fe04274884dd8ee6e7bf0173","0dc1142be8be7ec4ade4c4db","d0fcc87a418fa7990f42548e","a3e1acb9af3833b03e034b7d","f008f3e91e2d8ebfa288ded3","53c6bb242bbab8a47f3195bc","bdd9079a668b877606f325b2","45c8c97fec888679a77c78a1","67ee546ed5bcaa1c1bca6661","8f172290cca22f8918f70f2e","70a3a56fef1a091bc1016eb0"]
+              rows=w.list_cards()
+              selected=[c for c in rows if hashlib.sha256(str(c['nmID']).encode()).hexdigest()[:24] in targets]
+              result={'count':len(rows),'subjects':{},'detail':{},'meta':{},'tn':{},'errors':[]}
+              for c in selected:
+                  permitted=('subjectID','subjectName','imtID','updatedAt','kizMarked','needKiz','dimensions','gtin','hasTnved','isBanned','isBlocked')
+                  r={k:c[k] for k in permitted if k in c}
+                  d=c.get('documents') or {}
+                  r.update(doc={k:v for k,v in d.items() if k!='items'},attached=len(d.get('items',[]) or []),attrs=[a.get('id') for a in c.get('characteristics',[])],tn=[a.get('value') for a in c.get('characteristics',[]) if a.get('id')==15000001],fp=hashlib.sha256((c['vendorCode']+'\n'+c['title']+'\n'+c.get('description','')).encode()).hexdigest()[:20])
+                  result['detail'][c['nmID']]=r
+              sids={8064}
+              for sid in sorted(sids):
+                  try:
+                      attrs=w.get_subject_characteristics(sid)
+                      result['meta'][sid]=[{'id':a.get('charcID'),'required':a.get('required'),'type':a.get('charcType'),'name':a.get('name')} for a in attrs]
+                      time.sleep(.68)
+                      choices=w._request('GET',w.config.wb_content_base,'/content/v2/directory/tnved?subjectID='+str(sid),retries=2).get('data') or []
+                      result['tn'][sid]=[a for a in choices if a.get('tnved') in {'8481201009','8479899707','8708409909'}]
+                  except Exception as ex: result['errors'].append([sid,type(ex).__name__])
+                  time.sleep(.72)
+              try:
+                  for s in w.get_subjects(name='Гидроаккумуляторы'):
+                      if s.get('subjectID') in sids: result['subjects'][s['subjectID']]=s
+              except Exception:pass
+              print(json.dumps(result,ensure_ascii=False))
+          secret=AESGCM.generate_key(bit_length=256)
+          iv=secrets.token_bytes(12)
+          wrapped=key.encrypt(secret,padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
+          record=wrapped+iv+AESGCM(secret).encrypt(iv,zlib.compress(out.getvalue().encode('utf-8')),None)
+          msg=base64.b64encode(record).decode()
+          for k in range(0,len(msg),1000): print('PRIVATE_REPORT',k,msg[k:k+1000])
+          PY
+
