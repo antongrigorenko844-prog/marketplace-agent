@@ -1,9 +1,9 @@
 {
-  "checked_utc": "2026-12-08T08:07:10.692999+00:00",
+  "checked_utc": "2026-12-11T10:27:20.570796+00:00",
   "mode": "read_only",
   "seller_writes": 0,
-  "start": "2026-10-09",
-  "end": "2026-12-07",
+  "start": "2026-10-12",
+  "end": "2026-12-10",
   "sections": {
     "analytics": {
       "status": "ok",
@@ -15,18 +15,6 @@
         "missing_dates": [],
         "rows": 60,
         "daily": {
-          "2026-10-09": {
-            "revenue": 143583.0,
-            "ordered_units": 24.0
-          },
-          "2026-10-10": {
-            "revenue": 44453.0,
-            "ordered_units": 21.0
-          },
-          "2026-10-11": {
-            "revenue": 65554.0,
-            "ordered_units": 12.0
-          },
           "2026-10-12": {
             "revenue": 86514.0,
             "ordered_units": 12.0
@@ -254,50 +242,62 @@
           "2026-12-07": {
             "revenue": 26425.0,
             "ordered_units": 6.0
+          },
+          "2026-12-08": {
+            "revenue": 59080.0,
+            "ordered_units": 16.0
+          },
+          "2026-12-09": {
+            "revenue": 166706.0,
+            "ordered_units": 18.0
+          },
+          "2026-12-10": {
+            "revenue": 81892.0,
+            "ordered_units": 16.0
           }
         },
         "windows": {
           "30d_current": {
-            "from": "2026-11-08",
-            "to": "2026-12-07",
+            "from": "2026-11-11",
+            "to": "2026-12-10",
             "days_returned": 30,
-            "revenue": 2945610.0,
-            "ordered_units": 383.0
+            "revenue": 2851307.0,
+            "ordered_units": 395.0
           },
           "30d_prior": {
-            "from": "2026-10-09",
-            "to": "2026-11-07",
+            "from": "2026-10-12",
+            "to": "2026-11-10",
             "days_returned": 30,
-            "revenue": 3063831.0,
-            "ordered_units": 454.0
+            "revenue": 3212222.0,
+            "ordered_units": 435.0
           },
           "14d_current": {
-            "from": "2026-11-24",
-            "to": "2026-12-07",
+            "from": "2026-11-27",
+            "to": "2026-12-10",
             "days_returned": 14,
-            "revenue": 1183944.0,
-            "ordered_units": 179.0
-          },
-          "14d_prior": {
-            "from": "2026-11-10",
-            "to": "2026-11-23",
-            "days_returned": 14,
-            "revenue": 1676135.0,
+            "revenue": 1264329.0,
             "ordered_units": 183.0
           },
+          "14d_prior": {
+            "from": "2026-11-13",
+            "to": "2026-11-26",
+            "days_returned": 14,
+            "revenue": 1424728.0,
+            "ordered_units": 187.0
+          },
           "7d_current": {
-            "from": "2026-12-01",
-            "to": "2026-12-07",
+            "from": "2026-12-04",
+            "to": "2026-12-10",
             "days_returned": 7,
-            "revenue": 618300.0,
-            "ordered_units": 81.0
+            "revenue": 545123.0,
+            "ordered_units": 90.0
           },
           "7d_prior": {
-            "from": "2026-11-24",
-            "to": "2026-11-30",
+            "from": "2026-11-27",
+            "to": "2026-12-03",
             "days_returned": 7,
-            "revenue": 565644.0,
-            "ordered_units": 98.0
+            "revenue": 719206.0,
+            "ordered_units": 93.0
           }
         },
         "definition": "Ozon analytics ordered revenue and units, not delivered sales or profit"
@@ -310,257 +310,257 @@
         "coverage": [
           {
             "scheme": "FBS",
-            "from": "2026-10-09",
-            "to": "2026-11-07",
+            "from": "2026-10-12",
+            "to": "2026-11-10",
             "pages": 3,
-            "api_rows": 272
+            "api_rows": 270
           },
           {
             "scheme": "FBS",
-            "from": "2026-11-08",
-            "to": "2026-12-07",
+            "from": "2026-11-11",
+            "to": "2026-12-10",
             "pages": 3,
-            "api_rows": 244
+            "api_rows": 250
           },
           {
             "scheme": "FBO",
-            "from": "2026-10-09",
-            "to": "2026-11-07",
+            "from": "2026-10-12",
+            "to": "2026-11-10",
             "pages": 1,
-            "api_rows": 78
+            "api_rows": 77
           },
           {
             "scheme": "FBO",
-            "from": "2026-11-08",
-            "to": "2026-12-07",
+            "from": "2026-11-11",
+            "to": "2026-12-10",
             "pages": 1,
-            "api_rows": 82
+            "api_rows": 84
           }
         ],
         "issues": {},
         "windows": {
           "30d_current": {
-            "from": "2026-11-08",
-            "to": "2026-12-07",
-            "postings": 326,
-            "ordered_units": 383,
-            "cancelled_units": 109,
-            "delivered_units_at_snapshot": 206,
-            "not_cancelled_units": 274,
-            "priced_units": 383,
-            "ordered_value": 2945610.0,
-            "not_cancelled_value": 1994505.0,
+            "from": "2026-11-11",
+            "to": "2026-12-10",
+            "postings": 334,
+            "ordered_units": 395,
+            "cancelled_units": 98,
+            "delivered_units_at_snapshot": 216,
+            "not_cancelled_units": 297,
+            "priced_units": 395,
+            "ordered_value": 2851307.0,
+            "not_cancelled_value": 2044158.0,
             "by_scheme": {
               "FBS": {
-                "ordered_units": 301,
-                "cancelled_units": 83,
-                "delivered_units_at_snapshot": 165,
-                "not_cancelled_units": 218,
-                "priced_units": 301,
-                "ordered_value": 2237369.0,
-                "not_cancelled_value": 1578955.0
+                "ordered_units": 311,
+                "cancelled_units": 76,
+                "delivered_units_at_snapshot": 168,
+                "not_cancelled_units": 235,
+                "priced_units": 311,
+                "ordered_value": 2132084.0,
+                "not_cancelled_value": 1478566.0
               },
               "FBO": {
-                "ordered_units": 82,
-                "cancelled_units": 26,
-                "delivered_units_at_snapshot": 41,
-                "not_cancelled_units": 56,
-                "priced_units": 82,
-                "ordered_value": 708241.0,
-                "not_cancelled_value": 415550.0
+                "ordered_units": 84,
+                "cancelled_units": 22,
+                "delivered_units_at_snapshot": 48,
+                "not_cancelled_units": 62,
+                "priced_units": 84,
+                "ordered_value": 719223.0,
+                "not_cancelled_value": 565592.0
               }
             },
             "units_by_status": {
-              "delivered": 206,
-              "cancelled": 109,
-              "delivering": 67,
-              "awaiting_packaging": 1
+              "delivered": 216,
+              "cancelled": 98,
+              "delivering": 80,
+              "awaiting_deliver": 1
             }
           },
           "30d_prior": {
-            "from": "2026-10-09",
-            "to": "2026-11-07",
-            "postings": 350,
-            "ordered_units": 454,
-            "cancelled_units": 74,
-            "delivered_units_at_snapshot": 380,
-            "not_cancelled_units": 380,
-            "priced_units": 454,
-            "ordered_value": 3063831.0,
-            "not_cancelled_value": 2445529.0,
+            "from": "2026-10-12",
+            "to": "2026-11-10",
+            "postings": 347,
+            "ordered_units": 435,
+            "cancelled_units": 85,
+            "delivered_units_at_snapshot": 350,
+            "not_cancelled_units": 350,
+            "priced_units": 435,
+            "ordered_value": 3212222.0,
+            "not_cancelled_value": 2405432.0,
             "by_scheme": {
               "FBS": {
-                "ordered_units": 376,
-                "cancelled_units": 56,
-                "delivered_units_at_snapshot": 320,
-                "not_cancelled_units": 320,
-                "priced_units": 376,
-                "ordered_value": 2564303.0,
-                "not_cancelled_value": 2058870.0
+                "ordered_units": 358,
+                "cancelled_units": 63,
+                "delivered_units_at_snapshot": 295,
+                "not_cancelled_units": 295,
+                "priced_units": 358,
+                "ordered_value": 2589823.0,
+                "not_cancelled_value": 2052683.0
               },
               "FBO": {
-                "ordered_units": 78,
-                "cancelled_units": 18,
-                "delivered_units_at_snapshot": 60,
-                "not_cancelled_units": 60,
-                "priced_units": 78,
-                "ordered_value": 499528.0,
-                "not_cancelled_value": 386659.0
+                "ordered_units": 77,
+                "cancelled_units": 22,
+                "delivered_units_at_snapshot": 55,
+                "not_cancelled_units": 55,
+                "priced_units": 77,
+                "ordered_value": 622399.0,
+                "not_cancelled_value": 352749.0
               }
             },
             "units_by_status": {
-              "delivered": 380,
-              "cancelled": 74
+              "delivered": 350,
+              "cancelled": 85
             }
           },
           "14d_current": {
-            "from": "2026-11-24",
-            "to": "2026-12-07",
-            "postings": 153,
-            "ordered_units": 179,
-            "cancelled_units": 36,
-            "delivered_units_at_snapshot": 79,
-            "not_cancelled_units": 143,
-            "priced_units": 179,
-            "ordered_value": 1183944.0,
-            "not_cancelled_value": 908723.0,
+            "from": "2026-11-27",
+            "to": "2026-12-10",
+            "postings": 158,
+            "ordered_units": 183,
+            "cancelled_units": 28,
+            "delivered_units_at_snapshot": 76,
+            "not_cancelled_units": 155,
+            "priced_units": 183,
+            "ordered_value": 1264329.0,
+            "not_cancelled_value": 1016104.0,
             "by_scheme": {
               "FBS": {
                 "ordered_units": 138,
-                "cancelled_units": 27,
-                "delivered_units_at_snapshot": 60,
-                "not_cancelled_units": 111,
+                "cancelled_units": 20,
+                "delivered_units_at_snapshot": 53,
+                "not_cancelled_units": 118,
                 "priced_units": 138,
-                "ordered_value": 903956.0,
-                "not_cancelled_value": 681268.0
+                "ordered_value": 819629.0,
+                "not_cancelled_value": 622427.0
               },
               "FBO": {
-                "ordered_units": 41,
-                "cancelled_units": 9,
-                "delivered_units_at_snapshot": 19,
-                "not_cancelled_units": 32,
-                "priced_units": 41,
-                "ordered_value": 279988.0,
-                "not_cancelled_value": 227455.0
+                "ordered_units": 45,
+                "cancelled_units": 8,
+                "delivered_units_at_snapshot": 23,
+                "not_cancelled_units": 37,
+                "priced_units": 45,
+                "ordered_value": 444700.0,
+                "not_cancelled_value": 393677.0
               }
             },
             "units_by_status": {
-              "delivered": 79,
-              "delivering": 63,
-              "cancelled": 36,
-              "awaiting_packaging": 1
+              "delivering": 78,
+              "cancelled": 28,
+              "delivered": 76,
+              "awaiting_deliver": 1
             }
           },
           "14d_prior": {
-            "from": "2026-11-10",
-            "to": "2026-11-23",
-            "postings": 157,
-            "ordered_units": 183,
-            "cancelled_units": 67,
-            "delivered_units_at_snapshot": 112,
-            "not_cancelled_units": 116,
-            "priced_units": 183,
-            "ordered_value": 1676135.0,
-            "not_cancelled_value": 1018351.0,
+            "from": "2026-11-13",
+            "to": "2026-11-26",
+            "postings": 154,
+            "ordered_units": 187,
+            "cancelled_units": 64,
+            "delivered_units_at_snapshot": 121,
+            "not_cancelled_units": 123,
+            "priced_units": 187,
+            "ordered_value": 1424728.0,
+            "not_cancelled_value": 920904.0,
             "by_scheme": {
               "FBS": {
-                "ordered_units": 146,
-                "cancelled_units": 51,
-                "delivered_units_at_snapshot": 93,
-                "not_cancelled_units": 95,
-                "priced_units": 146,
-                "ordered_value": 1273782.0,
-                "not_cancelled_value": 852806.0
+                "ordered_units": 150,
+                "cancelled_units": 50,
+                "delivered_units_at_snapshot": 98,
+                "not_cancelled_units": 100,
+                "priced_units": 150,
+                "ordered_value": 1168405.0,
+                "not_cancelled_value": 767189.0
               },
               "FBO": {
                 "ordered_units": 37,
-                "cancelled_units": 16,
-                "delivered_units_at_snapshot": 19,
-                "not_cancelled_units": 21,
+                "cancelled_units": 14,
+                "delivered_units_at_snapshot": 23,
+                "not_cancelled_units": 23,
                 "priced_units": 37,
-                "ordered_value": 402353.0,
-                "not_cancelled_value": 165545.0
+                "ordered_value": 256323.0,
+                "not_cancelled_value": 153715.0
               }
             },
             "units_by_status": {
-              "delivered": 112,
-              "cancelled": 67,
-              "delivering": 4
+              "delivered": 121,
+              "cancelled": 64,
+              "delivering": 2
             }
           },
           "7d_current": {
-            "from": "2026-12-01",
-            "to": "2026-12-07",
-            "postings": 73,
-            "ordered_units": 81,
-            "cancelled_units": 14,
-            "delivered_units_at_snapshot": 16,
-            "not_cancelled_units": 67,
-            "priced_units": 81,
-            "ordered_value": 618300.0,
-            "not_cancelled_value": 531539.0,
+            "from": "2026-12-04",
+            "to": "2026-12-10",
+            "postings": 79,
+            "ordered_units": 90,
+            "cancelled_units": 7,
+            "delivered_units_at_snapshot": 14,
+            "not_cancelled_units": 83,
+            "priced_units": 90,
+            "ordered_value": 545123.0,
+            "not_cancelled_value": 489053.0,
             "by_scheme": {
               "FBS": {
-                "ordered_units": 57,
-                "cancelled_units": 8,
-                "delivered_units_at_snapshot": 10,
-                "not_cancelled_units": 49,
-                "priced_units": 57,
-                "ordered_value": 435773.0,
-                "not_cancelled_value": 379995.0
+                "ordered_units": 62,
+                "cancelled_units": 4,
+                "delivered_units_at_snapshot": 2,
+                "not_cancelled_units": 58,
+                "priced_units": 62,
+                "ordered_value": 272036.0,
+                "not_cancelled_value": 239796.0
               },
               "FBO": {
-                "ordered_units": 24,
-                "cancelled_units": 6,
-                "delivered_units_at_snapshot": 6,
-                "not_cancelled_units": 18,
-                "priced_units": 24,
-                "ordered_value": 182527.0,
-                "not_cancelled_value": 151544.0
+                "ordered_units": 28,
+                "cancelled_units": 3,
+                "delivered_units_at_snapshot": 12,
+                "not_cancelled_units": 25,
+                "priced_units": 28,
+                "ordered_value": 273087.0,
+                "not_cancelled_value": 249257.0
               }
             },
             "units_by_status": {
-              "delivered": 16,
-              "delivering": 50,
-              "cancelled": 14,
-              "awaiting_packaging": 1
+              "delivering": 68,
+              "delivered": 14,
+              "cancelled": 7,
+              "awaiting_deliver": 1
             }
           },
           "7d_prior": {
-            "from": "2026-11-24",
-            "to": "2026-11-30",
-            "postings": 80,
-            "ordered_units": 98,
-            "cancelled_units": 22,
-            "delivered_units_at_snapshot": 63,
-            "not_cancelled_units": 76,
-            "priced_units": 98,
-            "ordered_value": 565644.0,
-            "not_cancelled_value": 377184.0,
+            "from": "2026-11-27",
+            "to": "2026-12-03",
+            "postings": 79,
+            "ordered_units": 93,
+            "cancelled_units": 21,
+            "delivered_units_at_snapshot": 62,
+            "not_cancelled_units": 72,
+            "priced_units": 93,
+            "ordered_value": 719206.0,
+            "not_cancelled_value": 527051.0,
             "by_scheme": {
               "FBS": {
-                "ordered_units": 81,
-                "cancelled_units": 19,
-                "delivered_units_at_snapshot": 50,
-                "not_cancelled_units": 62,
-                "priced_units": 81,
-                "ordered_value": 468183.0,
-                "not_cancelled_value": 301273.0
+                "ordered_units": 76,
+                "cancelled_units": 16,
+                "delivered_units_at_snapshot": 51,
+                "not_cancelled_units": 60,
+                "priced_units": 76,
+                "ordered_value": 547593.0,
+                "not_cancelled_value": 382631.0
               },
               "FBO": {
                 "ordered_units": 17,
-                "cancelled_units": 3,
-                "delivered_units_at_snapshot": 13,
-                "not_cancelled_units": 14,
+                "cancelled_units": 5,
+                "delivered_units_at_snapshot": 11,
+                "not_cancelled_units": 12,
                 "priced_units": 17,
-                "ordered_value": 97461.0,
-                "not_cancelled_value": 75911.0
+                "ordered_value": 171613.0,
+                "not_cancelled_value": 144420.0
               }
             },
             "units_by_status": {
-              "delivered": 63,
-              "delivering": 13,
-              "cancelled": 22
+              "delivering": 10,
+              "cancelled": 21,
+              "delivered": 62
             }
           }
         },
@@ -568,130 +568,94 @@
           "30": {
             "decline_units": [
               {
+                "offer_id": "0am325066AC",
+                "prior_units": 15,
+                "current_units": 1,
+                "delta_units": -14,
+                "prior_value": 20807.0,
+                "current_value": 1750.0,
+                "delta_value": -19057.0
+              },
+              {
                 "offer_id": "0am325025l",
                 "prior_units": 24,
-                "current_units": 8,
-                "delta_units": -16,
+                "current_units": 10,
+                "delta_units": -14,
                 "prior_value": 34568.0,
-                "current_value": 14800.0,
-                "delta_value": -19768.0
+                "current_value": 18500.0,
+                "delta_value": -16068.0
               },
               {
                 "offer_id": "podshipnik-vilki-6",
-                "prior_units": 16,
+                "prior_units": 14,
                 "current_units": 3,
-                "delta_units": -13,
-                "prior_value": 21670.0,
+                "delta_units": -11,
+                "prior_value": 19190.0,
                 "current_value": 5550.0,
-                "delta_value": -16120.0
+                "delta_value": -13640.0
               },
               {
-                "offer_id": "0AM325587E",
-                "prior_units": 37,
-                "current_units": 25,
-                "delta_units": -12,
-                "prior_value": 363046.0,
-                "current_value": 243867.0,
-                "delta_value": -119179.0
-              },
-              {
-                "offer_id": "0am325066AC",
-                "prior_units": 15,
-                "current_units": 3,
-                "delta_units": -12,
-                "prior_value": 18189.0,
-                "current_value": 5450.0,
-                "delta_value": -12739.0
-              },
-              {
-                "offer_id": "WHT001922",
+                "offer_id": "0am325025q",
                 "prior_units": 11,
                 "current_units": 0,
                 "delta_units": -11,
-                "prior_value": 6707.0,
+                "prior_value": 12469.0,
                 "current_value": 0,
-                "delta_value": -6707.0
+                "delta_value": -12469.0
+              },
+              {
+                "offer_id": "0AM325587E",
+                "prior_units": 36,
+                "current_units": 26,
+                "delta_units": -10,
+                "prior_value": 353196.0,
+                "current_value": 252754.0,
+                "delta_value": -100442.0
               },
               {
                 "offer_id": "0am325025hfe",
                 "prior_units": 13,
-                "current_units": 3,
-                "delta_units": -10,
-                "prior_value": 29450.0,
-                "current_value": 11550.0,
-                "delta_value": -17900.0
-              },
-              {
-                "offer_id": "0am325025q",
-                "prior_units": 10,
-                "current_units": 1,
+                "current_units": 4,
                 "delta_units": -9,
-                "prior_value": 11119.0,
-                "current_value": 1350.0,
-                "delta_value": -9769.0
-              },
-              {
-                "offer_id": "122390AKAF",
-                "prior_units": 7,
-                "current_units": 0,
-                "delta_units": -7,
-                "prior_value": 10234.0,
-                "current_value": 0,
-                "delta_value": -10234.0
-              },
-              {
-                "offer_id": "0am325091e-set",
-                "prior_units": 9,
-                "current_units": 2,
-                "delta_units": -7,
-                "prior_value": 79650.0,
-                "current_value": 15040.0,
-                "delta_value": -64610.0
-              },
-              {
-                "offer_id": "0am325025G",
-                "prior_units": 8,
-                "current_units": 2,
-                "delta_units": -6,
-                "prior_value": 30945.0,
-                "current_value": 6390.0,
-                "delta_value": -24555.0
-              },
-              {
-                "offer_id": "0AM325025B",
-                "prior_units": 8,
-                "current_units": 3,
-                "delta_units": -5,
-                "prior_value": 66728.0,
-                "current_value": 24870.0,
-                "delta_value": -41858.0
-              },
-              {
-                "offer_id": "122390AK-AF",
-                "prior_units": 8,
-                "current_units": 3,
-                "delta_units": -5,
-                "prior_value": 8574.0,
-                "current_value": 2930.0,
-                "delta_value": -5644.0
+                "prior_value": 29450.0,
+                "current_value": 15359.0,
+                "delta_value": -14091.0
               },
               {
                 "offer_id": "0cw325025h",
-                "prior_units": 10,
-                "current_units": 5,
-                "delta_units": -5,
-                "prior_value": 14340.0,
-                "current_value": 9120.0,
-                "delta_value": -5220.0
+                "prior_units": 11,
+                "current_units": 4,
+                "delta_units": -7,
+                "prior_value": 16190.0,
+                "current_value": 7270.0,
+                "delta_value": -8920.0
+              },
+              {
+                "offer_id": "0am325091e-set",
+                "prior_units": 8,
+                "current_units": 2,
+                "delta_units": -6,
+                "prior_value": 70800.0,
+                "current_value": 15040.0,
+                "delta_value": -55760.0
               },
               {
                 "offer_id": "0cw0am",
-                "prior_units": 10,
-                "current_units": 6,
-                "delta_units": -4,
-                "prior_value": 9310.0,
-                "current_value": 5586.0,
-                "delta_value": -3724.0
+                "prior_units": 11,
+                "current_units": 5,
+                "delta_units": -6,
+                "prior_value": 10241.0,
+                "current_value": 4655.0,
+                "delta_value": -5586.0
+              },
+              {
+                "offer_id": "WHT001922",
+                "prior_units": 5,
+                "current_units": 0,
+                "delta_units": -5,
+                "prior_value": 4739.0,
+                "current_value": 0,
+                "delta_value": -4739.0
               },
               {
                 "offer_id": "filtr-dsg7-dq200",
@@ -701,208 +665,6 @@
                 "prior_value": 4895.0,
                 "current_value": 0,
                 "delta_value": -4895.0
-              }
-            ],
-            "growth_units": [
-              {
-                "offer_id": "0am325025z",
-                "prior_units": 5,
-                "current_units": 25,
-                "delta_units": 20,
-                "prior_value": 22170.0,
-                "current_value": 88690.0,
-                "delta_value": 66520.0
-              },
-              {
-                "offer_id": "Dq500",
-                "prior_units": 10,
-                "current_units": 23,
-                "delta_units": 13,
-                "prior_value": 28087.0,
-                "current_value": 49240.0,
-                "delta_value": 21153.0
-              },
-              {
-                "offer_id": "porshni-usil-pylniki-kryshki-v2",
-                "prior_units": 1,
-                "current_units": 11,
-                "delta_units": 10,
-                "prior_value": 3850.0,
-                "current_value": 38127.0,
-                "delta_value": 34277.0
-              },
-              {
-                "offer_id": "0am325025ae",
-                "prior_units": 8,
-                "current_units": 15,
-                "delta_units": 7,
-                "prior_value": 40150.0,
-                "current_value": 68908.0,
-                "delta_value": 28758.0
-              },
-              {
-                "offer_id": "0am325091e",
-                "prior_units": 0,
-                "current_units": 6,
-                "delta_units": 6,
-                "prior_value": 0,
-                "current_value": 11940.0,
-                "delta_value": 11940.0
-              },
-              {
-                "offer_id": "6t30",
-                "prior_units": 0,
-                "current_units": 6,
-                "delta_units": 6,
-                "prior_value": 0,
-                "current_value": 105157.0,
-                "delta_value": 105157.0
-              },
-              {
-                "offer_id": "0AM325443D",
-                "prior_units": 24,
-                "current_units": 29,
-                "delta_units": 5,
-                "prior_value": 49155.0,
-                "current_value": 66594.0,
-                "delta_value": 17439.0
-              },
-              {
-                "offer_id": "0AM927769N",
-                "prior_units": 13,
-                "current_units": 18,
-                "delta_units": 5,
-                "prior_value": 43286.0,
-                "current_value": 60145.0,
-                "delta_value": 16859.0
-              },
-              {
-                "offer_id": "0am325066ad",
-                "prior_units": 0,
-                "current_units": 4,
-                "delta_units": 4,
-                "prior_value": 0,
-                "current_value": 5240.0,
-                "delta_value": 5240.0
-              },
-              {
-                "offer_id": "tolkateli-4-salniki-4",
-                "prior_units": 4,
-                "current_units": 7,
-                "delta_units": 3,
-                "prior_value": 29500.0,
-                "current_value": 50657.0,
-                "delta_value": 21157.0
-              },
-              {
-                "offer_id": "separatornaya-plastina-dq200",
-                "prior_units": 4,
-                "current_units": 7,
-                "delta_units": 3,
-                "prior_value": 1960.0,
-                "current_value": 9150.0,
-                "delta_value": 7190.0
-              },
-              {
-                "offer_id": "0AM301212A",
-                "prior_units": 4,
-                "current_units": 6,
-                "delta_units": 2,
-                "prior_value": 5063.0,
-                "current_value": 8100.0,
-                "delta_value": 3037.0
-              }
-            ],
-            "decline_value": [
-              {
-                "offer_id": "0am325025x",
-                "prior_units": 4,
-                "current_units": 1,
-                "delta_units": -3,
-                "prior_value": 314275.0,
-                "current_value": 78850.0,
-                "delta_value": -235425.0
-              },
-              {
-                "offer_id": "0AM325587E",
-                "prior_units": 37,
-                "current_units": 25,
-                "delta_units": -12,
-                "prior_value": 363046.0,
-                "current_value": 243867.0,
-                "delta_value": -119179.0
-              },
-              {
-                "offer_id": "0am325091e-set",
-                "prior_units": 9,
-                "current_units": 2,
-                "delta_units": -7,
-                "prior_value": 79650.0,
-                "current_value": 15040.0,
-                "delta_value": -64610.0
-              },
-              {
-                "offer_id": "0am325025H",
-                "prior_units": 10,
-                "current_units": 9,
-                "delta_units": -1,
-                "prior_value": 671091.0,
-                "current_value": 619650.0,
-                "delta_value": -51441.0
-              },
-              {
-                "offer_id": "0AM325025B",
-                "prior_units": 8,
-                "current_units": 3,
-                "delta_units": -5,
-                "prior_value": 66728.0,
-                "current_value": 24870.0,
-                "delta_value": -41858.0
-              },
-              {
-                "offer_id": "0am325091f-set",
-                "prior_units": 10,
-                "current_units": 8,
-                "delta_units": -2,
-                "prior_value": 87718.0,
-                "current_value": 57191.0,
-                "delta_value": -30527.0
-              },
-              {
-                "offer_id": "0am325025G",
-                "prior_units": 8,
-                "current_units": 2,
-                "delta_units": -6,
-                "prior_value": 30945.0,
-                "current_value": 6390.0,
-                "delta_value": -24555.0
-              },
-              {
-                "offer_id": "0am325025l",
-                "prior_units": 24,
-                "current_units": 8,
-                "delta_units": -16,
-                "prior_value": 34568.0,
-                "current_value": 14800.0,
-                "delta_value": -19768.0
-              },
-              {
-                "offer_id": "0am325025m",
-                "prior_units": 9,
-                "current_units": 7,
-                "delta_units": -2,
-                "prior_value": 79853.0,
-                "current_value": 61772.0,
-                "delta_value": -18081.0
-              },
-              {
-                "offer_id": "0am325025hfe",
-                "prior_units": 13,
-                "current_units": 3,
-                "delta_units": -10,
-                "prior_value": 29450.0,
-                "current_value": 11550.0,
-                "delta_value": -17900.0
               },
               {
                 "offer_id": "DQ500",
@@ -914,26 +676,291 @@
                 "delta_value": -16400.0
               },
               {
-                "offer_id": "podshipnik-vilki-6",
-                "prior_units": 16,
+                "offer_id": "123014‑AF",
+                "prior_units": 5,
+                "current_units": 1,
+                "delta_units": -4,
+                "prior_value": 7766.0,
+                "current_value": 1850.0,
+                "delta_value": -5916.0
+              },
+              {
+                "offer_id": "0am325025G",
+                "prior_units": 8,
+                "current_units": 5,
+                "delta_units": -3,
+                "prior_value": 30945.0,
+                "current_value": 15975.0,
+                "delta_value": -14970.0
+              },
+              {
+                "offer_id": "salnik-tolkatelya-alum",
+                "prior_units": 6,
                 "current_units": 3,
-                "delta_units": -13,
-                "prior_value": 21670.0,
-                "current_value": 5550.0,
-                "delta_value": -16120.0
+                "delta_units": -3,
+                "prior_value": 14520.0,
+                "current_value": 7050.0,
+                "delta_value": -7470.0
+              }
+            ],
+            "growth_units": [
+              {
+                "offer_id": "Dq500",
+                "prior_units": 12,
+                "current_units": 31,
+                "delta_units": 19,
+                "prior_value": 32787.0,
+                "current_value": 64340.0,
+                "delta_value": 31553.0
+              },
+              {
+                "offer_id": "0am325025z",
+                "prior_units": 7,
+                "current_units": 24,
+                "delta_units": 17,
+                "prior_value": 30870.0,
+                "current_value": 83280.0,
+                "delta_value": 52410.0
+              },
+              {
+                "offer_id": "0am325091e",
+                "prior_units": 0,
+                "current_units": 11,
+                "delta_units": 11,
+                "prior_value": 0,
+                "current_value": 21890.0,
+                "delta_value": 21890.0
+              },
+              {
+                "offer_id": "6t30",
+                "prior_units": 0,
+                "current_units": 7,
+                "delta_units": 7,
+                "prior_value": 0,
+                "current_value": 121204.0,
+                "delta_value": 121204.0
+              },
+              {
+                "offer_id": "porshni-usil-pylniki-kryshki-v2",
+                "prior_units": 3,
+                "current_units": 9,
+                "delta_units": 6,
+                "prior_value": 11550.0,
+                "current_value": 30427.0,
+                "delta_value": 18877.0
+              },
+              {
+                "offer_id": "0am325025ae",
+                "prior_units": 10,
+                "current_units": 16,
+                "delta_units": 6,
+                "prior_value": 49850.0,
+                "current_value": 72678.0,
+                "delta_value": 22828.0
+              },
+              {
+                "offer_id": "separatornaya-plastina-dq200",
+                "prior_units": 1,
+                "current_units": 6,
+                "delta_units": 5,
+                "prior_value": 1350.0,
+                "current_value": 7800.0,
+                "delta_value": 6450.0
+              },
+              {
+                "offer_id": "0am325025r",
+                "prior_units": 4,
+                "current_units": 8,
+                "delta_units": 4,
+                "prior_value": 5916.0,
+                "current_value": 13360.0,
+                "delta_value": 7444.0
+              },
+              {
+                "offer_id": "prokladka-vtulki-dq200",
+                "prior_units": 3,
+                "current_units": 6,
+                "delta_units": 3,
+                "prior_value": 3250.0,
+                "current_value": 8052.0,
+                "delta_value": 4802.0
+              },
+              {
+                "offer_id": "0AM325219C",
+                "prior_units": 0,
+                "current_units": 3,
+                "delta_units": 3,
+                "prior_value": 0,
+                "current_value": 10330.0,
+                "delta_value": 10330.0
+              },
+              {
+                "offer_id": "0AM927769N",
+                "prior_units": 14,
+                "current_units": 16,
+                "delta_units": 2,
+                "prior_value": 46507.0,
+                "current_value": 53445.0,
+                "delta_value": 6938.0
+              },
+              {
+                "offer_id": "gidroakkumulyator-orig",
+                "prior_units": 0,
+                "current_units": 2,
+                "delta_units": 2,
+                "prior_value": 0,
+                "current_value": 17258.0,
+                "delta_value": 17258.0
+              }
+            ],
+            "decline_value": [
+              {
+                "offer_id": "0AM927769D",
+                "prior_units": 3,
+                "current_units": 0,
+                "delta_units": -3,
+                "prior_value": 193171.0,
+                "current_value": 0,
+                "delta_value": -193171.0
+              },
+              {
+                "offer_id": "0am325025x",
+                "prior_units": 3,
+                "current_units": 1,
+                "delta_units": -2,
+                "prior_value": 235800.0,
+                "current_value": 78850.0,
+                "delta_value": -156950.0
+              },
+              {
+                "offer_id": "0am325025HX",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 118850.0,
+                "current_value": 0,
+                "delta_value": -118850.0
+              },
+              {
+                "offer_id": "0AM325587E",
+                "prior_units": 36,
+                "current_units": 26,
+                "delta_units": -10,
+                "prior_value": 353196.0,
+                "current_value": 252754.0,
+                "delta_value": -100442.0
+              },
+              {
+                "offer_id": "0am325091e-set",
+                "prior_units": 8,
+                "current_units": 2,
+                "delta_units": -6,
+                "prior_value": 70800.0,
+                "current_value": 15040.0,
+                "delta_value": -55760.0
+              },
+              {
+                "offer_id": "0am325025H",
+                "prior_units": 10,
+                "current_units": 9,
+                "delta_units": -1,
+                "prior_value": 671091.0,
+                "current_value": 619650.0,
+                "delta_value": -51441.0
+              },
+              {
+                "offer_id": "0am325066ae",
+                "prior_units": 4,
+                "current_units": 1,
+                "delta_units": -3,
+                "prior_value": 38429.0,
+                "current_value": 9850.0,
+                "delta_value": -28579.0
+              },
+              {
+                "offer_id": "0AM325025B",
+                "prior_units": 6,
+                "current_units": 3,
+                "delta_units": -3,
+                "prior_value": 53122.0,
+                "current_value": 24870.0,
+                "delta_value": -28252.0
+              },
+              {
+                "offer_id": "0am325025m",
+                "prior_units": 9,
+                "current_units": 6,
+                "delta_units": -3,
+                "prior_value": 79824.0,
+                "current_value": 52922.0,
+                "delta_value": -26902.0
+              },
+              {
+                "offer_id": "0am325066AC",
+                "prior_units": 15,
+                "current_units": 1,
+                "delta_units": -14,
+                "prior_value": 20807.0,
+                "current_value": 1750.0,
+                "delta_value": -19057.0
+              },
+              {
+                "offer_id": "DQ500",
+                "prior_units": 4,
+                "current_units": 0,
+                "delta_units": -4,
+                "prior_value": 16400.0,
+                "current_value": 0,
+                "delta_value": -16400.0
+              },
+              {
+                "offer_id": "0am325025l",
+                "prior_units": 24,
+                "current_units": 10,
+                "delta_units": -14,
+                "prior_value": 34568.0,
+                "current_value": 18500.0,
+                "delta_value": -16068.0
               }
             ]
           },
           "14": {
             "decline_units": [
               {
+                "offer_id": "0am325025z",
+                "prior_units": 16,
+                "current_units": 8,
+                "delta_units": -8,
+                "prior_value": 56960.0,
+                "current_value": 26320.0,
+                "delta_value": -30640.0
+              },
+              {
                 "offer_id": "0AM325443D",
-                "prior_units": 19,
+                "prior_units": 14,
+                "current_units": 6,
+                "delta_units": -8,
+                "prior_value": 32304.0,
+                "current_value": 13140.0,
+                "delta_value": -19164.0
+              },
+              {
+                "offer_id": "0AM325587E",
+                "prior_units": 15,
                 "current_units": 9,
-                "delta_units": -10,
-                "prior_value": 44534.0,
-                "current_value": 19710.0,
-                "delta_value": -24824.0
+                "delta_units": -6,
+                "prior_value": 147293.0,
+                "current_value": 85761.0,
+                "delta_value": -61532.0
+              },
+              {
+                "offer_id": "0am325025l",
+                "prior_units": 8,
+                "current_units": 2,
+                "delta_units": -6,
+                "prior_value": 14800.0,
+                "current_value": 3700.0,
+                "delta_value": -11100.0
               },
               {
                 "offer_id": "0cw0am",
@@ -945,85 +972,13 @@
                 "delta_value": -4655.0
               },
               {
-                "offer_id": "0AM325587E",
-                "prior_units": 14,
-                "current_units": 10,
-                "delta_units": -4,
-                "prior_value": 137443.0,
-                "current_value": 96574.0,
-                "delta_value": -40869.0
-              },
-              {
-                "offer_id": "0am325066ad",
-                "prior_units": 4,
-                "current_units": 0,
-                "delta_units": -4,
-                "prior_value": 5240.0,
-                "current_value": 0,
-                "delta_value": -5240.0
-              },
-              {
                 "offer_id": "prokladka-vtulki-dq200",
-                "prior_units": 5,
-                "current_units": 1,
-                "delta_units": -4,
-                "prior_value": 6750.0,
-                "current_value": 1302.0,
-                "delta_value": -5448.0
-              },
-              {
-                "offer_id": "0AM301212A",
                 "prior_units": 4,
                 "current_units": 1,
                 "delta_units": -3,
                 "prior_value": 5400.0,
-                "current_value": 1350.0,
-                "delta_value": -4050.0
-              },
-              {
-                "offer_id": "0am325025m",
-                "prior_units": 5,
-                "current_units": 2,
-                "delta_units": -3,
-                "prior_value": 44250.0,
-                "current_value": 17522.0,
-                "delta_value": -26728.0
-              },
-              {
-                "offer_id": "0am325025hfe",
-                "prior_units": 3,
-                "current_units": 0,
-                "delta_units": -3,
-                "prior_value": 11550.0,
-                "current_value": 0,
-                "delta_value": -11550.0
-              },
-              {
-                "offer_id": "0am325025f",
-                "prior_units": 6,
-                "current_units": 4,
-                "delta_units": -2,
-                "prior_value": 22716.0,
-                "current_value": 15400.0,
-                "delta_value": -7316.0
-              },
-              {
-                "offer_id": "0BH325183 B",
-                "prior_units": 2,
-                "current_units": 0,
-                "delta_units": -2,
-                "prior_value": 8700.0,
-                "current_value": 0,
-                "delta_value": -8700.0
-              },
-              {
-                "offer_id": "0AM927769D",
-                "prior_units": 2,
-                "current_units": 0,
-                "delta_units": -2,
-                "prior_value": 149700.0,
-                "current_value": 0,
-                "delta_value": -149700.0
+                "current_value": 1302.0,
+                "delta_value": -4098.0
               },
               {
                 "offer_id": "0сц",
@@ -1035,22 +990,67 @@
                 "delta_value": -2775.0
               },
               {
-                "offer_id": "0BH325183",
+                "offer_id": "0am325025hfe",
+                "prior_units": 3,
+                "current_units": 1,
+                "delta_units": -2,
+                "prior_value": 11550.0,
+                "current_value": 3809.0,
+                "delta_value": -7741.0
+              },
+              {
+                "offer_id": "0am325025u",
+                "prior_units": 4,
+                "current_units": 2,
+                "delta_units": -2,
+                "prior_value": 12740.0,
+                "current_value": 6254.0,
+                "delta_value": -6486.0
+              },
+              {
+                "offer_id": "0am325066ad",
                 "prior_units": 2,
                 "current_units": 0,
                 "delta_units": -2,
-                "prior_value": 8700.0,
+                "prior_value": 2540.0,
                 "current_value": 0,
-                "delta_value": -8700.0
+                "delta_value": -2540.0
               },
               {
-                "offer_id": "separatornaya-plastina-dq200",
+                "offer_id": "tolkateli-4-salniki-4",
                 "prior_units": 4,
-                "current_units": 3,
+                "current_units": 2,
+                "delta_units": -2,
+                "prior_value": 28991.0,
+                "current_value": 14316.0,
+                "delta_value": -14675.0
+              },
+              {
+                "offer_id": "prokladka-kryshki-dq200",
+                "prior_units": 1,
+                "current_units": 0,
                 "delta_units": -1,
-                "prior_value": 5400.0,
-                "current_value": 3750.0,
-                "delta_value": -1650.0
+                "prior_value": 1758.0,
+                "current_value": 0,
+                "delta_value": -1758.0
+              },
+              {
+                "offer_id": "Ea888gen3",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 2350.0,
+                "current_value": 0,
+                "delta_value": -2350.0
+              },
+              {
+                "offer_id": "123014‑AF",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 1850.0,
+                "current_value": 0,
+                "delta_value": -1850.0
               },
               {
                 "offer_id": "plita-filtr-v2",
@@ -1064,67 +1064,67 @@
             ],
             "growth_units": [
               {
-                "offer_id": "0am325025l",
-                "prior_units": 1,
-                "current_units": 7,
-                "delta_units": 6,
-                "prior_value": 1850.0,
-                "current_value": 12950.0,
-                "delta_value": 11100.0
+                "offer_id": "Dq500",
+                "prior_units": 10,
+                "current_units": 21,
+                "delta_units": 11,
+                "prior_value": 22760.0,
+                "current_value": 41580.0,
+                "delta_value": 18820.0
               },
               {
-                "offer_id": "porshni-usil-pylniki-kryshki-v2",
+                "offer_id": "0am325091e",
                 "prior_units": 2,
-                "current_units": 7,
+                "current_units": 9,
+                "delta_units": 7,
+                "prior_value": 3980.0,
+                "current_value": 17910.0,
+                "delta_value": 13930.0
+              },
+              {
+                "offer_id": "0am325025G",
+                "prior_units": 0,
+                "current_units": 5,
                 "delta_units": 5,
-                "prior_value": 7700.0,
-                "current_value": 22727.0,
-                "delta_value": 15027.0
-              },
-              {
-                "offer_id": "vtulki-shtokov-2sht",
-                "prior_units": 0,
-                "current_units": 4,
-                "delta_units": 4,
                 "prior_value": 0,
-                "current_value": 13340.0,
-                "delta_value": 13340.0
-              },
-              {
-                "offer_id": "02e305045",
-                "prior_units": 0,
-                "current_units": 4,
-                "delta_units": 4,
-                "prior_value": 0,
-                "current_value": 8660.0,
-                "delta_value": 8660.0
+                "current_value": 15975.0,
+                "delta_value": 15975.0
               },
               {
                 "offer_id": "0am325025ae",
-                "prior_units": 6,
-                "current_units": 9,
-                "delta_units": 3,
-                "prior_value": 28498.0,
-                "current_value": 40410.0,
-                "delta_value": 11912.0
+                "prior_units": 5,
+                "current_units": 10,
+                "delta_units": 5,
+                "prior_value": 22928.0,
+                "current_value": 44900.0,
+                "delta_value": 21972.0
               },
               {
-                "offer_id": "Dq500",
-                "prior_units": 9,
-                "current_units": 12,
-                "delta_units": 3,
-                "prior_value": 20780.0,
-                "current_value": 23760.0,
-                "delta_value": 2980.0
+                "offer_id": "0am325091f",
+                "prior_units": 2,
+                "current_units": 6,
+                "delta_units": 4,
+                "prior_value": 6700.0,
+                "current_value": 11940.0,
+                "delta_value": 5240.0
               },
               {
-                "offer_id": "0am325025С",
-                "prior_units": 1,
-                "current_units": 4,
+                "offer_id": "0am325091f-set",
+                "prior_units": 2,
+                "current_units": 6,
+                "delta_units": 4,
+                "prior_value": 17700.0,
+                "current_value": 36831.0,
+                "delta_value": 19131.0
+              },
+              {
+                "offer_id": "6t30",
+                "prior_units": 2,
+                "current_units": 5,
                 "delta_units": 3,
-                "prior_value": 1350.0,
-                "current_value": 5332.0,
-                "delta_value": 3982.0
+                "prior_value": 39700.0,
+                "current_value": 81504.0,
+                "delta_value": 41804.0
               },
               {
                 "offer_id": "podshipnik-vilki-6",
@@ -1138,68 +1138,41 @@
               {
                 "offer_id": "kryshka-mehatronika-dq200",
                 "prior_units": 1,
-                "current_units": 3,
-                "delta_units": 2,
+                "current_units": 4,
+                "delta_units": 3,
                 "prior_value": 2350.0,
-                "current_value": 6975.0,
-                "delta_value": 4625.0
+                "current_value": 9300.0,
+                "delta_value": 6950.0
               },
               {
-                "offer_id": "0AM325433E",
-                "prior_units": 1,
-                "current_units": 3,
-                "delta_units": 2,
-                "prior_value": 1350.0,
-                "current_value": 4050.0,
-                "delta_value": 2700.0
+                "offer_id": "porshni-usil-pylniki-kryshki-v2",
+                "prior_units": 3,
+                "current_units": 6,
+                "delta_units": 3,
+                "prior_value": 11415.0,
+                "current_value": 19012.0,
+                "delta_value": 7597.0
               },
               {
-                "offer_id": "0am325091f",
-                "prior_units": 2,
-                "current_units": 4,
+                "offer_id": "122390AK-AF",
+                "prior_units": 3,
+                "current_units": 5,
                 "delta_units": 2,
-                "prior_value": 6700.0,
-                "current_value": 7960.0,
-                "delta_value": 1260.0
+                "prior_value": 2930.0,
+                "current_value": 4750.0,
+                "delta_value": 1820.0
               },
               {
-                "offer_id": "0am325091e",
-                "prior_units": 2,
-                "current_units": 4,
+                "offer_id": "0AM325025B",
+                "prior_units": 0,
+                "current_units": 2,
                 "delta_units": 2,
-                "prior_value": 3980.0,
-                "current_value": 7960.0,
-                "delta_value": 3980.0
+                "prior_value": 0,
+                "current_value": 15520.0,
+                "delta_value": 15520.0
               }
             ],
             "decline_value": [
-              {
-                "offer_id": "0AM927769D",
-                "prior_units": 2,
-                "current_units": 0,
-                "delta_units": -2,
-                "prior_value": 149700.0,
-                "current_value": 0,
-                "delta_value": -149700.0
-              },
-              {
-                "offer_id": "0am325025HX",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 118850.0,
-                "current_value": 0,
-                "delta_value": -118850.0
-              },
-              {
-                "offer_id": "02E927770AL",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 118850.0,
-                "current_value": 0,
-                "delta_value": -118850.0
-              },
               {
                 "offer_id": "0am325025x",
                 "prior_units": 1,
@@ -1220,344 +1193,21 @@
               },
               {
                 "offer_id": "0AM325587E",
-                "prior_units": 14,
-                "current_units": 10,
-                "delta_units": -4,
-                "prior_value": 137443.0,
-                "current_value": 96574.0,
-                "delta_value": -40869.0
-              },
-              {
-                "offer_id": "0am325025m",
-                "prior_units": 5,
-                "current_units": 2,
-                "delta_units": -3,
-                "prior_value": 44250.0,
-                "current_value": 17522.0,
-                "delta_value": -26728.0
-              },
-              {
-                "offer_id": "0AM325443D",
-                "prior_units": 19,
+                "prior_units": 15,
                 "current_units": 9,
-                "delta_units": -10,
-                "prior_value": 44534.0,
-                "current_value": 19710.0,
-                "delta_value": -24824.0
-              },
-              {
-                "offer_id": "0am325025hfe",
-                "prior_units": 3,
-                "current_units": 0,
-                "delta_units": -3,
-                "prior_value": 11550.0,
-                "current_value": 0,
-                "delta_value": -11550.0
+                "delta_units": -6,
+                "prior_value": 147293.0,
+                "current_value": 85761.0,
+                "delta_value": -61532.0
               },
               {
                 "offer_id": "0am325025z",
-                "prior_units": 12,
-                "current_units": 11,
-                "delta_units": -1,
-                "prior_value": 45440.0,
-                "current_value": 34550.0,
-                "delta_value": -10890.0
-              },
-              {
-                "offer_id": "plita-filtr-v2",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 9850.0,
-                "current_value": 0,
-                "delta_value": -9850.0
-              },
-              {
-                "offer_id": "0BH325183 B",
-                "prior_units": 2,
-                "current_units": 0,
-                "delta_units": -2,
-                "prior_value": 8700.0,
-                "current_value": 0,
-                "delta_value": -8700.0
-              }
-            ]
-          },
-          "7": {
-            "decline_units": [
-              {
-                "offer_id": "0am325025l",
-                "prior_units": 7,
-                "current_units": 0,
-                "delta_units": -7,
-                "prior_value": 12950.0,
-                "current_value": 0,
-                "delta_value": -12950.0
-              },
-              {
-                "offer_id": "0AM927769N",
-                "prior_units": 7,
-                "current_units": 1,
-                "delta_units": -6,
-                "prior_value": 23450.0,
-                "current_value": 3350.0,
-                "delta_value": -20100.0
-              },
-              {
-                "offer_id": "0AM325587E",
-                "prior_units": 7,
-                "current_units": 3,
-                "delta_units": -4,
-                "prior_value": 67987.0,
-                "current_value": 28587.0,
-                "delta_value": -39400.0
-              },
-              {
-                "offer_id": "separatornaya-plastina-dq200",
-                "prior_units": 3,
-                "current_units": 0,
-                "delta_units": -3,
-                "prior_value": 3750.0,
-                "current_value": 0,
-                "delta_value": -3750.0
-              },
-              {
-                "offer_id": "0am325025ae",
-                "prior_units": 6,
-                "current_units": 3,
-                "delta_units": -3,
-                "prior_value": 26940.0,
-                "current_value": 13470.0,
-                "delta_value": -13470.0
-              },
-              {
-                "offer_id": "0am325025D",
-                "prior_units": 2,
-                "current_units": 0,
-                "delta_units": -2,
-                "prior_value": 4980.0,
-                "current_value": 0,
-                "delta_value": -4980.0
-              },
-              {
-                "offer_id": "0am325025u",
-                "prior_units": 2,
-                "current_units": 0,
-                "delta_units": -2,
-                "prior_value": 5760.0,
-                "current_value": 0,
-                "delta_value": -5760.0
-              },
-              {
-                "offer_id": "0am325025С",
-                "prior_units": 3,
-                "current_units": 1,
-                "delta_units": -2,
-                "prior_value": 4016.0,
-                "current_value": 1316.0,
-                "delta_value": -2700.0
-              },
-              {
-                "offer_id": "6t30",
-                "prior_units": 3,
-                "current_units": 1,
-                "delta_units": -2,
-                "prior_value": 48982.0,
-                "current_value": 16475.0,
-                "delta_value": -32507.0
-              },
-              {
-                "offer_id": "tolkateli-4-salniki-4",
-                "prior_units": 2,
-                "current_units": 1,
-                "delta_units": -1,
-                "prior_value": 14508.0,
-                "current_value": 7158.0,
-                "delta_value": -7350.0
-              },
-              {
-                "offer_id": "0AM301212A",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 1350.0,
-                "current_value": 0,
-                "delta_value": -1350.0
-              },
-              {
-                "offer_id": "salniki-shtokov-orig",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 1850.0,
-                "current_value": 0,
-                "delta_value": -1850.0
-              },
-              {
-                "offer_id": "122390AK-AF",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 950.0,
-                "current_value": 0,
-                "delta_value": -950.0
-              },
-              {
-                "offer_id": "EA888gen3-filter-kit",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 7850.0,
-                "current_value": 0,
-                "delta_value": -7850.0
-              },
-              {
-                "offer_id": "plastiny-solenoid-dq200-2sht",
-                "prior_units": 1,
-                "current_units": 0,
-                "delta_units": -1,
-                "prior_value": 1350.0,
-                "current_value": 0,
-                "delta_value": -1350.0
-              }
-            ],
-            "growth_units": [
-              {
-                "offer_id": "0am325025r",
-                "prior_units": 0,
-                "current_units": 4,
-                "delta_units": 4,
-                "prior_value": 0,
-                "current_value": 5960.0,
-                "delta_value": 5960.0
-              },
-              {
-                "offer_id": "0am325025z",
-                "prior_units": 4,
-                "current_units": 7,
-                "delta_units": 3,
-                "prior_value": 11520.0,
-                "current_value": 23030.0,
-                "delta_value": 11510.0
-              },
-              {
-                "offer_id": "Dq500",
-                "prior_units": 5,
-                "current_units": 7,
-                "delta_units": 2,
-                "prior_value": 9900.0,
-                "current_value": 13860.0,
-                "delta_value": 3960.0
-              },
-              {
-                "offer_id": "0am325025H",
-                "prior_units": 1,
-                "current_units": 3,
-                "delta_units": 2,
-                "prior_value": 68850.0,
-                "current_value": 206550.0,
-                "delta_value": 137700.0
-              },
-              {
-                "offer_id": "0am325025m",
-                "prior_units": 0,
-                "current_units": 2,
-                "delta_units": 2,
-                "prior_value": 0,
-                "current_value": 17522.0,
-                "delta_value": 17522.0
-              },
-              {
-                "offer_id": "0am325091e",
-                "prior_units": 1,
-                "current_units": 3,
-                "delta_units": 2,
-                "prior_value": 1990.0,
-                "current_value": 5970.0,
-                "delta_value": 3980.0
-              },
-              {
-                "offer_id": "0AM325025B",
-                "prior_units": 0,
-                "current_units": 2,
-                "delta_units": 2,
-                "prior_value": 0,
-                "current_value": 15520.0,
-                "delta_value": 15520.0
-              },
-              {
-                "offer_id": "0am325025G",
-                "prior_units": 0,
-                "current_units": 2,
-                "delta_units": 2,
-                "prior_value": 0,
-                "current_value": 6390.0,
-                "delta_value": 6390.0
-              },
-              {
-                "offer_id": "kryshka-mehatronika-dq200",
-                "prior_units": 1,
-                "current_units": 2,
-                "delta_units": 1,
-                "prior_value": 2325.0,
-                "current_value": 4650.0,
-                "delta_value": 2325.0
-              },
-              {
-                "offer_id": "EA888",
-                "prior_units": 0,
-                "current_units": 1,
-                "delta_units": 1,
-                "prior_value": 0,
-                "current_value": 4741.0,
-                "delta_value": 4741.0
-              },
-              {
-                "offer_id": "tool-dq200-acc-restore",
-                "prior_units": 0,
-                "current_units": 1,
-                "delta_units": 1,
-                "prior_value": 0,
-                "current_value": 38800.0,
-                "delta_value": 38800.0
-              },
-              {
-                "offer_id": "0AM325433E",
-                "prior_units": 1,
-                "current_units": 2,
-                "delta_units": 1,
-                "prior_value": 1350.0,
-                "current_value": 2700.0,
-                "delta_value": 1350.0
-              }
-            ],
-            "decline_value": [
-              {
-                "offer_id": "0AM325587E",
-                "prior_units": 7,
-                "current_units": 3,
-                "delta_units": -4,
-                "prior_value": 67987.0,
-                "current_value": 28587.0,
-                "delta_value": -39400.0
-              },
-              {
-                "offer_id": "6t30",
-                "prior_units": 3,
-                "current_units": 1,
-                "delta_units": -2,
-                "prior_value": 48982.0,
-                "current_value": 16475.0,
-                "delta_value": -32507.0
-              },
-              {
-                "offer_id": "0AM927769N",
-                "prior_units": 7,
-                "current_units": 1,
-                "delta_units": -6,
-                "prior_value": 23450.0,
-                "current_value": 3350.0,
-                "delta_value": -20100.0
+                "prior_units": 16,
+                "current_units": 8,
+                "delta_units": -8,
+                "prior_value": 56960.0,
+                "current_value": 26320.0,
+                "delta_value": -30640.0
               },
               {
                 "offer_id": "chip-0am927769d",
@@ -1569,31 +1219,31 @@
                 "delta_value": -19500.0
               },
               {
-                "offer_id": "0am325025",
-                "prior_units": 9,
-                "current_units": 8,
-                "delta_units": -1,
-                "prior_value": 124650.0,
-                "current_value": 110800.0,
-                "delta_value": -13850.0
+                "offer_id": "0AM325443D",
+                "prior_units": 14,
+                "current_units": 6,
+                "delta_units": -8,
+                "prior_value": 32304.0,
+                "current_value": 13140.0,
+                "delta_value": -19164.0
               },
               {
-                "offer_id": "0am325025ae",
-                "prior_units": 6,
-                "current_units": 3,
-                "delta_units": -3,
-                "prior_value": 26940.0,
-                "current_value": 13470.0,
-                "delta_value": -13470.0
+                "offer_id": "tolkateli-4-salniki-4",
+                "prior_units": 4,
+                "current_units": 2,
+                "delta_units": -2,
+                "prior_value": 28991.0,
+                "current_value": 14316.0,
+                "delta_value": -14675.0
               },
               {
                 "offer_id": "0am325025l",
-                "prior_units": 7,
-                "current_units": 0,
-                "delta_units": -7,
-                "prior_value": 12950.0,
-                "current_value": 0,
-                "delta_value": -12950.0
+                "prior_units": 8,
+                "current_units": 2,
+                "delta_units": -6,
+                "prior_value": 14800.0,
+                "current_value": 3700.0,
+                "delta_value": -11100.0
               },
               {
                 "offer_id": "plita-filtr-salniki-orig",
@@ -1605,6 +1255,15 @@
                 "delta_value": -10850.0
               },
               {
+                "offer_id": "plita-filtr-v2",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 9850.0,
+                "current_value": 0,
+                "delta_value": -9850.0
+              },
+              {
                 "offer_id": "0am325066ae",
                 "prior_units": 1,
                 "current_units": 0,
@@ -1612,6 +1271,347 @@
                 "prior_value": 9850.0,
                 "current_value": 0,
                 "delta_value": -9850.0
+              },
+              {
+                "offer_id": "EA888gen3-filter-kit",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 7850.0,
+                "current_value": 0,
+                "delta_value": -7850.0
+              }
+            ]
+          },
+          "7": {
+            "decline_units": [
+              {
+                "offer_id": "0AM927769N",
+                "prior_units": 7,
+                "current_units": 0,
+                "delta_units": -7,
+                "prior_value": 23450.0,
+                "current_value": 0,
+                "delta_value": -23450.0
+              },
+              {
+                "offer_id": "0am325025",
+                "prior_units": 11,
+                "current_units": 6,
+                "delta_units": -5,
+                "prior_value": 152350.0,
+                "current_value": 79660.0,
+                "delta_value": -72690.0
+              },
+              {
+                "offer_id": "podshipnik-vilki-6",
+                "prior_units": 3,
+                "current_units": 0,
+                "delta_units": -3,
+                "prior_value": 5550.0,
+                "current_value": 0,
+                "delta_value": -5550.0
+              },
+              {
+                "offer_id": "separatornaya-plastina-dq200",
+                "prior_units": 3,
+                "current_units": 0,
+                "delta_units": -3,
+                "prior_value": 3750.0,
+                "current_value": 0,
+                "delta_value": -3750.0
+              },
+              {
+                "offer_id": "0am325025f",
+                "prior_units": 3,
+                "current_units": 1,
+                "delta_units": -2,
+                "prior_value": 11550.0,
+                "current_value": 3850.0,
+                "delta_value": -7700.0
+              },
+              {
+                "offer_id": "0am325091f-set",
+                "prior_units": 4,
+                "current_units": 2,
+                "delta_units": -2,
+                "prior_value": 24451.0,
+                "current_value": 12380.0,
+                "delta_value": -12071.0
+              },
+              {
+                "offer_id": "0am325025С",
+                "prior_units": 2,
+                "current_units": 0,
+                "delta_units": -2,
+                "prior_value": 2632.0,
+                "current_value": 0,
+                "delta_value": -2632.0
+              },
+              {
+                "offer_id": "0am325025H",
+                "prior_units": 3,
+                "current_units": 1,
+                "delta_units": -2,
+                "prior_value": 206550.0,
+                "current_value": 68850.0,
+                "delta_value": -137700.0
+              },
+              {
+                "offer_id": "0AM325025B",
+                "prior_units": 2,
+                "current_units": 0,
+                "delta_units": -2,
+                "prior_value": 15520.0,
+                "current_value": 0,
+                "delta_value": -15520.0
+              },
+              {
+                "offer_id": "0am325025ae",
+                "prior_units": 6,
+                "current_units": 4,
+                "delta_units": -2,
+                "prior_value": 26940.0,
+                "current_value": 17960.0,
+                "delta_value": -8980.0
+              },
+              {
+                "offer_id": "tolkateli-salniki-alum-komplekt",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 8610.0,
+                "current_value": 0,
+                "delta_value": -8610.0
+              },
+              {
+                "offer_id": "0am325091e-set",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 6190.0,
+                "current_value": 0,
+                "delta_value": -6190.0
+              },
+              {
+                "offer_id": "salniki-shtokov-orig",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 1850.0,
+                "current_value": 0,
+                "delta_value": -1850.0
+              },
+              {
+                "offer_id": "0am325025D",
+                "prior_units": 2,
+                "current_units": 1,
+                "delta_units": -1,
+                "prior_value": 4980.0,
+                "current_value": 2490.0,
+                "delta_value": -2490.0
+              },
+              {
+                "offer_id": "gidroakkumulyator-orig",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 8408.0,
+                "current_value": 0,
+                "delta_value": -8408.0
+              }
+            ],
+            "growth_units": [
+              {
+                "offer_id": "0am325025G",
+                "prior_units": 0,
+                "current_units": 5,
+                "delta_units": 5,
+                "prior_value": 0,
+                "current_value": 15975.0,
+                "delta_value": 15975.0
+              },
+              {
+                "offer_id": "122390AK-AF",
+                "prior_units": 0,
+                "current_units": 5,
+                "delta_units": 5,
+                "prior_value": 0,
+                "current_value": 4750.0,
+                "delta_value": 4750.0
+              },
+              {
+                "offer_id": "0am325025r",
+                "prior_units": 0,
+                "current_units": 4,
+                "delta_units": 4,
+                "prior_value": 0,
+                "current_value": 5960.0,
+                "delta_value": 5960.0
+              },
+              {
+                "offer_id": "Dq500",
+                "prior_units": 9,
+                "current_units": 12,
+                "delta_units": 3,
+                "prior_value": 17820.0,
+                "current_value": 23760.0,
+                "delta_value": 5940.0
+              },
+              {
+                "offer_id": "0am325091e",
+                "prior_units": 3,
+                "current_units": 6,
+                "delta_units": 3,
+                "prior_value": 5970.0,
+                "current_value": 11940.0,
+                "delta_value": 5970.0
+              },
+              {
+                "offer_id": "0am325025l",
+                "prior_units": 0,
+                "current_units": 2,
+                "delta_units": 2,
+                "prior_value": 0,
+                "current_value": 3700.0,
+                "delta_value": 3700.0
+              },
+              {
+                "offer_id": "0am325091f",
+                "prior_units": 2,
+                "current_units": 4,
+                "delta_units": 2,
+                "prior_value": 3980.0,
+                "current_value": 7960.0,
+                "delta_value": 3980.0
+              },
+              {
+                "offer_id": "0am325025u",
+                "prior_units": 0,
+                "current_units": 2,
+                "delta_units": 2,
+                "prior_value": 0,
+                "current_value": 6254.0,
+                "delta_value": 6254.0
+              },
+              {
+                "offer_id": "0cw325025h",
+                "prior_units": 0,
+                "current_units": 2,
+                "delta_units": 2,
+                "prior_value": 0,
+                "current_value": 3570.0,
+                "delta_value": 3570.0
+              },
+              {
+                "offer_id": "vtulki-shtokov-2sht",
+                "prior_units": 0,
+                "current_units": 2,
+                "delta_units": 2,
+                "prior_value": 0,
+                "current_value": 7580.0,
+                "delta_value": 7580.0
+              },
+              {
+                "offer_id": "0AM325587E",
+                "prior_units": 4,
+                "current_units": 5,
+                "delta_units": 1,
+                "prior_value": 38116.0,
+                "current_value": 47645.0,
+                "delta_value": 9529.0
+              },
+              {
+                "offer_id": "osnovanie-platy-dq200",
+                "prior_units": 0,
+                "current_units": 1,
+                "delta_units": 1,
+                "prior_value": 0,
+                "current_value": 4850.0,
+                "delta_value": 4850.0
+              }
+            ],
+            "decline_value": [
+              {
+                "offer_id": "0am325025H",
+                "prior_units": 3,
+                "current_units": 1,
+                "delta_units": -2,
+                "prior_value": 206550.0,
+                "current_value": 68850.0,
+                "delta_value": -137700.0
+              },
+              {
+                "offer_id": "0am325025",
+                "prior_units": 11,
+                "current_units": 6,
+                "delta_units": -5,
+                "prior_value": 152350.0,
+                "current_value": 79660.0,
+                "delta_value": -72690.0
+              },
+              {
+                "offer_id": "tool-dq200-acc-restore",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 38800.0,
+                "current_value": 0,
+                "delta_value": -38800.0
+              },
+              {
+                "offer_id": "0AM927769N",
+                "prior_units": 7,
+                "current_units": 0,
+                "delta_units": -7,
+                "prior_value": 23450.0,
+                "current_value": 0,
+                "delta_value": -23450.0
+              },
+              {
+                "offer_id": "6t30",
+                "prior_units": 3,
+                "current_units": 2,
+                "delta_units": -1,
+                "prior_value": 48982.0,
+                "current_value": 32522.0,
+                "delta_value": -16460.0
+              },
+              {
+                "offer_id": "0AM325025B",
+                "prior_units": 2,
+                "current_units": 0,
+                "delta_units": -2,
+                "prior_value": 15520.0,
+                "current_value": 0,
+                "delta_value": -15520.0
+              },
+              {
+                "offer_id": "0am325091f-set",
+                "prior_units": 4,
+                "current_units": 2,
+                "delta_units": -2,
+                "prior_value": 24451.0,
+                "current_value": 12380.0,
+                "delta_value": -12071.0
+              },
+              {
+                "offer_id": "0am325025ae",
+                "prior_units": 6,
+                "current_units": 4,
+                "delta_units": -2,
+                "prior_value": 26940.0,
+                "current_value": 17960.0,
+                "delta_value": -8980.0
+              },
+              {
+                "offer_id": "tolkateli-salniki-alum-komplekt",
+                "prior_units": 1,
+                "current_units": 0,
+                "delta_units": -1,
+                "prior_value": 8610.0,
+                "current_value": 0,
+                "delta_value": -8610.0
               },
               {
                 "offer_id": "gidroakkumulyator-orig",
@@ -1623,22 +1623,22 @@
                 "delta_value": -8408.0
               },
               {
-                "offer_id": "EA888gen3-filter-kit",
+                "offer_id": "0am325025f",
+                "prior_units": 3,
+                "current_units": 1,
+                "delta_units": -2,
+                "prior_value": 11550.0,
+                "current_value": 3850.0,
+                "delta_value": -7700.0
+              },
+              {
+                "offer_id": "0am325091e-set",
                 "prior_units": 1,
                 "current_units": 0,
                 "delta_units": -1,
-                "prior_value": 7850.0,
+                "prior_value": 6190.0,
                 "current_value": 0,
-                "delta_value": -7850.0
-              },
-              {
-                "offer_id": "tolkateli-4-salniki-4",
-                "prior_units": 2,
-                "current_units": 1,
-                "delta_units": -1,
-                "prior_value": 14508.0,
-                "current_value": 7158.0,
-                "delta_value": -7350.0
+                "delta_value": -6190.0
               }
             ]
           }
@@ -1651,30 +1651,6 @@
         "definition": "Finance accrual calendar dates UTC; net accruals include Ozon debits/credits, not bank payout or net profit. Sale quantities based on recognized posting charges.",
         "failed_dates": {},
         "daily": {
-          "2026-10-09": {
-            "net_accruals": 2997.81,
-            "sales_accrued": 15391.0,
-            "returns_value": 0.0,
-            "sold_units": 9,
-            "returned_units": 0,
-            "operations": 53
-          },
-          "2026-10-10": {
-            "net_accruals": 17497.91,
-            "sales_accrued": 50143.0,
-            "returns_value": 7220.0,
-            "sold_units": 19,
-            "returned_units": 2,
-            "operations": 73
-          },
-          "2026-10-11": {
-            "net_accruals": 86172.6,
-            "sales_accrued": 182746.0,
-            "returns_value": 0.0,
-            "sold_units": 15,
-            "returned_units": 0,
-            "operations": 51
-          },
           "2026-10-12": {
             "net_accruals": 76749.71,
             "sales_accrued": 172730.0,
@@ -2108,12 +2084,12 @@
             "operations": 22
           },
           "2026-12-05": {
-            "net_accruals": 10462.53,
+            "net_accruals": 10458.82,
             "sales_accrued": 14858.58,
             "returns_value": 562.71,
             "sold_units": 6,
             "returned_units": 1,
-            "operations": 41
+            "operations": 42
           },
           "2026-12-06": {
             "net_accruals": 34617.62,
@@ -2130,79 +2106,103 @@
             "sold_units": 8,
             "returned_units": 0,
             "operations": 58
+          },
+          "2026-12-08": {
+            "net_accruals": 2174.12,
+            "sales_accrued": 5023.06,
+            "returns_value": 0.0,
+            "sold_units": 4,
+            "returned_units": 0,
+            "operations": 35
+          },
+          "2026-12-09": {
+            "net_accruals": 13625.46,
+            "sales_accrued": 19613.17,
+            "returns_value": 0.0,
+            "sold_units": 9,
+            "returned_units": 0,
+            "operations": 41
+          },
+          "2026-12-10": {
+            "net_accruals": 38977.16,
+            "sales_accrued": 51032.6,
+            "returns_value": 977.16,
+            "sold_units": 15,
+            "returned_units": 1,
+            "operations": 72
           }
         },
         "windows": {
           "30d_current": {
-            "from": "2026-11-08",
-            "to": "2026-12-07",
+            "from": "2026-11-11",
+            "to": "2026-12-10",
             "dates_collected": 30,
-            "net_accruals": 909635.76,
-            "sales_accrued": 1953531.77,
-            "returns_value": 54514.67,
-            "sold_units": 267,
-            "returned_units": 7,
-            "operations": 1427
+            "net_accruals": 841352.71,
+            "sales_accrued": 1757735.6,
+            "returns_value": 55491.83,
+            "sold_units": 261,
+            "returned_units": 8,
+            "operations": 1396
           },
           "30d_prior": {
-            "from": "2026-10-09",
-            "to": "2026-11-07",
+            "from": "2026-10-12",
+            "to": "2026-11-10",
             "dates_collected": 30,
-            "net_accruals": 1006820.19,
-            "sales_accrued": 2428992.0,
-            "returns_value": 125177.0,
-            "sold_units": 425,
-            "returned_units": 21,
-            "operations": 1716
+            "net_accruals": 1023207.95,
+            "sales_accrued": 2452177.0,
+            "returns_value": 117957.0,
+            "sold_units": 416,
+            "returned_units": 19,
+            "operations": 1719
           },
           "14d_current": {
-            "from": "2026-11-24",
-            "to": "2026-12-07",
+            "from": "2026-11-27",
+            "to": "2026-12-10",
             "dates_collected": 14,
-            "net_accruals": 322033.84,
-            "sales_accrued": 641777.77,
-            "returns_value": 26464.67,
-            "sold_units": 133,
-            "returned_units": 4,
-            "operations": 657
+            "net_accruals": 256699.07,
+            "sales_accrued": 450909.6,
+            "returns_value": 27441.83,
+            "sold_units": 121,
+            "returned_units": 5,
+            "operations": 638
           },
           "14d_prior": {
-            "from": "2026-11-10",
-            "to": "2026-11-23",
+            "from": "2026-11-13",
+            "to": "2026-11-26",
             "dates_collected": 14,
-            "net_accruals": 489382.41,
-            "sales_accrued": 1103870.0,
+            "net_accruals": 478065.07,
+            "sales_accrued": 1078861.0,
             "returns_value": 28050.0,
-            "sold_units": 110,
+            "sold_units": 127,
             "returned_units": 3,
-            "operations": 647
+            "operations": 678
           },
           "7d_current": {
-            "from": "2026-12-01",
-            "to": "2026-12-07",
+            "from": "2026-12-04",
+            "to": "2026-12-10",
             "dates_collected": 7,
-            "net_accruals": 109110.47,
-            "sales_accrued": 176096.77,
-            "returns_value": 26464.67,
-            "sold_units": 58,
-            "returned_units": 4,
-            "operations": 340
+            "net_accruals": 144144.19,
+            "sales_accrued": 193273.25,
+            "returns_value": 1539.87,
+            "sold_units": 60,
+            "returned_units": 2,
+            "operations": 327
           },
           "7d_prior": {
-            "from": "2026-11-24",
-            "to": "2026-11-30",
+            "from": "2026-11-27",
+            "to": "2026-12-03",
             "dates_collected": 7,
-            "net_accruals": 212923.37,
-            "sales_accrued": 465681.0,
-            "returns_value": 0.0,
-            "sold_units": 75,
-            "returned_units": 0,
-            "operations": 317
+            "net_accruals": 112554.88,
+            "sales_accrued": 257636.35,
+            "returns_value": 25901.96,
+            "sold_units": 61,
+            "returned_units": 3,
+            "operations": 311
           }
         }
       }
     }
   },
   "errors": {},
-  "finished_utc": "2026-12-08T08:07:33.365504+00:00"
+  "finished_utc": "2026-12-11T10:27:37.154274+00:00"
 }
