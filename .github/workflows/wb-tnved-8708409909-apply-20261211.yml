@@ -1,0 +1,203 @@
+name: "WB • Заполнение пустых кодов ТН ВЭД 8708409909 (2026-12-11)"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wb-tnved-8708409909-apply-20261211.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  tnved:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 1, persist-credentials: true}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -q -r requirements.txt
+      - name: Заполнение пустых кодов ТН ВЭД
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: |
+          python -u - <<'PY'
+          import collections,json,time
+          import wb_client as w
+          from wb_identity_policy import is_held
+          from content_manifest import check_wb_description_write
+          CODE="8708409909"
+          def tn(c):
+              return [str(t) for a in c.get('characteristics',[]) if a['id']==15000001 for t in (a.get('value') or [])]
+          def directory(s):
+              return w._request('GET',w.config.wb_content_base,f'/content/v2/directory/tnved?subjectID={s}&search={CODE}')
+          targets={
+              2007899207: ["0am325025HXF",7845,"Мехатроник DSG7 DQ200 с электронной платой 0AM927769F","Узел мехатроника КПП"],
+              1949822305: ["02E927770AL",7845,"Мехатроник DSG6 DQ250 с электронной платой 02E927770AL","Узел мехатроника КПП"],
+              1007465575: ["0am325025HX",7845,"Мехатроник DSG7 DQ200 с электронной платой 0AM927769D","Узел мехатроника КПП"],
+              2457281023: ["dq250-02e-bez-platy",7845,"Мехатроник DSG6 DQ250 02E","Узел мехатроника КПП"],
+              2338953074: ["6t30-tcm-gen2",7845,"Блок АКПП 6T30 6T40 6T45 6T50 с соленоидами Gen2","Узел мехатроника КПП"],
+              711549088: ["0am3250066AE",7845,"Ремкомплект мехатроник DQ200 DSG7+оригинал пыльник сальник W","Гидроплита DQ200 или комплект на её основе"],
+              1949832316: ["0cw0am325025",7845,"Ремкомплект мехатроника DSG7 DQ200","Гидроплита DQ200 или комплект на её основе"],
+              670925467: ["0am325066ae",9031,"Усиленная гидроплита мехатроника DSG7 DQ200 0AM325066AE","Гидроплита DQ200 или комплект на её основе"],
+              1949853941: ["plita-filtr-pylniki-orig",7845,"Гидроплита DSG7 DQ200 + фильтр + 2 пыльника VAG","Гидроплита DQ200 или комплект на её основе"],
+              1949851228: ["plita-filtr-pylniki",7845,"Гидроплита DSG7 DQ200 + фильтр + 2 пыльника","Гидроплита DQ200 или комплект на её основе"],
+              1605380704: ["plita-filtr-orig",7845,"Гидроплита DSG7 DQ200 + улучшенный фильтр","Гидроплита DQ200 или комплект на её основе"],
+              1949850135: ["plita-filtr",9031,"Гидроплита мехатроника DSG7 DQ200 + фильтр","Гидроплита DQ200 или комплект на её основе"],
+              1949856124: ["plita-filtr-salniki-orig",7845,"Гидроплита DSG7 DQ200 + фильтр + 2 сальника VAG","Гидроплита DQ200 или комплект на её основе"],
+              1949666878: ["plita-pylniki-salniki-orig",7845,"Гидроплита DQ200 + 2 пыльника и 2 сальника VAG","Гидроплита DQ200 или комплект на её основе"],
+              1949853731: ["plita-filtr-pylniki-sal",7845,"Гидроплита DQ200 + фильтр + пыльники и сальники","Гидроплита DQ200 или комплект на её основе"],
+              1605381170: ["plita-pylniki-salniki",7845,"Гидроплита DQ200 + 2 пыльника + 2 сальника","Гидроплита DQ200 или комплект на её основе"],
+              1605380809: ["plita-filtr-pylniki-sal-orig",7845,"Гидроплита DQ200 + фильтр + пыльники и сальники VAG","Гидроплита DQ200 или комплект на её основе"],
+              1949846020: ["planka-solenoid-2sht",7845,"Планки соленоидов мехатроника DSG7 DQ200, комплект 2 шт","Специальная планка фиксации в мехатронике"],
+              711557492: ["0am325477",7845,"Планка соленоидов мехатроника DSG7 DQ200, 1 шт","Специальная планка фиксации в мехатронике"],
+              670854126: ["0AM301212A",9031,"Заглушка корпуса КПП мехатроника DSG7 DQ200 0AM301212A","Заглушка корпуса КПП 0AM301212A"],
+          }
+          reasons={i:reason for reason,ids in [
+              ("Клапан или гидроблок. Сверить функцию и код по документам",[2338952761,2367699163,711439292,670869819,2254117475,711385750,711450909,711424704,670854144,670925505]),
+              ("Товар снят с продажи, правки заблокированы",[1722881122]),
+              ("Отдельное электронное изделие. Проверить код по документам",[2239283169,2239732711,2239544545,2239502468,2239502207,2239502134,2238877298,1922846685,2253859290,2007897775,2253504487]),
+              ("Уплотнения или пыльники. Уточнить материал и назначение",[1949833936,711488868,1949835790,1949483512,1949865046,1949871894,1949861401,1949870656,1949869404,1949868491,1949866403,1949859036,1722881195,1949840379,1949839095,1949668977,711529108,1949838891,1949822182,670860106,670862903,670860816,1722881268,1722881454,1723142564,670925538,670855859,670858166,1949864852,670925490,1949862439]),
+              ("Фильтр, фильтрующий элемент или его корпус",[1988502364,836194897,711572626,670925512,2338475459,2339234903,672031724,1722879965,1949842440,672031715,837952965,672031719,1722880585,670855815,670858041,670914369,837943386]),
+              ("Уточнить состав комплекта и определяющую деталь",[711552729,1949876400,1949874540,670862784,1949858294]),
+              ("Нужно проверить материал и способ изготовления крышки",[2239732586,670854223,1722880947,670925525,670925563]),
+              ("Уточнить материал и функцию пластины",[670862709,1722879969,670854239,1949665228,1722879911,1722879954,1949830958,1722879991]),
+              ("Другая деталь, нужны код по документам и сверка категории",[2239732435,2239502123,2239502050,670860836,670858043,1949842970,670925476,670925587,670860204,670869831,670911962,1949844548,670862819,670861565,1949873376]),
+              ("Не запчасть, инструмент или тестовая карточка",[2340040049,2340040122,1527409863]),
+              ("Уточнить классификацию детали гидропривода по документам",[670869838,670854215,1949826486,670925480,670860803,1949877502,1949828986]),
+          ] for i in ids}
+          
+          from pathlib import Path
+          from datetime import datetime,timezone
+          import os,copy,subprocess
+          from wb_identity_policy import guard_write
+          api='/content/v2/cards/update'
+          report=Path('data/wb_tnved_20261211_8708409909.json')
+          backup=report.with_name(report.stem+'_before.json')
+          assert not backup.exists() and not report.exists(), 'Run already recorded'
+          def fetch():
+              rows=w.list_cards()
+              by={x['nmID']:x for x in rows}
+              if not rows or len(rows)!=len(by):
+                  time.sleep(2)
+                  rows=w.list_cards()
+                  by={x['nmID']:x for x in rows}
+                  assert rows and len(by)==len(rows)
+              return by
+          def payload(c):
+              d={k:c[k] for k in ('nmID','vendorCode','title','brand','description','kizMarked','sizes')}
+              if c.get('gtin'): d['gtin']=c['gtin']
+              d['dimensions']={k:c['dimensions'][k] for k in ('height','length','width','weightBrutto')}
+              doc=c['documents']
+              assert not doc.get('items') and isinstance(doc.get('excludeDocuments'),bool)
+              d['documents']={'excludeDocuments':doc['excludeDocuments']}
+              d['characteristics']=sorted([{'id':v['id'],'value':v['value']} for v in c.get('characteristics',[])],key=lambda a:a['id'])
+              return d
+          def other(c):
+              p=payload(c)
+              p['characteristics']=[a for a in p['characteristics'] if a['id']!=15000001]
+              for k in ('subjectID','imtID','needKiz','nmUUID'): p[k]=c.get(k)
+              return p
+          def dump(f,data):
+              f.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+          def now():
+              return datetime.now(timezone.utc).isoformat()
+          def ok(c):
+              return c.get('needKiz') is False and c.get('kizMarked') is False
+          def ready(i,c):
+              sku,subject,title,_=targets[i]
+              if (c.get('vendorCode'),c.get('subjectID'),c.get('title'))!=(sku,subject,title): return False
+              if is_held(sku,i) or not ok(c) or tn(c) or any(a['id']==15000001 for a in c.get('characteristics',[])): return False
+              p=payload(c)
+              guard_write('POST',api,[p])
+              check_wb_description_write(api,[p])
+              assert len(p['sizes'])==1 and p['sizes'][0]['chrtID'] and p['sizes'][0]['skus']
+              return True
+          allowed=set()
+          for s in [7845,9031,7808,9027]:
+              r=directory(s)
+              if r.get('error') is False and any(str(t['tnved'])==CODE and t.get('isKiz') is False for t in r.get('data') or []):
+                  allowed.add(s)
+              time.sleep(.8)
+          print('WB_ELIGIBLE_SUBJECTS',sorted(allowed))
+          initial=fetch()
+          assert all(i in initial for i in targets)
+          chosen={}
+          for i,t in targets.items():
+              c=initial[i]
+              if t[1] in allowed and ready(i,c):
+                  chosen[i]=payload(c)
+          print('WB_BACKUP',len(chosen),'of',len(targets))
+          assert chosen
+          dump(backup,dict(at=now(),run=os.getenv('GITHUB_RUN_ID'),code=CODE,originals=chosen))
+          subprocess.run(['bash','.github/scripts/save_data.sh',str(backup)],check=True)
+          before=fetch()
+          planned=[]
+          for i,p in chosen.items():
+              c=before.get(i)
+              if not c or not ready(i,c) or other(c)!=other(initial[i]): continue
+              q=copy.deepcopy(p)
+              q['characteristics'].append({'id':15000001,'value':[CODE]})
+              assert other(c)==other({**c,**q}) and tn(q)==[CODE]
+              planned.append(q)
+          ids={p['nmID'] for p in planned}
+          assert 0<len(ids)==len(planned)<=len(targets)
+          assert len(json.dumps(planned).encode())<9000000
+          guard_write('POST',api,planned)
+          check_wb_description_write(api,planned)
+          start=now()
+          audit=dict(start=start,run=os.getenv('GITHUB_RUN_ID'),code=CODE,subjects=sorted(allowed),submitted=sorted(ids),backup=backup.name)
+          dump(report,audit)
+          print('WB_SUBMIT',len(planned),sorted(ids))
+          try:
+              ack=w._request('POST',w.config.wb_content_base,api,planned,retries=1)
+              audit['accepted']=ack.get('error') is False
+              if not audit['accepted']: audit['message']=str(ack.get('errorText'))[:350]
+          except Exception as exc:
+              audit['accepted']=None
+              audit['message']=str(exc)[:380]
+          print('WB_ACCEPTED',audit['accepted'],audit.get('message',''))
+          dump(report,audit)
+          def inspect(current):
+              done=set()
+              delta={}
+              rows=[]
+              for i,c in before.items():
+                  x=current.get(i,{})
+                  old,new=tn(c),tn(x)
+                  changes=[]
+                  if i in ids:
+                      if new==[CODE] and not old: done.add(i)
+                      post=other(x)
+                      for k,v in other(c).items():
+                          if post.get(k)!=v: changes.append(k)
+                  elif new!=old: changes.append('other_tnved')
+                  for k in ('kizMarked','needKiz'):
+                      if c.get(k)!=x.get(k): changes.append(k)
+                  if changes: delta[i]=sorted(set(changes))
+                  state='updated' if i in done else 'pending' if i in ids else 'existing' if old else 'skipped'
+                  why=targets[i][3] if i in ids else 'Код уже указан' if old else reasons.get(i,'Проверить исходные данные')
+                  rows.append(dict(nmID=i,sku=c['vendorCode'],title=c['title'],subject=c['subjectName'],subjectID=c['subjectID'],before=old,after=new,status=state,reason=why,needsKiz=x.get('needKiz'),kizMarked=x.get('kizMarked')))
+              audit.update(checked=now(),count=len(current),before_count=sum(bool(tn(c)) for c in before.values()),after_count=sum(bool(tn(c)) for c in current.values()),changed=sorted(done),unconfirmed=sorted(ids-done),other_differences=delta,kiz_flags=sum(not ok(c) for c in current.values()),rows=rows)
+              dump(report,audit)
+              print('WB_READBACK',len(done),len(current),audit['before_count'],audit['after_count'],'kiz flags',audit['kiz_flags'],'diff',str(delta)[:400])
+              return ids==done
+          for delay in [5,9,14,21,30,40,60]:
+              time.sleep(delay)
+              after=fetch()
+              if not set(before).issubset(after): continue
+              if inspect(after): break
+              if audit['accepted'] is not True: break
+              if delay>=14:
+                  missing=[targets[i][0] for i in audit['unconfirmed']]
+                  errs=[e for e in w.get_upload_errors() if any(sku in e.get('errors',{}) for sku in missing)]
+                  if errs:
+                      audit['error_details']=[{s:v for s,v in e['errors'].items() if s in missing} for e in errs][:32]
+                      print('WB_ERRORS',str(audit['error_details'])[:1100])
+                      dump(report,audit)
+                      if delay>=30: break
+          assert not audit['unconfirmed'] and not audit['other_differences'], 'Inspect receipt'
+          print('WB_VERIFIED',len(ids))
+          PY
+      - name: Save WB receipt
+        if: always() && hashFiles('data/wb_tnved_20261211_8708409909.json') != ''
+        run: bash .github/scripts/save_data.sh data/wb_tnved_20261211_8708409909.json
