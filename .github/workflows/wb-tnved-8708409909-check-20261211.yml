@@ -1,0 +1,56 @@
+name: "WB • Проверка справочника и исходных карточек 8708409909 (2026-12-11)"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/wb-tnved-8708409909-check-20261211.yml']
+permissions: {contents: read}
+
+jobs:
+  tnved:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 1, persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: python -m pip install -q -r requirements.txt
+      - name: Проверка справочника и исходных карточек
+        env:
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+        run: |
+          python -u - <<'PY'
+          import collections,json,time
+          import wb_client as w
+          from wb_identity_policy import is_held
+          from content_manifest import check_wb_description_write
+          CODE="8708409909"
+          def tn(c):
+              return [str(t) for a in c.get('characteristics',[]) if a['id']==15000001 for t in (a.get('value') or [])]
+          def directory(s):
+              return w._request('GET',w.config.wb_content_base,f'/content/v2/directory/tnved?subjectID={s}&search={CODE}')
+          cards=w.list_cards()
+          original=json.load(open('data/wb_cards.json'))['cards']
+          idx={c['nmID']:c for c in original}
+          print('WB_COUNT',len(cards),collections.Counter(tuple(tn(c)) for c in cards),collections.Counter((c.get('needKiz'),c.get('kizMarked')) for c in cards))
+          print('WB_FIELDS',collections.Counter(tuple(sorted(c.keys())) for c in cards))
+          print('WB_DOCS',collections.Counter(tuple(sorted((c.get('documents') or {}).keys())) for c in cards))
+          print('WB_GONE',sorted(set(idx)-{c['nmID'] for c in cards}))
+          for c in cards:
+              old=idx.get(c['nmID'],{})
+              dif=[k for k in ('title','vendorCode','subjectID','description','characteristics','sizes','dimensions','needKiz','kizMarked') if old.get(k)!=c.get(k)]
+              if dif:print('WB_DIFF',c['nmID'],c['vendorCode'],c['subjectID'],tn(c),dif)
+              if is_held(c['vendorCode'],c['nmID']):print('WB_HELD',c['nmID'])
+              try:check_wb_description_write('/content/v2/cards/update',[c])
+              except Exception:print('WB_MISMATCH',c['nmID'],c['vendorCode'])
+          for s,n in collections.Counter(c['subjectID'] for c in cards).most_common():
+              time.sleep(.8)
+              try:
+                  r=directory(s)
+                  print('WB_DIR',s,n,r.get('error'),str(r.get('data'))[:180])
+              except Exception as e: print('WB_DIR_FAIL',s,str(e)[:175])
+          time.sleep(.9)
+          r=w._request('GET',w.config.wb_content_base,f'/api/content/v2/directory/tnved/all?search={CODE}')
+          print('WB_ALL',str(r)[:450])
+          PY
