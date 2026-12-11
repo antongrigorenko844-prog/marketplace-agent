@@ -1,0 +1,244 @@
+name: LEOPARTS Avito DQ200 29800 exchange and 33800 outright
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq200-prices-20261211.yml']
+permissions: {contents: write}
+concurrency: {group: marketplace-agent, cancel-in-progress: false}
+jobs:
+  prices:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt pillow
+      - name: Verify identities, preserve Tilda, publish two price changes and verify Avito
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: |
+          python -u - <<'PY'
+          from pathlib import Path
+          import os, json, time, re, io, zipfile, tempfile
+          from hashlib import sha256
+          from xml.etree import ElementTree as ET
+
+          def require(cond, why):
+              if not cond:
+                  raise ValueError(why)
+
+          SKU = '0am325025H'
+          WARRANTY = 8477970233
+          PLAIN = 8312205273
+          CFG = {
+              WARRANTY: ('avito_dq200_new_20261126.xlsx', 'leoparts-avito-dq200-cover-20261126-01', 29500, 29800, 'Мехатроник DSG7 DQ200 0AM/0CW с гарантией'),
+              PLAIN: ('avito_feed.xlsx', SKU, 33500, 33800, 'Мехатроник DSG7 DQ200 0AM цена без обмена')
+          }
+          def norm(t):
+              return ' '.join(str(t or '').casefold().split())
+          def digest(raw):
+              return sha256(raw).hexdigest()
+          def patch(raw, aid):
+              part = 'xl/worksheets/sheet2.xml' if aid else 'xl/worksheets/sheet1.xml'
+              out = io.BytesIO()
+              with zipfile.ZipFile(io.BytesIO(raw)) as src, zipfile.ZipFile(out,'w') as dst:
+                  orig = src.read(part).decode('utf-8')
+                  sheet = ET.fromstring(orig)
+                  def cells(row):
+                      return {re.sub('[0-9]', '', c.get('r')): ''.join(c.itertext()) for c in row.findall('{*}c')}
+                  key = CFG[aid][1] if aid else SKU
+                  hits = [r for r in sheet.findall('.//{*}row') if cells(r).get('D' if aid else 'A') == key]
+                  require(len(hits)==1, 'Expected a single row '+key)
+                  row = hits[0]
+                  v = cells(row)
+                  n = row.get('r')
+                  xml = orig
+                  allowed = []
+                  def replace(cell, before, after):
+                      nonlocal xml
+                      ref = cell+n
+                      m = list(re.finditer(r'<c r="'+ref+r'"[^>]*>.*?</c>',xml, re.S))
+                      require(len(m)==1 and m[0][0].count(before)==1,'Cell mismatch '+key+' '+ref)
+                      xml = xml[:m[0].start()] + m[0][0].replace(before,after) + xml[m[0].end():]
+                      if ref not in allowed:
+                          allowed.append(ref)
+                  def price(col, old, new):
+                      require(v.get(col) in [str(old),str(new)], 'Price drift '+key+' '+str(v.get(col)))
+                      if v[col]!=str(new):
+                          replace(col, '<v>'+str(old)+'</v>', '<v>'+str(new)+'</v>')
+                  if aid:
+                      name, fid, old, new, title = CFG[aid]
+                      require(norm(v.get('X'))==norm(title) and v.get('I','') in ('',str(aid)), 'Wrong feed listing '+key)
+                      price('AH',old,new)
+                      if aid==WARRANTY:
+                          for a,z in [('29 500 ₽','29 800 ₽'),('33 500 ₽','33 800 ₽')]:
+                              require(v['Q'].count(a)+v['Q'].count(z)==1, 'Unexpected exchange text')
+                              if a in v['Q']:
+                                  replace('Q', a,z)
+                  else:
+                      price('B',33500,33800)
+                      if not v.get('D'):
+                          require('D' not in v and v['B']=='33500', 'Website fallback drift')
+                          rowend = re.search(r'<row r="'+n+r'"[^>]*>.*?</row>',xml,re.S)
+                          require(rowend and set(v)=={'A','B','C'},'Override row layout changed')
+                          pos=rowend.end()-len('</row>')
+                          xml=xml[:pos]+'<c r="D'+n+'" t="n"><v>33500</v></c>'+xml[pos:]
+                          allowed.append('D'+n)
+                  if not allowed:
+                      return raw,[]
+                  for entry in src.infolist():
+                      dst.writestr(entry, xml.encode('utf-8') if entry.filename==part else src.read(entry.filename))
+              result=out.getvalue()
+              validate_workbook_delta(raw,result,allowed,part)
+              require(patch(result,aid)[1]==[], 'Staged data did not verify')
+              return result,allowed
+          import avito_client as av
+          import site_pricing as site
+          import content_pipeline as p
+          from scripts.apply_dq200_prices_20261120 import gh, rename_asset, validate_workbook_delta
+          from scripts import avito_boards_listing_20261127 as b, avito_dq200_watermarks_20261126 as books
+          from scripts.avito_bulk_price_engine import PriceEdit, preflight, apply
+
+          ROOT=Path.cwd()
+          OUT=ROOT/'data/avito_dq200_prices_20261211_result.json'
+          OV=ROOT/'data/avito_site_price_overrides.xlsx'
+          def release():
+              return gh('GET','/releases/tags/product-photos').json()
+          def save(status):
+              J.update(status=status, checked_utc=p.stamp())
+              p.write_json(OUT,J)
+              print('DQ200',status,flush=True)
+          def read():
+              live=b.listing_snapshot()
+              for aid,(_,fid,old,new,title) in CFG.items():
+                  item=live.get(aid,{})
+                  require(item.get('status')=='active' and norm(item.get('title'))==norm(title) and item.get('price') in (old,new), 'Seller identity or baseline drift '+str(aid))
+              return live
+          def before_after(live):
+              return {str(i):live.get(i) for i in CFG}
+          def checksite(path):
+              return site.load_price_overrides(str(path),'site')
+          def checkav(path):
+              return site.load_price_overrides(str(path),'avito')
+          def post(aid,price):
+              require(aid in CFG and CFG[aid][3]==price,'Outside price scope')
+              return av._request('POST',f'/core/v1/items/{aid}/update_price',json={'price':price},retries=1)
+          def switch(plan):
+              aid,name,asset,stage,backup,old,new=plan
+              rel=release()
+              a=b.release_asset(rel,name)
+              z=b.release_asset(rel,stage)
+              require(a['id']==asset['id'] and a['digest']=='sha256:'+digest(old) and z['digest']=='sha256:'+digest(new),'Release version mismatch')
+              require(not any(x['name']==backup for x in rel['assets']),'Backup exists')
+              p.current_main()
+              rename_asset(a['id'],backup)
+              try:
+                  rename_asset(z['id'],name)
+              except Exception:
+                  if not any(x['name']==name for x in release()['assets']):
+                      rename_asset(a['id'],name)
+                  raise
+              final,data=books.stable(release(),name)
+              require(final['id']==z['id'] and data==new,'Public feed verification failed '+name)
+              J['published'][str(aid)]={'backup':backup,'asset':final['id'],'digest':digest(new)}
+              save('verified_feed_'+str(aid))
+          def run():
+              p.current_main()
+              policy=json.loads((ROOT/'data/pricing_policy.json').read_text())
+              require(policy.get('mode')=='manual_prices_only' and policy.get('automatic_avito_site_repricing') is False,'Pricing policy changed')
+              live=read()
+              edits=[PriceEdit(i,x[2],x[3],sku=x[1]) for i,x in CFG.items()]
+              preflight(edits,live)
+              J['before']=before_after(live)
+              save('matched_live')
+              profile=b.profile()
+              fingerprint=b.account_config_fingerprint(profile)
+              require({b.BASE+x[0] for x in CFG.values()}<={f['feed_url'] for f in profile['feeds_data']},'Registered feeds changed')
+              for i,x in CFG.items():
+                  books.exact_binding(x[1],i)
+              site_before=checksite(OV)
+              expected=checkav(OV)
+              require(site_before.get(SKU)==33500 and expected.get(SKU) in (33500,33800),'Price source changed')
+              expected[SKU]=33800
+              override,cells=patch(OV.read_bytes(),None)
+              with tempfile.NamedTemporaryFile(suffix='.xlsx') as f:
+                  f.write(override);f.flush()
+                  require(checksite(f.name)==site_before and checkav(f.name)==expected,'Site or other price drift')
+              J.update(override_cells=cells,site_price=site_before[SKU])
+              source={OV:override}
+              rel=release()
+              plans=[]
+              for i,(name,fid,old,new,title) in CFG.items():
+                  asset,raw=books.stable(rel,name)
+                  updated,delta=patch(raw,i)
+                  local=ROOT/'data'/name
+                  local_new,local_delta=patch(local.read_bytes(),i)
+                  source[local]=local_new
+                  J['changes'][str(i)]={'feed':name,'old':old,'new':new,'cells':delta,'local_cells':local_delta,'before_sha':digest(raw),'after_sha':digest(updated)}
+                  if raw!=updated:
+                      stage=name[:-5]+'.price_20261211_'+digest(updated)[:16]+'.xlsx'
+                      backup=name[:-5]+'.before_price_20261211_'+str(asset['id'])+'.xlsx'
+                      plans.append((i,name,asset,stage,backup,raw,updated))
+              save('preflight_verified')
+              for i,name,asset,stage,backup,raw,updated in plans:
+                  b.upload_asset(rel,stage,updated,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+              require(b.account_config_fingerprint(b.profile())==fingerprint,'Registered settings changed')
+              preflight(edits,read())
+              save('staged')
+              for plan in plans:
+                  switch(plan)
+              for path,data in source.items():
+                  path.write_bytes(data)
+              require(checksite(OV)==site_before and checkav(OV)==expected,'Source price verification failed')
+              save('published_and_site_preserved')
+              p.checkpoint([*source,OUT],live=True)
+              latest=read()
+              bulk=apply(edits,latest,owner_approved=True,mode='apply',workers=1,update_fn=post,read_live_fn=b.listing_snapshot)
+              J['bulk']=bulk
+              save('seller_readback')
+              for pause in (0,4,8,15,25):
+                  if pause: time.sleep(pause)
+                  after=b.listing_snapshot()
+                  J['after']=before_after(after)
+                  if all(after.get(i,{}).get('price')==x[3] and after[i].get('status')=='active' and norm(after[i].get('title'))==norm(x[4]) for i,x in CFG.items()):
+                      break
+              else:
+                  raise ValueError('Price readback pending')
+              final=release()
+              for i,(name,*_) in CFG.items():
+                  _,data=books.stable(final,name)
+                  require(not patch(data,i)[1],'Release verification drift')
+              J['site_unchanged']=checksite(OV)==site_before
+              J['profile_unchanged']=b.account_config_fingerprint(b.profile())==fingerprint
+              J['registered_feeds_verified']=True
+              try:
+                  up=b.autoload_read('/autoload/v4/uploads/current')
+                  J['upload']={k:up.get(k) for k in ('upload_id','status','started_at','finished_at')}
+              except Exception: pass
+              save('confirmed')
+              print('SELLER_CONFIRMED',J['after'],flush=True)
+          require(os.getenv('GITHUB_REF')=='refs/heads/main' and os.getenv('GITHUB_RUN_ATTEMPT')=='1','One-shot main job')
+          if OUT.exists() and json.loads(OUT.read_text()).get('status')=='confirmed':
+              raise SystemExit('Already confirmed')
+          J={'started_utc':p.stamp(),'changes':{},'published':{}}
+          try:
+              run()
+          except Exception as e:
+              J['last_stage']=J.get('status')
+              J['error_type']=type(e).__name__
+              if type(e) in (ValueError, RuntimeError):
+                  J['reason']=str(e)[:165]
+              save('check_required')
+              raise
+          PY
+      - name: Persist the two-listing receipt
+        if: always()
+        run: |
+          if test -f data/avito_dq200_prices_20261211_result.json; then
+            bash .github/scripts/save_data.sh data/avito_dq200_prices_20261211_result.json
+          fi
