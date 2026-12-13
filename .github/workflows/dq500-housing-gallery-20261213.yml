@@ -1,4 +1,4 @@
-name: Dq500 housing photos - readback-and-source
+name: Dq500 housing photos - publication-status
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -q -r requirements.txt
-      - name: Dq500 - readback-and-source
+      - name: Dq500 - publication-status
         env:
           GH_TOKEN: ${{ github.token }}
           OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
@@ -161,36 +161,45 @@ jobs:
               return live
           
           
-          def sync_source():
-              asset,raw=books.stable(rel(),AS)
-              assert avrow(raw)[2]==U and sha(raw)=='f6c07e8dc953ed13d699f0774b890334f33dd08f08d6129d595182d7145c863e'
-              local=Path('data/avito_feed.xlsx').read_bytes()
-              n,row,pics=avrow(local)
-              assert n==69 and sha(local)=='a29ab3c5b4a9a5962e7cb0cb196e73befd9c5b9a392dbf76d17e74b2b2e2825b' and len(pics)==10
-              patched=ap.patch_avito(local,n,'\n'.join(U))
-              assert avrow(patched)[2]==U
-              (D/'avito_feed_local.xlsx').write_bytes(patched)
-              emit('LOCAL',only='S69',sha=sha(patched))
-          def av_report():
-              ads=b.listing_snapshot()
-              for x in (AV,4285324155,4348814868):
-                  item=ads[x];emit('AV_AD',id=x,state=item['status'],name=item['title'])
-              for kind in ('current','last_successful'):
-                  rep,items=books.base.report_items(kind)
-                  for hit in items:
-                      if str(hit.get('avito_id')) in (str(AV),'4285324155','4348814868'):
-                          emit('AV_ITEM',kind=kind,time=rep.get('started_at'),id=hit.get('avito_id'),key=hit.get('ad_id'),section=hit.get('section'),state=hit.get('avito_status'),msg=str(hit.get('messages'))[:155])
-          def rawlive():
-              account=str(books.base.api('GET','/core/v1/accounts/self')['id'])
-              for x in [AV,4348814868,4285324155]:
-                  z=books.base.api('GET','/core/v1/accounts/'+account+'/items/'+str(x)+'/')
-                  imgs=z.get('images') or z.get('photos') or []
-                  got=[v if isinstance(v,str) else v.get('url') or v.get('large') or v.get('big') for v in imgs]
-                  emit('AV_READ',id=x,live_photos=len(got),hosts=[urlsplit(k).hostname for k in got[:1] if k],exact=got==U)
-          for fn in [sync_source,vozon,vym,vwb,getsite,vav,av_report,rawlive]:safe(fn.__name__,fn)
+          
+          from datetime import datetime,timezone
+          def latest():
+              r=getoz()
+              emit('OzonStatus',moderation=r.get('statuses'),warnings=[{k:x.get(k) for k in ('code','level','message','attribute_name')} for x in r.get('errors',[])][:4])
+          def avtrace(kind):
+              root='/autoload/v4/uploads/'+kind
+              rep=b.autoload_read(root);emit('AV_REPORT',time=rep.get('started_at'),report=rep.get('upload_id'),status=rep.get('status'),kind=kind)
+              for f in rep.get('feed_urls',[]):
+                  u=f.get('url','');pu=urlsplit(u)
+                  if pu.scheme!='https' or pu.hostname!='api.avito.ru' or not pu.path.startswith('/autoload/v2/feed/content/'):continue
+                  r=requests.get(u,headers={'Authorization':b.av._headers()['Authorization']},timeout=20,allow_redirects=False)
+                  if r.ok and r.content.startswith(b'PK'):
+                      try:n,record,images=avrow(r.content)
+                      except Exception:continue
+                      emit('AV_RECEIPT',id=rep.get('upload_id'),kind=kind,count=len(images),matched=images==U)
+              for p in range(1,16):
+                  z=b.autoload_read(root+'/items',params={'page':p,'perPage':50})
+                  rows=z.get('items') or []
+                  for it in rows:
+                      if it.get('ad_id')=='Dq500' or str(it.get('avito_id')) in ('8344886348','4285324155','4348814868'):
+                          emit('AV_LISTING',id=it.get('avito_id'),report=rep.get('upload_id'),key=it.get('ad_id'),status=it.get('avito_status'),section=it.get('section'),messages=str(it.get('messages'))[:180])
+                  if len(rows)<50 or (z.get('meta') or {}).get('pages',999)<=p:break
+          def reg():
+              pr=b.profile();emit('CHECK',schedule=pr.get('schedule'),time=datetime.now(timezone.utc).isoformat())
+              _,raw=books.stable(rel(),AS);assert avrow(raw)[2]==U
+              books.exact_binding(SKU,AV);emit('FEED',binding=AV,verified=True)
+              for k in (AV,4285324155,4348814868):
+                  try:
+                      vals=b.autoload_read('/autoload/v2/items/ad_ids',params={'query':str(k)})
+                      emit('Binding',id=k,match=[r.get('ad_id') for r in vals.get('items',[]) if str(r.get('avito_id'))==str(k)])
+                  except Exception:pass
+          safe('latest',latest)
+          safe('reg',reg)
+          for t in ('current','last_successful'):safe('avtrace',avtrace,t)
+          for f in [vozon,vym,vwb,getsite]:safe(f.__name__,f)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dq500-gallery-readback-and-source
+          name: dq500-gallery-publication-status
           path: dqresults/
           retention-days: 21
