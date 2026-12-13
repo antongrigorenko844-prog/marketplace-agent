@@ -1,9 +1,9 @@
-name: Dq500 housing photos - publication-status
+name: Dq500 housing photos - check-avito-import
 on:
   push:
     branches: [main]
     paths: [".github/workflows/dq500-housing-gallery-20261213.yml"]
-permissions: {contents: write}
+permissions: {contents: read}
 concurrency:
   group: dq500-housing-gallery
   cancel-in-progress: false
@@ -17,14 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -q -r requirements.txt
-      - name: Dq500 - publication-status
+      - name: Dq500 - check-avito-import
         env:
-          GH_TOKEN: ${{ github.token }}
-          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
-          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
-          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
-          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
-          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
           AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
           AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
         shell: python
@@ -65,107 +59,10 @@ jobs:
           AS='avito_feed.xlsx'
           ap.SKU=SKU;ap.AV=AV
           assert os.environ['GITHUB_REF']=='refs/heads/main'
-          def getoz():
-              r=one(oz.get_product_info_list([SKU]),'offer_id',SKU)
-              assert int(r.get('id') or r.get('product_id'))==1508687105 and not r.get('is_archived')
-              assert 'DQ500' in r['name'].upper() and 'комплект' not in r['name'].lower()
-              return r
-          def ozpics(r):
-              im=r.get('primary_image') or []
-              return list(dict.fromkeys(([im] if isinstance(im,str) else im)+list(r.get('images') or [])))
-          def getym():
-              biz=ym.get_business_id()
-              rows=[i for i in read_rows(biz,'offer-mappings',[SKU]) if i['offer']['offerId']==SKU]
-              assert len(rows)==1
-              m=rows[0];o=m['offer'];assert not o.get('archived') and str(m['mapping']['marketSku'])=='5151511654'
-              assert 'DQ500' in o['name'].upper() and 'комплект' not in o['name'].lower()
-              return biz,o
-          def getwb():
-              out={}
-              for r in wb.list_cards(limit=100):
-                  n=int(r['nmID'])
-                  if n in W:
-                      assert r['vendorCode']==W[n] and 'DQ500' in r['title'].upper() and n not in out
-                      out[n]=r
-              return out
-          def wpics(r):return [p.get('big') or p.get('c516x688') for p in r.get('photos') or []]
           def avrow(raw):
               n,r=ap.avito_row(raw)
               assert 'DQ500' in str(r[af.COL_TITLE-1]).upper() and '+' not in r[af.COL_TITLE-1]
               return n,r,[z.strip() for z in r[af.COL_IMAGE_URLS-1].splitlines() if z.strip()]
-          def getsite():
-              page=1
-              for _ in range(12):
-                  d=requests.get('https://store.tildaapi.com/api/getproductslist/',params=dict(storepartuid='419144347374',recid='1928468643',size=100,slice=page,getparts='true',getoptions='true',c=time.time_ns()),timeout=22).json()
-                  for r in d.get('products',[]):
-                      if str(r['uid'])=='256312245563':
-                          assert (r.get('sku') or r.get('externalid'))==SKU
-                          g=r['gallery'];g=json.loads(g) if isinstance(g,str) else g
-                          emit('TILDA',uid=r['uid'],name=r['title'],gallery=[a.get('img') for a in g])
-                          return g
-                  page=d.get('nextslice')
-                  if not page:break
-              raise ValueError('Tilda uid not found')
-          from concurrent.futures import ThreadPoolExecutor
-          old=["https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/Dq500_1.jpg?v=34d94b6ab7","https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/Dq500_2.png?v=c5312dc0b8"]
-          beforewb={2338475459:['808b13f46a601eb8','ce39e18ee5412881','40eab2c1b6def0a5','c04188e337873aba'],711572626:['0303c171a7251bc5']}
-          def verifyassets():
-              for a in A:
-                  assert sha(Path(a['path']).read_bytes())==a['hash']
-                  assert sha(b.public_bytes(a['url']))==a['hash']
-              emit('ASSETS',verified=len(A))
-          def diff(a,b,keys):return [k for k in keys if a.get(k)!=b.get(k)]
-          def fetchpic(url,wbcdn=False):
-              u=urlsplit(url)
-              assert u.scheme=='https' and (u.hostname.endswith(('.wbbasket.ru','.wb.ru','.wildberries.ru','.ozone.ru','.ozon.ru','.avito.st','.avito.ru','.avito.com')) or url.startswith(b.BASE))
-              z=requests.get(url,timeout=22,params={'check':time.time_ns()} if wbcdn else None)
-              z.raise_for_status()
-              return z.content
-          def match(g,i,wbcdn=False):
-              if g==U[i]:return 0
-              def rgb(x):
-                  with Image.open(io.BytesIO(x)) as im:
-                      return im.convert('RGB').resize((150,200))
-              img=fetchpic(g,wbcdn)
-              if sha(img)==A[i]['hash']:return 0
-              return round(sum(ImageStat.Stat(ImageChops.difference(rgb(img),rgb(Path(A[i]['path']).read_bytes()))).mean)/3,2)
-          def vozon():
-              o=getoz();g=ozpics(o);new=U[:4];scores=[match(a,i) for i,a in enumerate(g)] if len(g)==len(new) else []
-              ok=len(scores)==len(new) and max(scores)<12
-              emit('OZON',verified=ok,count=len(g),errors=[str(x.get('code','')) for x in o.get('errors') or []],scores=scores,state=(o.get('statuses') or {}).get('status'))
-              save('ozon-after',dict(id=o['id'],sku=SKU,images=g,verified=ok,status=o.get('statuses')))
-              return ok
-          def vym():
-              _,o=getym();g=o.get('pictures') or [];ok=g==U[:4]
-              emit('YM',verified=ok,count=len(g),offer=o['offerId'])
-              save('ym-after',dict(sku=SKU,images=g,verified=ok))
-              return ok
-          def vwb():
-              result=[]
-              for n,o in getwb().items():
-                  g=wpics(o);scores=[match(x,i,True) for i,x in enumerate(g[:2])]
-                  ok=len(g)==2 and max(scores)<12
-                  emit('WB',n=n,count=len(g),verified=ok,scores=scores)
-                  result.append(ok)
-                  save('wb-after-'+str(n),dict(sku=W[n],nmID=n,images=g,scores=scores,verified=ok))
-              return result==[True,True]
-          def vav():
-              _,raw=books.stable(rel(),AS)
-              emit('AV_PUBLIC_FEED',verified=avrow(raw)[2]==U,count=len(avrow(raw)[2]))
-              books.TARGETS={AS:(SKU,AV,0)}
-              books.urls=lambda raw,name:avrow(raw)[2]
-              live=books.live_gallery(AS,U);emit('AV_LIVE',id=AV,verified=live)
-              for k,rec in books.received({AS:U}).items():
-                  row=rec.get('galleries',{}).get(AS,{})
-                  emit('AV_RECEIVED',kind=k,report=rec.get('upload_id'),status=rec.get('status'),received=row.get('received_gallery_matches'),matches=[v.get('avito_status') for v in row.get('listing_matches',[])])
-              return live
-          
-          
-          
-          from datetime import datetime,timezone
-          def latest():
-              r=getoz()
-              emit('OzonStatus',moderation=r.get('statuses'),warnings=[{k:x.get(k) for k in ('code','level','message','attribute_name')} for x in r.get('errors',[])][:4])
           def avtrace(kind):
               root='/autoload/v4/uploads/'+kind
               rep=b.autoload_read(root);emit('AV_REPORT',time=rep.get('started_at'),report=rep.get('upload_id'),status=rep.get('status'),kind=kind)
@@ -182,24 +79,19 @@ jobs:
                   rows=z.get('items') or []
                   for it in rows:
                       if it.get('ad_id')=='Dq500' or str(it.get('avito_id')) in ('8344886348','4285324155','4348814868'):
-                          emit('AV_LISTING',id=it.get('avito_id'),report=rep.get('upload_id'),key=it.get('ad_id'),status=it.get('avito_status'),section=it.get('section'),messages=str(it.get('messages'))[:180])
-                  if len(rows)<50 or (z.get('meta') or {}).get('pages',999)<=p:break
-          def reg():
-              pr=b.profile();emit('CHECK',schedule=pr.get('schedule'),time=datetime.now(timezone.utc).isoformat())
-              _,raw=books.stable(rel(),AS);assert avrow(raw)[2]==U
-              books.exact_binding(SKU,AV);emit('FEED',binding=AV,verified=True)
-              for k in (AV,4285324155,4348814868):
-                  try:
-                      vals=b.autoload_read('/autoload/v2/items/ad_ids',params={'query':str(k)})
-                      emit('Binding',id=k,match=[r.get('ad_id') for r in vals.get('items',[]) if str(r.get('avito_id'))==str(k)])
-                  except Exception:pass
-          safe('latest',latest)
-          safe('reg',reg)
-          for t in ('current','last_successful'):safe('avtrace',avtrace,t)
-          for f in [vozon,vym,vwb,getsite]:safe(f.__name__,f)
+                          emit('AV_LISTING',id=it.get('avito_id'),report=rep.get('upload_id'),feed_key=it.get('ad_id'),status=it.get('avito_status'),section=it.get('section'),messages=str(it.get('messages'))[:180])
+                  if len(rows)<50 or int((z.get('meta') or {}).get('pages') or 999)<=p:break
+              return rep.get('status')
+          for k in range(3):
+              status=safe('av_current',avtrace,'current')
+              if status!='processing' or k==2:break
+              time.sleep(20)
+          safe('av_last',avtrace,'last_successful')
+          emit('ACTIVE',listing=b.listing_snapshot()[AV].get('status'))
+          save('result',{'id':AV,'current':status})
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dq500-gallery-publication-status
+          name: dq500-gallery-check-avito-import
           path: dqresults/
           retention-days: 21
