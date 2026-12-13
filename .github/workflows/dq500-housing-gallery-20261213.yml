@@ -1,4 +1,4 @@
-name: Dq500 housing photos - publish-photo-only
+name: Dq500 housing photos - readback-and-source
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.11"}
       - run: pip install -q -r requirements.txt
-      - name: Dq500 - publish-photo-only
+      - name: Dq500 - readback-and-source
         env:
           GH_TOKEN: ${{ github.token }}
           OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
@@ -129,52 +129,17 @@ jobs:
               img=fetchpic(g,wbcdn)
               if sha(img)==A[i]['hash']:return 0
               return round(sum(ImageStat.Stat(ImageChops.difference(rgb(img),rgb(Path(A[i]['path']).read_bytes()))).mean)/3,2)
-          def mozon():
-              o=getoz();g=ozpics(o);new=U[:4]
-              if g==new:return emit('OZON',verified=True,already=True)
-              assert g==old,'Ozon gallery changed since preparation'
-              att=one(oz.get_product_names([SKU]),'offer_id',SKU)
-              assert not att.get('id') or int(att['id'])==1508687105
-              color=att.get('color_image') or ''
-              save('ozon-before',dict(id=o['id'],sku=SKU,images=g,color=color))
-              res=oz._post('/v2/product/pictures/import',{'items':[{'offer_id':SKU,'primary_image':new[0],'images':new[1:],'color_image':color}]},retries=1)
-              save('ozon-receipt',res)
-              assert res and not res.get('error') and not res.get('errors'),'Ozon media declined'
-              emit('OZON_SUBMIT',submitted=True,keys=list(res),count=len(new))
           def vozon():
               o=getoz();g=ozpics(o);new=U[:4];scores=[match(a,i) for i,a in enumerate(g)] if len(g)==len(new) else []
               ok=len(scores)==len(new) and max(scores)<12
               emit('OZON',verified=ok,count=len(g),errors=[str(x.get('code','')) for x in o.get('errors') or []],scores=scores,state=(o.get('statuses') or {}).get('status'))
               save('ozon-after',dict(id=o['id'],sku=SKU,images=g,verified=ok,status=o.get('statuses')))
               return ok
-          def mym():
-              biz,o=getym()
-              g=o.get('pictures');new=U[:4]
-              if g==new:return emit('YM',verified=True,already=True)
-              assert g==old,'Market gallery changed since preparation'
-              pay=preserve_typed_parameters(biz,[{'offer':{'offerId':SKU,'pictures':new}}])
-              assert len(pay)==1 and set(pay[0]['offer'])<={'offerId','pictures','parameterValues','marketCategoryId'}
-              save('ym-before',dict(sku=SKU,images=g))
-              st,res=ym._request('POST',f'/v2/businesses/{biz}/offer-mappings/update',json_body={'offerMappings':pay})
-              save('ym-receipt',dict(http=st,result=res))
-              assert st==200 and res.get('status')=='OK' and not any(v.get('errors') for v in (res.get('results') or [])),'Market refused'
-              emit('YM_SUBMIT',submitted=True,count=len(new))
-              _,n=getym()
-              emit('YM_CONTROL',unrelated_changes=diff(o,n,['name','basicPrice','description','barcodes','videos','weightDimensions','vendorCode','vendor','params']))
           def vym():
               _,o=getym();g=o.get('pictures') or [];ok=g==U[:4]
               emit('YM',verified=ok,count=len(g),offer=o['offerId'])
               save('ym-after',dict(sku=SKU,images=g,verified=ok))
               return ok
-          def mwb(n):
-              o=getwb()[n];g=wpics(o);assert not o.get('video')
-              if len(g)==2 and max(match(x,i) for i,x in enumerate(g))<12:return emit('WB',n=n,verified=True,already=True)
-              assert [sha(fetchpic(x))[:16] for x in g]==beforewb[n],'WB photos changed since backup'
-              save('wb-before-'+str(n),dict(sku=W[n],nmID=n,images=g))
-              r=wb.update_media(n,U[:2],retries=1)
-              save('wb-receipt-'+str(n),r)
-              assert isinstance(r,dict) and not r.get('error'),'WB media declined'
-              emit('WB_SUBMIT',n=n,count=2,submitted=True)
           def vwb():
               result=[]
               for n,o in getwb().items():
@@ -184,38 +149,6 @@ jobs:
                   result.append(ok)
                   save('wb-after-'+str(n),dict(sku=W[n],nmID=n,images=g,scores=scores,verified=ok))
               return result==[True,True]
-          def mav():
-              live=b.listing_snapshot()[AV]
-              assert live['status']=='active' and 'DQ500' in live['title'].upper()
-              books.exact_binding(SKU,AV)
-              prof=b.profile()
-              assert sum(f['feed_url']==b.BASE+AS for f in prof['feeds_data'])==1
-              fingerprint=b.account_config_fingerprint(prof)
-              rr=rel();asset,raw=books.stable(rr,AS)
-              n,r,g=avrow(raw)
-              if g==U:return emit('AV_FEED',verified=True,already=True)
-              assert sha(raw)=='38c5b0da0355c68385a28802c48b17799c387131c66e3237469ac1a1624d3523' and n==69 and len(g)==10,'Avito feed changed'
-              assert int(r[af.COL_PRICE-1])==int(live['price']) and r[af.COL_TITLE-1]==live['title']
-              new=ap.patch_avito(raw,n,'\n'.join(U))
-              assert avrow(new)[2]==U
-              (D/'avito_feed_after.xlsx').write_bytes(new)
-              (D/'avito_feed_before.xlsx').write_bytes(raw)
-              stage='avito_feed.housing20261213_'+sha(new)[:16]+'.xlsx'
-              backup='avito_feed.before_housing20261213_'+str(asset['id'])+'.xlsx'
-              b.upload_asset(rr,stage,new,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
-              cur=rel();st=b.release_asset(cur,stage);now=b.release_asset(cur,AS)
-              assert now['id']==asset['id'] and b.exact_asset_bytes(now)==raw
-              assert not any(x['name']==backup for x in cur['assets'])
-              assert b.account_config_fingerprint(b.profile())==fingerprint
-              pipe.current_main()
-              rename_asset(asset['id'],backup)
-              try:rename_asset(st['id'],AS)
-              except Exception:
-                  if not any(a['name']==AS for a in rel()['assets']):rename_asset(asset['id'],AS)
-                  raise
-              final,finalraw=books.stable(rel(),AS)
-              assert finalraw==new and final['id']==st['id'] and b.account_config_fingerprint(b.profile())==fingerprint
-              emit('AV_FEED',verified=True,live_import_pending=True,count=len(U),backup=backup,sha=sha(new),only_cell='S69')
           def vav():
               _,raw=books.stable(rel(),AS)
               emit('AV_PUBLIC_FEED',verified=avrow(raw)[2]==U,count=len(avrow(raw)[2]))
@@ -226,20 +159,38 @@ jobs:
                   row=rec.get('galleries',{}).get(AS,{})
                   emit('AV_RECEIVED',kind=k,report=rec.get('upload_id'),status=rec.get('status'),received=row.get('received_gallery_matches'),matches=[v.get('avito_status') for v in row.get('listing_matches',[])])
               return live
-          pipe.current_main()
-          verifyassets()
-          for step,args in [(mozon,()),(mym,()),(mwb,(2338475459,)),(mwb,(711572626,)),(mav,())]:
-              safe(step.__name__,step,*args)
-          pending=[vozon,vym,vwb]
-          for wait in [3,12,25,40]:
-              if not pending:break
-              time.sleep(wait)
-              pending=[fn for fn in pending if not safe(fn.__name__,fn)]
-          safe('vav',vav)
-          emit('FINISH',pending=[fn.__name__ for fn in pending])
+          
+          
+          def sync_source():
+              asset,raw=books.stable(rel(),AS)
+              assert avrow(raw)[2]==U and sha(raw)=='f6c07e8dc953ed13d699f0774b890334f33dd08f08d6129d595182d7145c863e'
+              local=Path('data/avito_feed.xlsx').read_bytes()
+              n,row,pics=avrow(local)
+              assert n==69 and sha(local)=='a29ab3c5b4a9a5962e7cb0cb196e73befd9c5b9a392dbf76d17e74b2b2e2825b' and len(pics)==10
+              patched=ap.patch_avito(local,n,'\n'.join(U))
+              assert avrow(patched)[2]==U
+              (D/'avito_feed_local.xlsx').write_bytes(patched)
+              emit('LOCAL',only='S69',sha=sha(patched))
+          def av_report():
+              ads=b.listing_snapshot()
+              for x in (AV,4285324155,4348814868):
+                  item=ads[x];emit('AV_AD',id=x,state=item['status'],name=item['title'])
+              for kind in ('current','last_successful'):
+                  rep,items=books.base.report_items(kind)
+                  for hit in items:
+                      if str(hit.get('avito_id')) in (str(AV),'4285324155','4348814868'):
+                          emit('AV_ITEM',kind=kind,time=rep.get('started_at'),id=hit.get('avito_id'),key=hit.get('ad_id'),section=hit.get('section'),state=hit.get('avito_status'),msg=str(hit.get('messages'))[:155])
+          def rawlive():
+              account=str(books.base.api('GET','/core/v1/accounts/self')['id'])
+              for x in [AV,4348814868,4285324155]:
+                  z=books.base.api('GET','/core/v1/accounts/'+account+'/items/'+str(x)+'/')
+                  imgs=z.get('images') or z.get('photos') or []
+                  got=[v if isinstance(v,str) else v.get('url') or v.get('large') or v.get('big') for v in imgs]
+                  emit('AV_READ',id=x,live_photos=len(got),hosts=[urlsplit(k).hostname for k in got[:1] if k],exact=got==U)
+          for fn in [sync_source,vozon,vym,vwb,getsite,vav,av_report,rawlive]:safe(fn.__name__,fn)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dq500-gallery-publish-photo-only
+          name: dq500-gallery-readback-and-source
           path: dqresults/
           retention-days: 21
