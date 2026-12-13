@@ -1,0 +1,96 @@
+name: Direct aggregate placement diagnostics (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/direct-search-breakdown-20261213.yml']
+permissions:
+  contents: read
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  aggregate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Query campaign settings and aggregated search reports, then encrypt
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: |
+          /usr/bin/python3 - <<'PY'
+          from datetime import date,datetime,timezone
+          import json,sys,os,base64,zlib,math,time,collections
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.hazmat.primitives import serialization,hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+          sys.path.insert(0,'.github/scripts')
+          import direct_preflight_20261120 as api
+          import direct_performance_deep_20261125 as reports
+          key=serialization.load_pem_public_key(b"""-----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvCN8WDh3a4mqpHfFL9sO
+          kHCMNRH3FqEenm5Y1aQb2+8/r4qticXIpc/MDW2FATirt8NV7oF+pdwCmW2LaiLy
+          Ea58KjmezUy7q8fNeImOCNmjdbK8YvH7EZ149R+Usa+ahJHNWeXkhhu0iwWy521O
+          LuER4GTildC3bP/9PVaEHWr2MgQvixGCik9DetO6sCm/ibdLE68to/Hic7SUGqyJ
+          /tPa3eiJzL0cJLrcYBB2vYrGnYOl3O1f5nYyHFdo/md2DOOxnvTZUdHpTbyLi2/x
+          lhtJo/OTiegkDHoK+B79a1sBZeeZ+tHMy0RrxsMZ09o74BUFETKt+uOLgN+P43hj
+          vqL0MZovub/LAaAuzL4MTsGW+y/IgstcABGn0k9TsEsEy6quITLW40FIBuFWIF1L
+          pXtSgRDHcEtG7PjvZL0XTVxdZzK6yvqlqH5D/dFEn5aN9KfjyPVkgSEC/nIazhFx
+          fgzXReTADba5W/RBO7NkmTsVqByHevgRddj/91/+T0M7AgMBAAE=
+          -----END PUBLIC KEY-----
+          """)
+          ident=api.CID
+          if ident!=716316525 or reports.CID!=ident: raise RuntimeError('Scope changed')
+          lo,hi=date(2026,11,30),date(2026,12,13)
+          result={'errors':{},'start':datetime.now(timezone.utc).isoformat()}
+          def collect(name, fn):
+              try:
+                  result[name]=fn()
+                  print('ok',name,flush=True)
+              except Exception as exc:
+                  result['errors'][name]=api.scrub(exc)[:250]
+                  print('missing',name,flush=True)
+          def settings(extra):
+              p={'SelectionCriteria':{'Ids':[ident]},'FieldNames':['Id','Status','State','StatusPayment','StatusClarification','TimeTargeting','TimeZone'],'UnifiedCampaignFieldNames':['BiddingStrategy']}
+              if extra:
+                  p['UnifiedCampaignFieldNames'].append('WeeklyBudgetRollover')
+                  p['UnifiedCampaignSearchStrategyPlacementTypesFieldNames']=['SearchResults','ProductGallery','DynamicPlaces']
+              rows=api.get('campaigns',p,'Campaigns')
+              assert len(rows)==1 and rows[0]['Id']==ident
+              return rows[0]
+          collect('config',lambda:settings(True))
+          if 'config' not in result:collect('core',lambda:settings(False))
+          if 'core' not in result and 'config' not in result:collect('simple',lambda:api.campaign()['UnifiedCampaign']['BiddingStrategy'])
+          def breakdown(name, dims, extra=True, rtype='CUSTOM_REPORT'):
+              fields=['Date','CampaignId',*dims,'Impressions','Clicks','Cost']
+              if extra:fields+=['AvgImpressionPosition','AvgTrafficVolume','WeightedImpressions']
+              def query():
+                  rr=reports.report(lo,hi,rtype,fields,name)
+                  assert all(str(x['CampaignId'])==str(ident) for x in rr)
+                  return [[x.get(k) for k in fields if k!='CampaignId'] for x in rr]
+              collect(name,query)
+              if name not in result and extra:breakdown(name+'_basic',dims,False,rtype)
+          breakdown('daily',[],True,'CAMPAIGN_PERFORMANCE_REPORT')
+          breakdown('slot',['Slot','AdNetworkType'])
+          breakdown('ad',['AdId','AdGroupId'])
+          breakdown('placement',['AdNetworkType','Placement'],False)
+          breakdown('device',['Device','Slot'],False)
+          breakdown('types',['CriterionType','AdGroupId'])
+          breakdown('category',['TargetingCategory'],False)
+          breakdown('format',['AdFormat','Slot'],False)
+          result['finished']=datetime.now(timezone.utc).isoformat()
+          data=zlib.compress(json.dumps(result,ensure_ascii=False,separators=(',',':')).encode(),9)
+          aes=AESGCM.generate_key(bit_length=256)
+          iv=os.urandom(12)
+          out=key.encrypt(aes,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))+iv+AESGCM(aes).encrypt(iv,data,None)
+          with open("aggregate.enc","wb") as fp:fp.write(out)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: direct-daily-metrics-encrypted
+          path: aggregate.enc
+          retention-days: 1
+          if-no-files-found: error
