@@ -1,0 +1,148 @@
+name: Dq500 housing photos - prepare
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dq500-housing-gallery-20261213.yml"]
+permissions: {contents: write}
+concurrency:
+  group: dq500-housing-gallery
+  cancel-in-progress: false
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    if: github.run_attempt == 1
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q -r requirements.txt
+      - name: Dq500 - prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+          WB_API_TOKEN: ${{ secrets.WB_API_TOKEN }}
+          YANDEX_MARKET_API_KEY: ${{ secrets.YANDEX_MARKET_API_KEY }}
+          YANDEX_MARKET_CAMPAIGN_ID: ${{ secrets.YANDEX_MARKET_CAMPAIGN_ID }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        shell: python
+        run: |
+          import os, sys, json, time, io, hashlib, traceback, requests
+          from pathlib import Path
+          sys.path.insert(0,os.getcwd())
+          from scripts import avito_boards_listing_20261127 as b, avito_dq200_watermarks_20261126 as books
+          from scripts.apply_dq200_prices_20261120 import gh,rename_asset
+          from scripts import dq200_hx_d_append_gallery_20261126 as ap
+          import avito_feed as af, content_pipeline as pipe
+          from market_content import read_rows,preserve_typed_parameters,grouped
+          import wb_client as wb, ozon_client as oz, yandex_market_client as ym
+          from PIL import Image,ImageStat,ImageChops
+          from urllib.parse import urlsplit
+          D=Path('dqresults');D.mkdir(exist_ok=True)
+          def save(key,data):
+              (D/(key+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2,default=str))
+          def emit(key,**kw):
+              print('PHOTOLOG',key,json.dumps(kw,ensure_ascii=False),flush=True)
+          def safe(name,fn,*args):
+              try:return fn(*args)
+              except Exception as ex:
+                  trace=traceback.extract_tb(ex.__traceback__)[-4:]
+                  reason=str(ex)[:150] if isinstance(ex,(ValueError,AssertionError)) and 'http' not in str(ex).lower() else ''
+                  emit(name,error=type(ex).__name__,trace=[(Path(t.filename).name,t.lineno) for t in trace],reason=reason)
+          def one(rows,k,v):
+              m=[r for r in rows if str(r.get(k))==str(v)]
+              assert len(m)==1,'Ambiguous or absent exact SKU'
+              return m[0]
+          def sha(x):return hashlib.sha256(x).hexdigest()
+          def rel():return gh('GET','/releases/tags/product-photos').json()
+          SKU='Dq500'
+          A=[{"name":"leoparts-dq500-housing-20261213-01.png","hash":"aba48e8a60505e56945dfba1c06f18e84a60d208498f806abef3caa9b82356b0","path":"assets/dq500-housing-20261213/leoparts-dq500-housing-20261213-01.png","url":"https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/leoparts-dq500-housing-20261213-01.png?v=aba48e8a60","git":"b3f238e898d7b69a746b1c8c993b643de9d7c977"},{"name":"leoparts-dq500-housing-20261213-02.png","hash":"4454aa3eba7017a7e00503b404d4474120dddf7b58761ec8823108192308b0f6","path":"assets/dq500-housing-20261213/leoparts-dq500-housing-20261213-02.png","url":"https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/leoparts-dq500-housing-20261213-02.png?v=4454aa3eba","git":"af38134d019657255ee8518809c9f227099b91aa"},{"name":"leoparts-dq500-housing-20261213-03.jpg","hash":"617dafadf3703c915c82b2889f6a2425044f6368e964c837d34560dd4b2ed01d","path":"assets/dq500-housing-20261213/leoparts-dq500-housing-20261213-03.jpg","url":"https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/leoparts-dq500-housing-20261213-03.jpg?v=617dafadf3","git":"91ccf2ac8e97df08bc4cc391f71725c36e7ed75c"},{"name":"leoparts-dq500-housing-20261213-04.jpg","hash":"8fb8e4cf3feb76f16942dbe59345a1daa91c62f916a0a0c2f009dcfdc1c96b14","path":"assets/dq500-housing-20261213/leoparts-dq500-housing-20261213-04.jpg","url":"https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/leoparts-dq500-housing-20261213-04.jpg?v=8fb8e4cf3f","git":"a107818b515b669c472eafa0357a89e509403ccb"},{"name":"leoparts-dq500-housing-20261213-05.jpg","hash":"3bb92da39e6fbeaa77656d3ccdd643c6b8c88149e9f99d6113714abd325a7534","path":"assets/dq500-housing-20261213/leoparts-dq500-housing-20261213-05.jpg","url":"https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/leoparts-dq500-housing-20261213-05.jpg?v=3bb92da39e","git":"556ac807470d5df852fac9442e6211eb8d5a2c08"},{"name":"leoparts-dq500-housing-20261213-06.jpg","hash":"77650eb50f0295cc2a8d4089d9d50ca3819c0426ff2b4e070535acbbee235806","path":"assets/dq500-housing-20261213/leoparts-dq500-housing-20261213-06.jpg","url":"https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/leoparts-dq500-housing-20261213-06.jpg?v=77650eb50f","git":"97fe3529b79cdb92af75f7d0fd7b3ae5e3fffd56"}]
+          U=[a['url'] for a in A]
+          W={2338475459:'dq500-korpus-gladkiy',711572626:'0BH325183BB'}
+          AV=8344886348
+          AS='avito_feed.xlsx'
+          ap.SKU=SKU;ap.AV=AV
+          assert os.environ['GITHUB_REF']=='refs/heads/main'
+          def getoz():
+              r=one(oz.get_product_info_list([SKU]),'offer_id',SKU)
+              assert int(r.get('id') or r.get('product_id'))==1508687105 and not r.get('is_archived')
+              assert 'DQ500' in r['name'].upper() and 'комплект' not in r['name'].lower()
+              return r
+          def ozpics(r):
+              im=r.get('primary_image') or []
+              return list(dict.fromkeys(([im] if isinstance(im,str) else im)+list(r.get('images') or [])))
+          def getym():
+              biz=ym.get_business_id()
+              rows=[i for i in read_rows(biz,'offer-mappings',[SKU]) if i['offer']['offerId']==SKU]
+              assert len(rows)==1
+              m=rows[0];o=m['offer'];assert not o.get('archived') and str(m['mapping']['marketSku'])=='5151511654'
+              assert 'DQ500' in o['name'].upper() and 'комплект' not in o['name'].lower()
+              return biz,o
+          def getwb():
+              out={}
+              for r in wb.list_cards(limit=100):
+                  n=int(r['nmID'])
+                  if n in W:
+                      assert r['vendorCode']==W[n] and 'DQ500' in r['title'].upper() and n not in out
+                      out[n]=r
+              return out
+          def wpics(r):return [p.get('big') or p.get('c516x688') for p in r.get('photos') or []]
+          def avrow(raw):
+              n,r=ap.avito_row(raw)
+              assert 'DQ500' in str(r[af.COL_TITLE-1]).upper() and '+' not in r[af.COL_TITLE-1]
+              return n,r,[z.strip() for z in r[af.COL_IMAGE_URLS-1].splitlines() if z.strip()]
+          def getsite():
+              page=1
+              for _ in range(12):
+                  d=requests.get('https://store.tildaapi.com/api/getproductslist/',params=dict(storepartuid='419144347374',recid='1928468643',size=100,slice=page,getparts='true',getoptions='true',c=time.time_ns()),timeout=22).json()
+                  for r in d.get('products',[]):
+                      if str(r['uid'])=='256312245563':
+                          assert (r.get('sku') or r.get('externalid'))==SKU
+                          g=r['gallery'];g=json.loads(g) if isinstance(g,str) else g
+                          emit('TILDA',uid=r['uid'],name=r['title'],gallery=[a.get('img') for a in g])
+                          return g
+                  page=d.get('nextslice')
+                  if not page:break
+              raise ValueError('Tilda uid not found')
+          def host():
+              rr=rel()
+              for i,a in enumerate(A):
+                  raw=Path(a['path']).read_bytes();assert sha(raw)==a['hash']
+                  im=Image.open(io.BytesIO(raw)); im.verify()
+                  url=b.upload_asset(rr,a['name'],raw,'image/png' if i<2 else 'image/jpeg')
+                  assert url+'?v='+a['hash'][:10]==a['url'] and sha(b.public_bytes(a['url']))==a['hash']
+                  emit('HOST',index=i+1,verified=True,bytes=len(raw),size=im.size)
+          def inspect():
+              pr=b.profile();assert sum(f.get('feed_url')==b.BASE+AS for f in pr['feeds_data'])==1
+              asset,raw=books.stable(rel(),AS)
+              n,r,urls=avrow(raw)
+              emit('FEED',row=n,title=r[af.COL_TITLE-1],count=len(urls),first=urls[0],last=urls[-1],sha=sha(raw),local_sha=sha(Path('data/avito_feed.xlsx').read_bytes()))
+              (D/'avito_before.xlsx').write_bytes(raw)
+              ads=b.listing_snapshot()
+              for key in (AV,4285324155,4348814868):
+                  a=ads.get(key,{})
+                  emit('AV',id=key,status=a.get('status'),name=a.get('title'))
+              books.exact_binding(SKU,AV);emit('BINDING',av=AV,binding=True)
+          def ozpre():
+              r=getoz();emit('OZON',gallery=ozpics(r),name=r['name'],status=(r.get('statuses') or {}).get('status'))
+          def ypre():
+              _,r=getym();emit('YM',gallery=r.get('pictures'),name=r['name'])
+          def wpre():
+              for n,r in getwb().items():
+                  emit('WB',id=n,title=r['title'],video=bool(r.get('video')),count=len(wpics(r)))
+                  for k,u in enumerate(wpics(r)):
+                      try:
+                          x=requests.get(u,timeout=12);x.raise_for_status()
+                          (D/f'wb-{n}-{k+1}.webp').write_bytes(x.content)
+                          emit('WB_IMG',n=n,i=k+1,sha=sha(x.content)[:16])
+                      except Exception:emit('WB_IMG',n=n,i=k+1,unavailable=True)
+          for f in (ozpre,ypre,wpre,getsite,inspect,host):safe(f.__name__,f)
+          save('images',A)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dq500-gallery-prepare
+          path: dqresults/
+          retention-days: 21
