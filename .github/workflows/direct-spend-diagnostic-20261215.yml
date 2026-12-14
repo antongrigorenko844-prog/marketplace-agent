@@ -1,0 +1,29 @@
+name: "LEOPARTS Direct read-only post-budget diagnosis 2026-12-15"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/direct-spend-diagnostic-20261215.yml']
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  diagnosis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Read back campaign, keyword bids, all ad groups and ads without changes
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_spend_control_diag_20261215.py
+      - name: Save read-only diagnosis
+        if: always()
+        run: |
+          if test -s data/direct_spend_control_diag_20261215.json; then
+            bash .github/scripts/save_data.sh data/direct_spend_control_diag_20261215.json
+          fi
