@@ -1,0 +1,160 @@
+name: Ozon buyer price reconciliation 14 December read only
+on:
+  push:
+    branches: [audit/ozon-sales-20261214]
+    paths: ['.github/workflows/ozon-buyer-prices-readonly-20261214.yml']
+permissions:
+  contents: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q requests cryptography
+      - name: Read buyer price fields for existing order cohorts
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python -u - <<'PYTHON'
+          from __future__ import annotations
+          from collections import defaultdict, Counter
+          from datetime import datetime, date, time as dt_time, timedelta, timezone
+          from zoneinfo import ZoneInfo
+          from decimal import Decimal
+          from pathlib import Path
+          import json, os, time, zlib, hashlib
+          import requests
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.hazmat.primitives import serialization, hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+          
+          PUBLIC_KEY = '-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAt0AJethRyhAabOSPVyh7\n7ZsegV9B8hmYPWK5X+vlzwRE1yAgfVh8FEAKuBp11mv1xDS92mFIuCPPvDH7i+yH\nJ/Xglv3aSZlsKVLY4IV8kOxA7gzSwSoXZnLYDgX+XrqL0HZ33cBrFUFRI0hva8s0\nhaEnTrgZzt8neXgXfookayYxalw/kKmJLeEIUZMjD6qnm21HPgnpQMJ0ixtZ2w6Z\nY1tni7ucrSH7vhqMIsFljPw61kNYPTjBi/4K5KZM5HkvCwJYI2RtSLidJ+s/U2Fj\nW4MQqY2wwrQpyFwnXfzSKalrnVg0clqXeXYVKP3p/ZtUHotWRuTvK+6+mz8D549q\nPQAz4LuP9bl7y99xP7oEJd6/GjCyxvq1/o6oIgUrprWZe+y60xJQK2wTKMq1c3eM\njIjutDC8n71AJJsMvjYspyNJrBInA4lteEOidwdZT18z+8JrKy9BcZq31K0F8Mur\nXddHIwqpi6h6vgBjLcAs3kHvXM48KqY9pEBVUJ9PTvzZAgMBAAE=\n-----END PUBLIC KEY-----\n'
+          
+          START = date(2026, 11, 17)
+          END = date(2026, 12, 14)
+          MSK = ZoneInfo('Europe/Moscow')
+          NOW = datetime.now(timezone.utc)
+          ALLOWED = {'/v4/posting/fbs/list', '/v3/posting/fbo/list', '/v2/posting/fbo/get'}
+          HEADERS = {'Client-Id': os.environ['OZON_CLIENT_ID'], 'Api-Key': os.environ['OZON_API_KEY'],
+                     'Content-Type': 'application/json'}
+          DOC = {'checked_at_utc': NOW.isoformat(), 'timezone_orders': 'Europe/Moscow',
+                 'start': str(START), 'end': str(END), 'today_partial': True,
+                 'seller_writes': 0, 'sections': {}, 'errors': {}}
+          
+          def post(path, body):
+              assert path in ALLOWED
+              for attempt in range(4):
+                  try:
+                      r = requests.post('https://api-seller.ozon.ru' + path, headers=HEADERS,
+                                        json=body, timeout=40, allow_redirects=False)
+                  except requests.RequestException:
+                      if attempt == 3:
+                          raise RuntimeError(path + ' network unavailable') from None
+                      time.sleep(3 * (attempt + 1))
+                      continue
+                  if r.status_code in (429, 500, 502, 503, 504) and attempt < 3:
+                      time.sleep(35 if r.status_code == 429 else 4 * (attempt + 1))
+                      continue
+                  if not r.ok:
+                      raise RuntimeError(path + ' HTTP ' + str(r.status_code))
+                  return r.json()
+              raise RuntimeError(path + ' retry limit')
+          
+          def collect(name, fn):
+              try:
+                  DOC['sections'][name] = fn()
+                  print('Collected', name, flush=True)
+              except Exception as e:
+                  DOC['errors'][name] = str(e)[:220] if isinstance(e, (RuntimeError, ValueError)) else type(e).__name__
+                  print('Unavailable', name, flush=True)
+          
+          def customer_prices():
+              aggregates = {}
+              coverage = []
+              failures = {}
+              seen = set()
+              since = datetime.combine(START, dt_time.min, MSK).astimezone(timezone.utc)
+              finish = datetime.fromisoformat('2026-12-14T12:45:39.150666+00:00')
+              for channel, path in [('FBS','/v4/posting/fbs/list'),('FBO','/v3/posting/fbo/list')]:
+                  cursor, offset, count = '', 0, 0
+                  for page in range(30):
+                      body={'filter':{'since':since.isoformat(),'to':finish.isoformat()},'limit':100,
+                            'with':{'analytics_data':False,'financial_data':True}}
+                      if channel=='FBO': body['with']['legal_info']=False
+                      if cursor: body['cursor']=cursor
+                      elif offset: body['offset']=offset
+                      obj=post(path,body); result=obj.get('result',obj)
+                      items=result if isinstance(result,list) else result.get('postings')
+                      if not isinstance(items,list):raise RuntimeError('posting shape')
+                      more=len(items)>=100 if isinstance(result,list) else result.get('has_next',False)
+                      for order in items:
+                          ident=(channel,order.get('posting_number'))
+                          if ident in seen:raise RuntimeError('duplicate posting')
+                          seen.add(ident);count+=1
+                          raw=(order.get('in_process_at') or order.get('created_at')) if channel=='FBS' else (order.get('created_at') or order.get('in_process_at'))
+                          day=datetime.fromisoformat(raw.replace('Z','+00:00')).astimezone(MSK).date()
+                          if not START<=day<=END:continue
+                          detail=order
+                          if channel=='FBO':
+                              try:
+                                  rawdetail=post('/v2/posting/fbo/get',{'posting_number':order['posting_number'],
+                                      'translit':False,'with':{'analytics_data':False,'financial_data':True,'legal_info':False}})
+                                  detail=rawdetail.get('result',rawdetail)
+                              except RuntimeError as exc:
+                                  code=str(exc);failures[code]=failures.get(code,0)+1
+                                  if sum(failures.values())>=3:raise RuntimeError('FBO customer price unavailable')
+                          fins=(detail.get('financial_data') or {}).get('products') or []
+                          bysku={str(x.get('product_id') or x.get('sku')):x for x in fins}
+                          for prod in order.get('products') or []:
+                              sku=str(prod['sku']);qty=int(prod.get('quantity') or 0)
+                              offer=prod.get('offer_id') or 'sku:'+sku
+                              fp=bysku.get(sku,{})
+                              cp=fp.get('customer_price')
+                              currency=cp.get('currency') if isinstance(cp,dict) else fp.get('customer_currency_code')
+                              customer=None
+                              if cp is not None and currency=='RUB':
+                                  customer=Decimal(str(cp.get('amount') if isinstance(cp,dict) else cp))
+                              seller=prod.get('price',0)
+                              seller=Decimal(str(seller.get('amount',0) if isinstance(seller,dict) else seller))
+                              key=(str(day),channel,offer,sku,str(order.get('status')),currency or 'UNKNOWN')
+                              bucket=aggregates.setdefault(key,{'units':0,'seller_value':Decimal(0),'customer_value':Decimal(0),'customer_known_units':0,'missing_price_units':0})
+                              bucket['units']+=qty;bucket['seller_value']+=seller*qty
+                              if customer is None:
+                                  bucket['missing_price_units']+=qty
+                              else:
+                                  bucket['customer_value']+=customer*qty;bucket['customer_known_units']+=qty
+                      if not more:break
+                      next_cursor=result.get('cursor') if isinstance(result,dict) else ''
+                      if next_cursor:
+                          if next_cursor==cursor:raise RuntimeError('repeated cursor')
+                          cursor=next_cursor
+                      else:
+                          if cursor:raise RuntimeError('lost cursor')
+                          offset+=len(items)
+                  else:raise RuntimeError('pagination limit')
+                  coverage.append({'scheme':channel,'pages':page+1,'postings':count})
+              return {'coverage':coverage,'errors':failures,'definition':'customer_price for RUB only, includes seller and Ozon discounts; missing/non-RUB amounts excluded and counted.',
+                'rows':[{'date':k[0],'scheme':k[1],'offer_id':k[2],'sku':k[3],'status':k[4],'currency':k[5],
+                         **{field:float(value) if isinstance(value,Decimal) else value for field,value in v.items()}}
+                        for k,v in sorted(aggregates.items())]}
+          
+          collect('customer_prices', customer_prices)
+          DOC['finished_at_utc'] = datetime.now(timezone.utc).isoformat()
+          pub = serialization.load_pem_public_key(PUBLIC_KEY.encode())
+          plain = zlib.compress(json.dumps(DOC, ensure_ascii=False, separators=(',', ':')).encode(), 9)
+          key = AESGCM.generate_key(bit_length=256)
+          nonce = os.urandom(12)
+          encrypted_key = pub.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+          Path('ozon-sales.enc').write_bytes(encrypted_key + nonce + AESGCM(key).encrypt(nonce, plain, None))
+          print('Encrypted report ready; seller writes 0', flush=True)
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ozon-buyer-prices-20261214-encrypted
+          path: ozon-sales.enc
+          retention-days: 2
+          if-no-files-found: error
