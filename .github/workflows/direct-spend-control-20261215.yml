@@ -55,3 +55,5 @@ jobs:
           name: direct-spend-control-${{ github.run_id }}
           path: data/direct_spend_control_20261215_result.json
           if-no-files-found: warn
+
+# Repeat first-attempt deployment only: prior workflow stopped at Python syntax check; no API write was attempted.
