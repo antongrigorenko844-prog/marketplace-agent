@@ -1,0 +1,57 @@
+name: "LEOPARTS Direct — weekly 2000 RUB and manual 25/35/40 bids 2026-12-15"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/direct-spend-control-20261215.yml']
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Validate owner-approved numeric scope and saved read-only audit
+        run: |
+          python -m py_compile .github/scripts/direct_spend_control_20261215.py
+          python - <<'PY'
+          import sys,json
+          sys.path.insert(0,'.github/scripts')
+          import direct_spend_control_20261215 as a
+          assert a.CID==716316525 and a.WEEK==2_000_000_000
+          assert len(a.GROUPS)==4 and a.PAUSED=={5828501772,5828501773}
+          d=json.load(open(a.AUDIT,encoding='utf-8'))
+          assert d['status']=='read_only_verified'
+          assert d['weekly_budget_micro']==4_000_000_000
+          active=[k for k in d['keywords'] if k['group_id'] in a.GROUPS and k['state']=='ON']
+          assert len(active)==260
+          auto=[k for k in active if k['keyword']=='---autotargeting']
+          premium=[k for k in active if k['keyword']!='---autotargeting' and a.premium(k['keyword'])]
+          regular=[k for k in active if k['keyword']!='---autotargeting' and not a.premium(k['keyword'])]
+          assert (len(auto),len(premium),len(regular))==(4,26,230)
+          assert all(k['bid_micro']==50_000_000 and k['autobid']=='NO' for k in active)
+          print('Validated 2,000 RUB/week, 4x25 auto, 26x40 premium, 230x35 regular. Never raise bids.')
+          PY
+      - name: Write campaign budget and keyword bids exactly once, then read back
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_spend_control_20261215.py
+      - name: Preserve receipt even on failure
+        if: always()
+        run: |
+          if test -s data/direct_spend_control_20261215_result.json; then
+            bash .github/scripts/save_data.sh data/direct_spend_control_20261215_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-spend-control-${{ github.run_id }}
+          path: data/direct_spend_control_20261215_result.json
+          if-no-files-found: warn
