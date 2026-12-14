@@ -1,0 +1,49 @@
+name: "LEOPARTS Direct — owner-approved seven junk queries 2026-12-15"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-seven-irrelevant-negatives-20261215.yml"]
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  exclude:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Validate bounded target scope
+        run: |
+          python -m py_compile .github/scripts/direct_seven_irrelevant_negatives_20261215.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_seven_irrelevant_negatives_20261215 as c
+          assert c.CID == 716316525
+          assert len(c.NEGATIVES) == 7 and len(c.GROUPS) == 4
+          assert set(c.GROUPS)=={5826171512,5826183946,5826320196,5828476541}
+          assert all(len(c.prev.tokens(x)) >= 2 for x in c.NEGATIVES)
+          print('Validated exactly seven targeted negatives, four active groups, no budget or bid changes.')
+          PY
+      - name: Apply negatives once with full Direct readback
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_seven_irrelevant_negatives_20261215.py
+      - name: Preserve status receipt
+        if: always()
+        run: |
+          if test -s data/direct_20261215_owner_seven_negatives_result.json; then
+            bash .github/scripts/save_data.sh data/direct_20261215_owner_seven_negatives_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leoparts-direct-seven-negatives-${{ github.run_id }}
+          path: data/direct_20261215_owner_seven_negatives_result.json
+          if-no-files-found: warn
