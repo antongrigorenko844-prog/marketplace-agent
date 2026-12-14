@@ -1,0 +1,50 @@
+name: "LEOPARTS Direct — complete 25/35/40 RUB bid ceilings only 2026-12-15"
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/direct-spend-bids-only-20261215.yml']
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  bids:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Compile and validate no duplicate budget write
+        run: |
+          python -m py_compile .github/scripts/direct_spend_control_bids_only_20261215.py
+          python - <<'PY'
+          import json,sys
+          sys.path.insert(0,'.github/scripts')
+          import direct_spend_control_bids_only_20261215 as a
+          assert a.s.WEEK==2_000_000_000
+          p=json.load(open(a.FAILED))
+          d=json.load(open(a.DIAG))
+          assert p['budget_after_rub']==2000 and p['bid_write_attempted']==False
+          assert d['budget_rub']==2000 and d['bid_inventory_same'] and d['strategy_other_than_budget_same']
+          print('Only keywordbids.set can be called. Budget already verified, no campaign update.')
+          PY
+      - name: Change 260 keyword and autotargeting manual bids one time, verify readback
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_spend_control_bids_only_20261215.py
+      - name: Preserve result receipt
+        if: always()
+        run: |
+          if test -s data/direct_spend_control_bids_only_20261215_result.json; then
+            bash .github/scripts/save_data.sh data/direct_spend_control_bids_only_20261215_result.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-bids-only-${{ github.run_id }}
+          path: data/direct_spend_control_bids_only_20261215_result.json
+          if-no-files-found: warn
