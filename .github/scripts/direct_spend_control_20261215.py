@@ -344,9 +344,9 @@ if __name__=="__main__":
             try:
                 j=json.loads(OUT.read_text(encoding="utf-8"))
                 if j.get("status")!="applied_verified":
-                    j.update(status="blocked_or_partial_review_needed",
+                    j.update({"status":"blocked_or_partial_review_needed",
                         "error_type":type(exc).__name__,
-                        "error":str(exc)[:300],"finished_utc":now())
+                        "error":str(exc)[:300],"finished_utc":now()})
                     save(j)
             except Exception:pass
         print("DIRECT_SPEND_CONTROL_ERROR",type(exc).__name__,str(exc)[:300],file=sys.stderr)
