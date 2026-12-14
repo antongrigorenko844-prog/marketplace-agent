@@ -254,8 +254,8 @@ def verify_all(before,after,wanted):
         "ads_unchanged":stable(before["ads"])==stable(after["ads"]),
         "keyword_objects_unchanged":stable(before["keywords"])==stable(after["keywords"]),
     }
-    details["all_verified"]=details["all_bids_and_flags_correct"] and
-        all(others.values()) and details["changed"]==260 and details["outside_untouched"]==12
+    details["all_verified"]=(details["all_bids_and_flags_correct"] and
+        all(others.values()) and details["changed"]==260 and details["outside_untouched"]==12)
     details["other_checks"]=others
     return details
 
