@@ -1,0 +1,93 @@
+name: Direct semantics daily snapshot (read only)
+on:
+  push:
+    branches: [audit/direct-semantics-20261215]
+    paths: [.github/workflows/direct-semantics-daily-readonly-20261215.yml]
+permissions:
+  contents: read
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read one campaign and encrypt report
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: |
+          /usr/bin/python3 - <<'PY'
+          from datetime import date,datetime,timedelta,timezone
+          from pathlib import Path
+          import sys,os,json,zlib
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.hazmat.primitives import serialization,hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+          sys.path.insert(0,'.github/scripts')
+          import direct_preflight_20261120 as api
+          import direct_performance_deep_20261125 as deep
+          CID=716316525
+          assert api.CID==deep.CID==CID
+          api.ALLOWED=tuple(set(api.ALLOWED)|{'ads','negativekeywordsharedsets'})
+          lo,hi=date(2026,12,8),date(2026,12,14)
+          d={'campaign_id':CID,'external_mutations':0,'from':lo.isoformat(),'to':hi.isoformat(),'started_utc':datetime.now(timezone.utc).isoformat(),'errors':{},'sections':{}}
+          def collect(name,fn):
+              try:
+                  d['sections'][name]=fn()
+                  print('read ok:',name,flush=True)
+              except Exception as e:
+                  d['errors'][name]=api.scrub(e)
+                  print('read unavailable:',name,flush=True)
+          def scoped(service,params,key):
+              rows=api.get(service,params,key)
+              assert all(x.get('CampaignId',x.get('Id') if service=='campaigns' else None)==CID for x in rows)
+              return rows
+          collect('campaign',lambda:scoped('campaigns',{'SelectionCriteria':{'Ids':[CID]},'FieldNames':['Id','Name','Type','State','Status','StatusPayment','TimeZone','NegativeKeywords'],'UnifiedCampaignFieldNames':['BiddingStrategy','CounterIds','PriorityGoals','AttributionModel','NegativeKeywordSharedSetIds']},'Campaigns'))
+          collect('groups',lambda:scoped('adgroups',{'SelectionCriteria':{'CampaignIds':[CID]},'FieldNames':['Id','Name','CampaignId','Status','RegionIds','NegativeKeywords','NegativeKeywordSharedSetIds'],'Page':{'Limit':1000}},'AdGroups'))
+          collect('keywords',lambda:scoped('keywords',{'SelectionCriteria':{'CampaignIds':[CID]},'FieldNames':['Id','CampaignId','AdGroupId','Keyword','State','Status','ServingStatus','AutotargetingSearchBidIsAuto'],'AutotargetingSettingsCategoriesFieldNames':['Exact','Narrow','Alternative','Accessory','Broader'],'AutotargetingSettingsBrandOptionsFieldNames':['WithoutBrands','WithAdvertiserBrand','WithCompetitorsBrand'],'Page':{'Limit':1000}},'Keywords'))
+          collect('ads',lambda:scoped('ads',{'SelectionCriteria':{'CampaignIds':[CID]},'FieldNames':['Id','CampaignId','AdGroupId','Type','State','Status'],'Page':{'Limit':1000}},'Ads'))
+          shared_ids=set()
+          for g in d['sections'].get('groups',[]):shared_ids.update((g.get('NegativeKeywordSharedSetIds') or {}).get('Items',[]))
+          for c in d['sections'].get('campaign',[]):shared_ids.update(((c.get('UnifiedCampaign') or {}).get('NegativeKeywordSharedSetIds') or {}).get('Items',[]))
+          if shared_ids:
+              collect('shared_negatives',lambda:api.get('negativekeywordsharedsets',{'SelectionCriteria':{'Ids':sorted(shared_ids)},'FieldNames':['Id','Name','NegativeKeywords','Associated'],'Page':{'Limit':1000}},'NegativeKeywordSharedSets'))
+          else:d['sections']['shared_negatives']=[]
+          metrics=['Impressions','Clicks','Cost','Conversions']
+          collect('daily',lambda:deep.report(lo,hi,'CAMPAIGN_PERFORMANCE_REPORT',['Date','CampaignId',*metrics],'semantics-daily'))
+          fields=['Date','CampaignId','AdGroupId','AdId','Query','CriterionType','CriterionId','Criterion','MatchedKeyword','TargetingCategory','MatchType',*metrics]
+          a=lo
+          while a<=hi:
+              b=min(a+timedelta(days=0),hi)
+              collect('queries_'+a.isoformat(),lambda a=a,b=b:deep.report(a,b,'SEARCH_QUERY_PERFORMANCE_REPORT',fields,'semantics-'+a.isoformat()))
+              a=b+timedelta(days=1)
+          d['finished_utc']=datetime.now(timezone.utc).isoformat()
+          pub=serialization.load_pem_public_key(b"""-----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqdXQa28EYU+5soQi+xYB
+          vWZGOvHHk2rbgn+ZKARi/eiY55a1SEsFCdsYAUC3lpc3DXillFAc4AfTgsxcU5v/
+          VeSeU3Q/niltZJpUkp8Gdp7g+GOePflO1aGEDR8Q9m4beCw9fxH9Qa3+IFobSZZG
+          GySbf4m3RQt7up5JRQaRJL+EmBQz5c9UCPm3pS02Xvs4z7qIgbXImSjbCMS1+5GW
+          B6WQmiFLl4E2viBTWIcQfNb5tcDHe8/cPX8dpVxi7jqW3SGfiDzIFNXwcrT6A9vS
+          1wisZNyzF4I0LFDIIRgpvGZ6eNsq0nb2qpn1eQYdZOtI8ewjHKNYUhhNoNNeuoy2
+          ARR1oe7DkT2r4xSONmlJ0QebZkQkkIeDeNc1QaCHfjEdLT98AGnbrotUEhAromr2
+          rSbjXkJfkRxZ+Pb9BuVDLV2cbNYk6oBj5+RiIJsXeOszbA5zCb27egJQFTj5SSnL
+          8jn50zVP4CT7QMsi/zIXTlR+I5c+nx9SRKxtb3IVPwgjAgMBAAE=
+          -----END PUBLIC KEY-----
+          """)
+          aes=AESGCM.generate_key(bit_length=256)
+          iv=os.urandom(12)
+          payload=zlib.compress(json.dumps(d,ensure_ascii=False,separators=(',',':')).encode(),9)
+          wrapped=pub.encrypt(aes,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
+          Path('direct-semantics.enc').write_bytes(wrapped+iv+AESGCM(aes).encrypt(iv,payload,None))
+          print('Encrypted read-only audit ready; sections',len(d['sections']),'errors',len(d['errors']),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: direct-semantics-encrypted
+          path: direct-semantics.enc
+          retention-days: 1
+          if-no-files-found: error
