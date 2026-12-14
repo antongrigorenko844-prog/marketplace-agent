@@ -1,0 +1,476 @@
+name: Ozon sales 1-14 December 2026 read-only audit
+on:
+  push:
+    branches: [audit/ozon-sales-20261214]
+    paths: ['.github/workflows/ozon-sales-readonly-20261214.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ozon-sales-readonly-20261214
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q requests cryptography
+      - name: Read order analytics, posting status cohorts and accruals
+        env:
+          OZON_CLIENT_ID: ${{ secrets.OZON_CLIENT_ID }}
+          OZON_API_KEY: ${{ secrets.OZON_API_KEY }}
+        run: |
+          python -u - <<'PYTHON'
+          from __future__ import annotations
+          from collections import defaultdict, Counter
+          from datetime import datetime, date, time as dt_time, timedelta, timezone
+          from zoneinfo import ZoneInfo
+          from decimal import Decimal
+          from pathlib import Path
+          import json, os, time, zlib, hashlib
+          import requests
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+          from cryptography.hazmat.primitives import serialization, hashes
+          from cryptography.hazmat.primitives.asymmetric import padding
+          
+          PUBLIC_KEY = '-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAt0AJethRyhAabOSPVyh7\n7ZsegV9B8hmYPWK5X+vlzwRE1yAgfVh8FEAKuBp11mv1xDS92mFIuCPPvDH7i+yH\nJ/Xglv3aSZlsKVLY4IV8kOxA7gzSwSoXZnLYDgX+XrqL0HZ33cBrFUFRI0hva8s0\nhaEnTrgZzt8neXgXfookayYxalw/kKmJLeEIUZMjD6qnm21HPgnpQMJ0ixtZ2w6Z\nY1tni7ucrSH7vhqMIsFljPw61kNYPTjBi/4K5KZM5HkvCwJYI2RtSLidJ+s/U2Fj\nW4MQqY2wwrQpyFwnXfzSKalrnVg0clqXeXYVKP3p/ZtUHotWRuTvK+6+mz8D549q\nPQAz4LuP9bl7y99xP7oEJd6/GjCyxvq1/o6oIgUrprWZe+y60xJQK2wTKMq1c3eM\njIjutDC8n71AJJsMvjYspyNJrBInA4lteEOidwdZT18z+8JrKy9BcZq31K0F8Mur\nXddHIwqpi6h6vgBjLcAs3kHvXM48KqY9pEBVUJ9PTvzZAgMBAAE=\n-----END PUBLIC KEY-----\n'
+          
+          START = date(2026, 11, 17)
+          END = date(2026, 12, 14)
+          MSK = ZoneInfo('Europe/Moscow')
+          NOW = datetime.now(timezone.utc)
+          ALLOWED = {'/v1/analytics/data', '/v4/posting/fbs/list', '/v3/posting/fbo/list',
+                     '/v1/finance/accrual/by-day', '/v1/finance/accrual/types'}
+          HEADERS = {'Client-Id': os.environ['OZON_CLIENT_ID'], 'Api-Key': os.environ['OZON_API_KEY'],
+                     'Content-Type': 'application/json'}
+          DOC = {'checked_at_utc': NOW.isoformat(), 'timezone_orders': 'Europe/Moscow',
+                 'start': str(START), 'end': str(END), 'today_partial': True,
+                 'seller_writes': 0, 'sections': {}, 'errors': {}}
+          
+          def post(path, body):
+              assert path in ALLOWED
+              for attempt in range(4):
+                  try:
+                      r = requests.post('https://api-seller.ozon.ru' + path, headers=HEADERS,
+                                        json=body, timeout=40, allow_redirects=False)
+                  except requests.RequestException:
+                      if attempt == 3:
+                          raise RuntimeError(path + ' network unavailable') from None
+                      time.sleep(3 * (attempt + 1))
+                      continue
+                  if r.status_code in (429, 500, 502, 503, 504) and attempt < 3:
+                      time.sleep(35 if r.status_code == 429 else 4 * (attempt + 1))
+                      continue
+                  if not r.ok:
+                      raise RuntimeError(path + ' HTTP ' + str(r.status_code))
+                  return r.json()
+              raise RuntimeError(path + ' retry limit')
+          
+          def collect(name, fn):
+              try:
+                  DOC['sections'][name] = fn()
+                  print('Collected', name, flush=True)
+              except Exception as e:
+                  DOC['errors'][name] = str(e)[:220] if isinstance(e, (RuntimeError, ValueError)) else type(e).__name__
+                  print('Unavailable', name, flush=True)
+          
+          def analytics():
+              rows = []
+              offset = 0
+              for page in range(30):
+                  obj = post('/v1/analytics/data', {'date_from': str(START), 'date_to': str(END),
+                      'metrics': ['revenue', 'ordered_units'], 'dimension': ['sku', 'day'],
+                      'filters': [], 'sort': [], 'limit': 1000, 'offset': offset})
+                  result = obj.get('result', {})
+                  got = result.get('data')
+                  if not isinstance(got, list):
+                      raise RuntimeError('Analytics response schema mismatch')
+                  for row in got:
+                      dims = row.get('dimensions') or []
+                      if len(dims) != 2 or len(row.get('metrics') or []) != 2:
+                          raise RuntimeError('Analytics dimensions mismatch')
+                      rows.append({'sku': str(dims[0].get('id')), 'name': dims[0].get('name'),
+                                   'date': dims[1].get('id') or dims[1].get('name'),
+                                   'ordered_value': row['metrics'][0], 'ordered_units': row['metrics'][1]})
+                  if len(got) < 1000:
+                      return {'metrics': ['revenue', 'ordered_units'], 'rows': rows,
+                              'pages': page+1, 'definition': 'Ozon analytics ordered goods and ordered value; not payout or net profit.'}
+                  offset += len(got)
+                  time.sleep(60)
+              raise RuntimeError('Analytics pagination limit')
+          
+          def money(value):
+              if isinstance(value, dict):
+                  value = value.get('amount', 0)
+              return Decimal(str(value or 0))
+          
+          def postings():
+              agg = defaultdict(lambda: defaultdict(Decimal))
+              names = {}
+              seen = set()
+              coverage = []
+              statuses = Counter()
+              since = datetime.combine(START, dt_time.min, MSK).astimezone(timezone.utc)
+              finish = min(NOW, datetime.combine(END+timedelta(days=1), dt_time.min, MSK).astimezone(timezone.utc))
+              for channel, path in [('FBS', '/v4/posting/fbs/list'), ('FBO', '/v3/posting/fbo/list')]:
+                  cursor = ''
+                  offset = 0
+                  fetched = 0
+                  in_window = 0
+                  for page in range(100):
+                      body = {'filter': {'since': since.isoformat(), 'to': finish.isoformat()},
+                              'limit': 100, 'with': {'analytics_data': False, 'financial_data': False}}
+                      if channel == 'FBO':
+                          body['with']['legal_info'] = False
+                      if cursor:
+                          body['cursor'] = cursor
+                      elif offset:
+                          body['offset'] = offset
+                      obj = post(path, body)
+                      result = obj.get('result', obj)
+                      items = result if isinstance(result, list) else result.get('postings')
+                      if not isinstance(items, list):
+                          raise RuntimeError(channel + ' response schema mismatch')
+                      more = len(items) >= 100 if isinstance(result, list) else bool(result.get('has_next', False))
+                      for order in items:
+                          ident = (channel, order.get('posting_number'))
+                          if ident in seen:
+                              raise RuntimeError(channel + ' duplicate posting')
+                          seen.add(ident)
+                          fetched += 1
+                          raw = (order.get('in_process_at') or order.get('created_at')) if channel == 'FBS' else (order.get('created_at') or order.get('in_process_at'))
+                          if not raw:
+                              raise RuntimeError(channel + ' missing creation date')
+                          day = datetime.fromisoformat(raw.replace('Z', '+00:00')).astimezone(MSK).date()
+                          if not START <= day <= END:
+                              continue
+                          in_window += 1
+                          status = str(order.get('status') or 'unknown').lower()
+                          statuses[channel + ':' + status] += 1
+                          for product in order.get('products') or []:
+                              sku = str(product.get('sku') or '')
+                              offer = product.get('offer_id') or 'sku:' + sku
+                              names[sku] = {'offer_id': offer, 'name': product.get('name')}
+                              qty = int(product.get('quantity') or 0)
+                              price = money(product.get('price'))
+                              key = (str(day), channel, offer, sku, status)
+                              agg[key]['units'] += qty
+                              agg[key]['value'] += price * qty
+                      if not more:
+                          break
+                      if not items:
+                          raise RuntimeError(channel + ' empty page with has_next')
+                      newcursor = result.get('cursor') if isinstance(result, dict) else ''
+                      if newcursor:
+                          if newcursor == cursor:
+                              raise RuntimeError(channel + ' repeated cursor')
+                          cursor = newcursor
+                      elif cursor:
+                          raise RuntimeError(channel + ' lost cursor')
+                      else:
+                          offset += len(items)
+                  else:
+                      raise RuntimeError(channel + ' pagination limit')
+                  coverage.append({'scheme': channel, 'pages': page+1, 'fetched': fetched,
+                                   'in_window': in_window, 'from': since.isoformat(), 'to': finish.isoformat()})
+              return {'definition': 'Order-created-day cohort in Moscow time; delivery/cancellation status as of snapshot, not delivery-day sales.',
+                      'coverage': coverage, 'posting_status_counts': dict(statuses), 'sku_map': names,
+                      'rows': [{'date': k[0], 'scheme': k[1], 'offer_id': k[2], 'sku': k[3], 'status': k[4],
+                                'units': int(v['units']), 'value': float(v['value'])} for k, v in sorted(agg.items())]}
+          
+          """Bounded read-only Ozon accrual aggregates. No credentials, PII, or printing.
+          
+          The caller owns transport/authentication. Only two fixed finance paths are used.
+          Financial recognition dates are API calendar dates, treated as UTC by the
+          existing repository parser; they are not order or delivery dates.
+          """
+          from collections import defaultdict
+          from datetime import date, datetime, timedelta
+          from decimal import Decimal, InvalidOperation
+          import hashlib
+          import json
+          import re
+          
+          ZERO = Decimal("0")
+          READ_PATHS = frozenset({"/v1/finance/accrual/by-day", "/v1/finance/accrual/types"})
+          FIELDS = ("sales_accrued", "returns_value", "revenue", "commission", "logistics", "services", "net")
+          
+          
+          class FinanceShapeError(ValueError):
+              pass
+          
+          
+          def _money(value):
+              if isinstance(value, dict):
+                  value = value.get("amount", value.get("value"))
+              if value is None or isinstance(value, bool):
+                  raise FinanceShapeError("missing_or_invalid_money")
+              text = str(value).replace("\xa0", "").replace(" ", "").replace(",", ".")
+              if text.startswith("value:"):
+                  text = text[6:].strip('"')
+              try:
+                  number = Decimal(text)
+              except InvalidOperation:
+                  raise FinanceShapeError("invalid_money") from None
+              if not number.is_finite():
+                  raise FinanceShapeError("nonfinite_money")
+              return number
+          
+          
+          def _amount(obj, *names, default=None):
+              for key in names:
+                  if obj.get(key) is not None:
+                      return _money(obj[key])
+              if default is not None:
+                  return default
+              raise FinanceShapeError("missing_amount")
+          
+          
+          def _dict(value):
+              if value is None:
+                  return {}
+              if not isinstance(value, dict):
+                  raise FinanceShapeError("object_schema")
+              return value
+          
+          
+          def _list(value):
+              if value is None:
+                  return []
+              if not isinstance(value, list) or any(not isinstance(x, dict) for x in value):
+                  raise FinanceShapeError("array_schema")
+              return value
+          
+          
+          def _identifier(value):
+              text = str(value or "")
+              return text if re.fullmatch(r"[0-9]+", text) and text != "0" else "unmapped"
+          
+          
+          def _bucket():
+              return {"sold_units": 0, "returned_units": 0, **{key: ZERO for key in FIELDS}}
+          
+          
+          def _clean(value):
+              if isinstance(value, Decimal):
+                  return float(value.quantize(Decimal("0.01")))
+              if isinstance(value, dict):
+                  return {key: _clean(child) for key, child in value.items()}
+              if isinstance(value, (list, tuple)):
+                  return [_clean(child) for child in value]
+              return value
+          
+          
+          def _date(value):
+              if isinstance(value, datetime):
+                  return value.date()
+              return value if isinstance(value, date) else date.fromisoformat(value)
+          
+          
+          def collect_finance(post, start_date, end_date):
+              """Return JSON-ready daily and period aggregates; no order identifiers.
+          
+              Partial days are flagged and excluded from period totals. ``complete``
+              concerns requested API records, not whether today's accounting has settled.
+              ``by_sku`` keys are marketplace SKU IDs, never guessed seller offer IDs.
+              """
+              start, end = _date(start_date), _date(end_date)
+              if not 1 <= (end - start).days + 1 <= 62:
+                  raise ValueError("finance_window_outside_1_to_62_days")
+          
+              def read(path, body):
+                  if path not in READ_PATHS:
+                      raise ValueError("finance_path_not_allowed")
+                  raw = post(path, body)
+                  if not isinstance(raw, dict):
+                      raise FinanceShapeError("response_schema")
+                  result = raw.get("result", raw)
+                  if not isinstance(result, dict):
+                      raise FinanceShapeError("result_schema")
+                  return result
+          
+              types, type_error = {}, None
+              try:
+                  root = read("/v1/finance/accrual/types", {})
+                  values = root.get("accrual_types", root.get("types"))
+                  if values is None:
+                      raise FinanceShapeError("types_missing")
+                  for item in _list(values):
+                      ident = _identifier(item.get("id"))
+                      title = item.get("description") or item.get("name")
+                      if ident != "unmapped" and isinstance(title, str):
+                          types[ident] = title[:200]
+              except Exception as exc:
+                  type_error = type(exc).__name__
+          
+              def name(value):
+                  ident = _identifier(value)
+                  return types.get(ident, "type:" + ident)
+          
+              def parse_day(rows):
+                  by_sku, fees, unassigned = defaultdict(_bucket), defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
+                  net = ZERO
+                  quantity_fallbacks = 0
+                  for row in rows:
+                      total = _amount(row, "total_amount", "amount")
+                      net += total  # Authoritative total is independent of SKU attribution.
+                      non_item = _dict(row.get("non_item_fee"))
+                      if non_item:
+                          label = name(non_item.get("type_id"))
+                          fees[label] += total
+                          unassigned[label] += total
+                          continue
+                      item_fees = _dict(row.get("item_fees"))
+                      for entry in _list(item_fees.get("fees")):
+                          sku = _identifier(entry.get("sku"))
+                          for fee in _list(entry.get("fees")):
+                              value = _amount(fee, "accrued", "amount")
+                              label = name(fee.get("type_id"))
+                              fees[label] += value
+                              if sku == "unmapped":
+                                  unassigned[label] += value
+                                  continue
+                              bucket = by_sku[sku]
+                              bucket["commission" if re.search(r"вознагражд|комисс", label, re.I) else "services"] += value
+                              bucket["net"] += value
+                      products = _list(_dict(row.get("posting")).get("products"))
+                      if row.get("accrued_category") == "POSTING" and products:
+                          parts = []
+                          for product in products:
+                              commission = _dict(product.get("commission"))
+                              raw_quantity = product.get("quantity")
+                              if raw_quantity is None or _money(raw_quantity) == 0:
+                                  quantity_fallbacks += 1
+                                  quantity = 1  # Existing parser assumption, counted explicitly.
+                              else:
+                                  qty = abs(_money(raw_quantity))
+                                  if qty != qty.to_integral_value():
+                                      raise FinanceShapeError("noninteger_quantity")
+                                  quantity = int(qty)
+                              sale = (_money(commission["sale_amount"])
+                                      if commission.get("sale_amount") is not None
+                                      else _amount(commission, "seller_price", default=ZERO) * quantity)
+                              comm = _amount(commission, "sale_commission", "commission", default=ZERO)
+                              if sale > 0 and comm > 0:
+                                  sale = -sale  # Same return sign rule as comm_sign_fix().
+                              delivery = _dict(product.get("delivery"))
+                              delivery_fees = _list(delivery.get("services"))
+                              logistics = (_money(delivery["total_accrued"])
+                                           if delivery.get("total_accrued") is not None
+                                           else sum((_amount(fee, "accrued", "amount") for fee in delivery_fees), ZERO))
+                              for fee in delivery_fees:
+                                  fees[name(fee.get("type_id"))] += _amount(fee, "accrued", "amount")
+                              fees["Вознаграждение за продажу"] += comm
+                              parts.append((_identifier(product.get("sku")), quantity, sale, comm, logistics))
+                          calculated = ZERO
+                          for sku, quantity, sale, comm, logistics in parts:
+                              bucket = by_sku[sku]
+                              calculated += sale + comm + logistics
+                              bucket["revenue"] += sale
+                              bucket["commission"] += comm
+                              bucket["logistics"] += logistics
+                              bucket["net"] += total if len(parts) == 1 else sale + comm + logistics
+                              if sale > 0:
+                                  bucket["sales_accrued"] += sale
+                                  bucket["sold_units"] += quantity
+                              elif sale < 0:
+                                  bucket["returns_value"] -= sale
+                                  bucket["returned_units"] += quantity
+                          if len(parts) > 1:
+                              unassigned["multi_item_allocation_difference"] += total - calculated
+                      elif not item_fees:
+                          unassigned["other_accrual"] += total
+                  sums = _bucket()
+                  for bucket in by_sku.values():
+                      for key in sums:
+                          sums[key] += bucket[key]
+                  assigned = sums["net"] + sum(unassigned.values(), ZERO)
+                  return {**sums, "net_accruals": net, "operations": len(rows),
+                          "quantity_fallbacks": quantity_fallbacks, "by_sku": dict(by_sku),
+                          "fees_by_type": dict(fees), "unassigned": dict(unassigned),
+                          "allocation_reconciliation_difference": net - assigned}
+          
+              daily, failures = {}, {}
+              for offset in range((end - start).days + 1):
+                  day = (start + timedelta(days=offset)).isoformat()
+                  rows, seen_rows, seen_cursors = [], set(), set()
+                  cursor = ""
+                  try:
+                      for page in range(1, 31):
+                          body = {"date": day}
+                          if cursor:
+                              body["last_id"] = cursor
+                          root = read("/v1/finance/accrual/by-day", body)
+                          if "accruals" not in root:
+                              raise FinanceShapeError("accruals_missing")
+                          part = _list(root["accruals"])
+                          for row in part:
+                              fingerprint = hashlib.sha256(json.dumps(row, sort_keys=True, ensure_ascii=False).encode()).digest()
+                              if fingerprint in seen_rows:
+                                  raise FinanceShapeError("duplicate_record")
+                              seen_rows.add(fingerprint)
+                              rows.append(row)
+                          next_cursor = root.get("last_id") or ""
+                          if not next_cursor:
+                              break
+                          if not part or not isinstance(next_cursor, str) or next_cursor in seen_cursors:
+                              raise FinanceShapeError("pagination_stalled")
+                          seen_cursors.add(next_cursor)
+                          cursor = next_cursor
+                      else:
+                          raise FinanceShapeError("pagination_cap")
+                      daily[day] = {"status": "ok", "pages": page, **parse_day(rows)}
+                  except Exception as exc:
+                      code = str(exc) if isinstance(exc, FinanceShapeError) else type(exc).__name__
+                      failures[day] = code
+                      daily[day] = {"status": "error", "code": code}
+          
+              totals = {**_bucket(), "net_accruals": ZERO, "operations": 0, "quantity_fallbacks": 0,
+                        "allocation_reconciliation_difference": ZERO}
+              all_skus, all_fees, all_unassigned = defaultdict(_bucket), defaultdict(lambda: ZERO), defaultdict(lambda: ZERO)
+              for record in daily.values():
+                  if record["status"] != "ok":
+                      continue
+                  for key in totals:
+                      totals[key] += record[key]
+                  for sku, bucket in record["by_sku"].items():
+                      for key, value in bucket.items():
+                          all_skus[sku][key] += value
+                  for key, value in record["fees_by_type"].items():
+                      all_fees[key] += value
+                  for key, value in record["unassigned"].items():
+                      all_unassigned[key] += value
+              return _clean({"from": start.isoformat(), "to": end.isoformat(), "timezone": "UTC",
+                  "complete": not failures, "expected_dates": (end-start).days+1,
+                  "collected_dates": len(daily)-len(failures), "failed_dates": failures,
+                  "types_error": type_error, "daily": daily, "totals": totals,
+                  "by_sku": dict(all_skus), "fees_by_type": dict(all_fees), "unassigned": dict(all_unassigned),
+                  "methodology": {"net_accruals": "Sum of every API total_amount/amount; includes unassigned charges and credits. Not bank payout or profit.",
+                      "sales": "POSTING recognized charges, return sign follows existing commission-sign parser; not actual delivery-date counts.",
+                      "sku": "Marketplace SKU IDs, no guessed offer mapping.",
+                      "current_day": "Requested current date may be incomplete even when API pagination is complete.",
+                      "fees": "Fee category subtotals are informational and already included in net_accruals; do not subtract them again.",
+                      "quantity": "Absent/zero quantity defaults to 1 as in existing parser; quantity_fallbacks reports occurrences.",
+                      "partial": "Failed days excluded from totals and explicitly listed; do not label such totals a complete period."}})
+          
+          
+          collect('analytics', analytics)
+          collect('postings', postings)
+          collect('finance', lambda: collect_finance(post, START, END))
+          DOC['finished_at_utc'] = datetime.now(timezone.utc).isoformat()
+          pub = serialization.load_pem_public_key(PUBLIC_KEY.encode())
+          plain = zlib.compress(json.dumps(DOC, ensure_ascii=False, separators=(',', ':')).encode(), 9)
+          key = AESGCM.generate_key(bit_length=256)
+          nonce = os.urandom(12)
+          encrypted_key = pub.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+          Path('ozon-sales.enc').write_bytes(encrypted_key + nonce + AESGCM(key).encrypt(nonce, plain, None))
+          print('Encrypted report ready; seller writes 0', flush=True)
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ozon-sales-20261214-encrypted
+          path: ozon-sales.enc
+          retention-days: 2
+          if-no-files-found: error
