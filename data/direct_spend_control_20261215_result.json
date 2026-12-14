@@ -3,7 +3,7 @@
   "approval": "недельный бюджет 2000, автотаргетинг 25, обычные 35, самые целевые 40 — согласен делай",
   "campaign_id": 716316525,
   "started_utc": "2026-12-14T18:09:29.653818+00:00",
-  "status": "budget_failed_do_not_retry",
+  "status": "blocked_or_partial_review_needed",
   "budget_before_rub": 4000,
   "budget_target_rub": 2000,
   "selected_count": 260,
@@ -278,9 +278,12 @@
     205828476541
   ],
   "preflight_evidence": "/home/runner/work/marketplace-agent/marketplace-agent/data/direct_bid_budget_20261215_preflight.json",
-  "updated_utc": "2026-12-14T18:09:51.221898+00:00",
+  "updated_utc": "2026-12-14T18:09:52.624369+00:00",
   "budget_write_utc": "2026-12-14T18:09:39.026303+00:00",
   "budget_api_ack": true,
   "budget_warnings": [],
-  "budget_after_rub": 2000.0
+  "budget_after_rub": 2000.0,
+  "error_type": "RuntimeError",
+  "error": "Budget 2000 not verified. No bid writes.",
+  "finished_utc": "2026-12-14T18:09:52.624351+00:00"
 }
