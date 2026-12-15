@@ -1,0 +1,41 @@
+name: "LEOPARTS Direct — read-only bid adjustments and price diagnostic 2026-12-15"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/direct-semantic-bidadjustment-check-20261215.yml"]
+permissions: {contents: write}
+concurrency:
+  group: direct-audit-20261126
+  cancel-in-progress: false
+jobs:
+  read-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Verify code is read only
+        run: |
+          python -m py_compile .github/scripts/direct_semantic_bidadjustment_check_20261215.py
+          python - <<'PY'
+          from pathlib import Path
+          p=Path(".github/scripts/direct_semantic_bidadjustment_check_20261215.py").read_text()
+          assert '"method":"get"' in p
+          assert '"bidmodifiers"' in p
+          assert "s.read()" in p
+          print("Verified read-only keyword bids and bid modifiers.")
+          PY
+      - name: Fetch live bid ceilings and bid modifiers
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+        run: python -u .github/scripts/direct_semantic_bidadjustment_check_20261215.py
+      - name: Save read-only diagnostic
+        if: always()
+        run: |
+          if test -s data/direct_semantic_bidadjustment_check_20261215.json; then
+            bash .github/scripts/save_data.sh data/direct_semantic_bidadjustment_check_20261215.json
+          fi
