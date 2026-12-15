@@ -24,7 +24,7 @@ jobs:
           from pathlib import Path
           p=Path(".github/scripts/direct_semantic_bidadjustment_check_20261215.py").read_text()
           assert '"method":"get"' in p
-          assert '"bidmodifiers"' in p
+          assert "json/v501/bidmodifiers" in p
           assert "s.read()" in p
           print("Verified read-only keyword bids and bid modifiers.")
           PY
