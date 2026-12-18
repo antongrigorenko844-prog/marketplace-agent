@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "mode": "READ_ONLY",
-  "generated_at": "2026-12-17T20:35:33.408001+00:00",
+  "generated_at": "2026-12-18T05:25:55.479964+00:00",
   "source_mode": "LIVE_READ_ONLY",
-  "snapshot_at": "2026-12-17T20:35:11.047386+00:00",
+  "snapshot_at": "2026-12-18T05:25:35.208606+00:00",
   "count": 147,
   "groups": {
     "A": 0,
@@ -32,8 +32,8 @@
   "financial": {
     "known_procurement": 121,
     "current_subtotals_available": 116,
-    "historical_unit_contribution_available": 14,
-    "current_services_estimated": 49,
+    "historical_unit_contribution_available": 13,
+    "current_services_estimated": 50,
     "verified_full_profit": 0
   },
   "opportunities": {
@@ -49,19 +49,19 @@
     "COMPETITOR_INDEX_IS_NOT_INDEPENDENT_MARKET_REVIEW": 147,
     "CONSERVATIVE_REFERENCE_ABOVE_MASTER": 22,
     "CURRENT_PRICE_ABOVE_OBSERVED_ACTIVE_CAP": 16,
-    "CURRENT_REGISTRY_COST_NOT_HISTORICAL_LANDED_COST": 64,
+    "CURRENT_REGISTRY_COST_NOT_HISTORICAL_LANDED_COST": 63,
     "ELASTIC_STRENGTH_DOES_NOT_SUPPORT_PRICE_RAISE": 29,
-    "FINANCE_COMPONENTS_UNRECONCILED": 42,
+    "FINANCE_COMPONENTS_UNRECONCILED": 44,
     "FULL_PROFIT_NOT_VERIFIED": 147,
     "HISTORICAL_COST_USES_CONSERVATIVE_REFERENCE": 22,
-    "HISTORICAL_SERVICE_TERMS_ASSUMED_UNCHANGED": 49,
+    "HISTORICAL_SERVICE_TERMS_ASSUMED_UNCHANGED": 50,
     "LIVE_COLLECTION_PARTIAL_OR_CATALOG_CHANGED": 147,
     "LOW_OBSERVATION_COUNT": 24,
-    "MISSING_OR_INCOMPLETE_FINANCE": 78,
+    "MISSING_OR_INCOMPLETE_FINANCE": 79,
     "MISSING_PROCUREMENT_COST": 26,
-    "NON_POSITIVE_REVENUE": 11,
+    "NON_POSITIVE_REVENUE": 9,
     "NO_CONFIRMED_STOCK_SCHEME": 12,
-    "NO_SALES": 9,
+    "NO_SALES": 7,
     "NO_STOCK_IN_SNAPSHOT_FLAGS": 19,
     "OLDER_NOTE_CONFLICTS_WITH_CURRENT_CHANNEL_FLAG": 7,
     "OWNER_FINANCIAL_RULES_NOT_APPROVED": 147,
@@ -71,8 +71,8 @@
     "PROCUREMENT_REFERENCE_DIFFERS_FROM_MASTER": 22,
     "PROTECTION_ACTIVE_STATE_NOT_CONFIRMED": 69,
     "RETURNS_REQUIRE_POSTING_AND_INVENTORY_RECONCILIATION": 6,
-    "SERVICE_COSTS_UNESTIMATED": 55,
-    "SERVICE_COSTS_UNESTIMATED_RETURN_OR_NO_SALE_HISTORY": 12,
+    "SERVICE_COSTS_UNESTIMATED": 56,
+    "SERVICE_COSTS_UNESTIMATED_RETURN_OR_NO_SALE_HISTORY": 10,
     "SOURCE_SECTION_FINANCE_INCOMPLETE": 147,
     "SUSPECT_ALL_ZERO_TARIFFS_UNVERIFIED": 5,
     "TEST_ITEM_NOT_COMMERCIAL": 1
@@ -96,13 +96,13 @@
   ],
   "finance_period": {
     "collection_complete": false,
-    "from": "2026-11-17",
-    "to": "2026-12-16",
+    "from": "2026-11-18",
+    "to": "2026-12-17",
     "window": {
       "timezone": "UTC",
       "complete_calendar_dates": 30,
-      "from": "2026-11-17",
-      "to": "2026-12-16",
+      "from": "2026-11-18",
+      "to": "2026-12-17",
       "includes_partial_current_day": false
     },
     "coverage": {
@@ -126,13 +126,6 @@
       }
     },
     "daily_coverage": [
-      {
-        "date": "2026-11-17",
-        "status": "ok",
-        "count": 28,
-        "pages": 1,
-        "errors": []
-      },
       {
         "date": "2026-11-18",
         "status": "ok",
@@ -335,16 +328,23 @@
         "count": 35,
         "pages": 1,
         "errors": []
+      },
+      {
+        "date": "2026-12-17",
+        "status": "ok",
+        "count": 34,
+        "pages": 1,
+        "errors": []
       }
     ],
     "source_status": "partial",
     "interpretation": "Observed accruals only; unavailable dates are not zero-sales dates."
   },
   "unassigned_marketplace_fees": {
-    "Размещение товаров на складах Ozon": -78.9,
     "Превышение индекса ошибок": -7827.72,
-    "Гибкий график выплат": -27235.69,
+    "Гибкий график выплат": -28788.13,
     "Дополнительная упаковка на складе Ozon": -135.0,
+    "Размещение товаров на складах Ozon": -78.9,
     "Ускоренный сбор отзывов": -610.0,
     "Обеспечение материалами для упаковки товара": -15.0,
     "Упаковка товара партнёрами": -30.0,
