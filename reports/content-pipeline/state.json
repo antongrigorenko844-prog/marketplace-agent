@@ -5,7 +5,10 @@
       "pending": 5
     },
     "market": {
-      "retry_pending": 17,
+      "blocked": 1,
+      "not_applicable": 14,
+      "pending": 1,
+      "retry_pending": 1,
       "verified": 155
     },
     "ozon": {
@@ -26,14 +29,12 @@
   },
   "inventory_counts": {
     "avito": 121,
-    "market": 0,
+    "market": 158,
     "ozon": 140,
     "tilda": 151,
     "wb": 145
   },
-  "inventory_errors": {
-    "market": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)"
-  },
+  "inventory_errors": {},
   "inventory_extra": {
     "avito_unmapped_active": [
       {
@@ -500,20 +501,20 @@
         "sku": "02E305045E",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.597608+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525663+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.597591+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "02E305045E",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.597598+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525657+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -525,7 +526,7 @@
         "sku": "02E305045E",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.597553+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525632+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -537,7 +538,7 @@
         "sku": "02E305045E",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.597616+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525670+00:00"
       },
       "wb": {
         "after_hash": "8145a701a870e8dc5250bf547965e3f73203948c6b5dc901bd42b5516cd777e8",
@@ -1012,20 +1013,20 @@
         "sku": "0AM325091E / 0AM325091F",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598125+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525987+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.598111+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "0AM325091E / 0AM325091F",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598115+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525981+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -1037,7 +1038,7 @@
         "sku": "0AM325091E / 0AM325091F",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598076+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525960+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -1049,7 +1050,7 @@
         "sku": "0AM325091E / 0AM325091F",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598134+00:00"
+        "updated_utc": "2026-12-18T02:46:01.525994+00:00"
       },
       "wb": {
         "after_hash": "67983ecf7b634821c982302341d651f26381dc596c84d8b1444aee6b9a0892a1",
@@ -1139,7 +1140,7 @@
         "sku": "0AM325120A",
         "status": "blocked",
         "target_hash": "bd16ba6880b052d07dec5cb87a6380490dc109ea5b90503d0f009e219c046083",
-        "updated_utc": "2026-12-17T20:00:29.598213+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526053+00:00"
       },
       "wb": {
         "after_hash": "bd16ba6880b052d07dec5cb87a6380490dc109ea5b90503d0f009e219c046083",
@@ -1609,7 +1610,7 @@
         "sku": "0AM325473",
         "status": "blocked",
         "target_hash": "01ef303def53e854dd92572b8a5e947c3ac88f241f3149bab507e1fb8a47286b",
-        "updated_utc": "2026-12-17T20:00:29.598612+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526400+00:00"
       },
       "market": {
         "after_hash": "01ef303def53e854dd92572b8a5e947c3ac88f241f3149bab507e1fb8a47286b",
@@ -1694,7 +1695,7 @@
         "sku": "0AM325587E",
         "status": "blocked",
         "target_hash": "8f3a52a6ee2829546d8dd0888a4bfd192b856dabda708e5906df5fa60cf04f89",
-        "updated_utc": "2026-12-17T20:00:29.598694+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526461+00:00"
       },
       "market": {
         "after_hash": "8f3a52a6ee2829546d8dd0888a4bfd192b856dabda708e5906df5fa60cf04f89",
@@ -1851,7 +1852,7 @@
         "sku": "0AM927769D",
         "status": "blocked",
         "target_hash": "a7c628bcd4995079c48f5c9ad8259afe2b7ec46ab9d8a04e2cd8ac74cb69df2b",
-        "updated_utc": "2026-12-17T20:00:29.598756+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526505+00:00"
       }
     },
     "0AM927769D-plata": {
@@ -1865,20 +1866,20 @@
         "sku": "0AM927769D-plata",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598861+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526579+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.598848+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "0AM927769D-plata",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598852+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526573+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -1890,7 +1891,7 @@
         "sku": "0AM927769D-plata",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598817+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526551+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -1902,7 +1903,7 @@
         "sku": "0AM927769D-plata",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.598870+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526585+00:00"
       },
       "wb": {
         "after_hash": "99a718f442bc7a3d54bf0fb4e2053fe1d2a626fc47f82fe5a4487b9eec8db4a1",
@@ -2374,7 +2375,7 @@
         "sku": "0BH325",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599321+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526951+00:00"
       },
       "market": {
         "after_hash": "a1f83725c2685b69f51d863748de0bdb0ed19ff2264c943308cb0605a1391179",
@@ -2407,7 +2408,7 @@
         "status": "not_applicable",
         "target_hash": "a1f83725c2685b69f51d863748de0bdb0ed19ff2264c943308cb0605a1391179",
         "uncreated": true,
-        "updated_utc": "2026-12-17T20:00:29.599288+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526923+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2432,7 +2433,7 @@
         "sku": "0BH325",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599300+00:00"
+        "updated_utc": "2026-12-18T02:46:01.526931+00:00"
       }
     },
     "0BH325183": {
@@ -2446,7 +2447,7 @@
         "sku": "0BH325183",
         "status": "blocked",
         "target_hash": "068bf090688752d01df3878ec08f3c85f7817380dc436aaef211bacd4d9bb615",
-        "updated_utc": "2026-12-17T20:00:29.599399+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527012+00:00"
       },
       "market": {
         "after_hash": "068bf090688752d01df3878ec08f3c85f7817380dc436aaef211bacd4d9bb615",
@@ -2531,7 +2532,7 @@
         "sku": "0BH325183 B",
         "status": "blocked",
         "target_hash": "9333c4fc43fc06739ff316dcb2fb7487fcc9af51536676dadd2440fa82b7e463",
-        "updated_utc": "2026-12-17T20:00:29.599492+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527071+00:00"
       },
       "market": {
         "after_hash": "9333c4fc43fc06739ff316dcb2fb7487fcc9af51536676dadd2440fa82b7e463",
@@ -2616,7 +2617,7 @@
         "sku": "0BH325183B",
         "status": "blocked",
         "target_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
-        "updated_utc": "2026-12-17T20:00:29.599560+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527129+00:00"
       },
       "market": {
         "after_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
@@ -2645,7 +2646,7 @@
         "sku": "0BH325183B",
         "status": "not_applicable",
         "target_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
-        "updated_utc": "2026-12-17T20:00:29.599522+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527092+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2657,7 +2658,7 @@
         "sku": "0BH325183B",
         "status": "blocked",
         "target_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
-        "updated_utc": "2026-12-17T20:00:29.599574+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527139+00:00"
       },
       "wb": {
         "after_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
@@ -2688,20 +2689,20 @@
         "sku": "0BH325183BB",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599627+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527172+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.599615+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "0BH325183BB",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599618+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527166+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -2713,7 +2714,7 @@
         "sku": "0BH325183BB",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599584+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527146+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2725,7 +2726,7 @@
         "sku": "0BH325183BB",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599635+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527178+00:00"
       },
       "wb": {
         "after_hash": "3c43e5c7025172ce7353b8e6e7c08dd1f63636814f7cc2590faa35ccc8ce9026",
@@ -2759,20 +2760,20 @@
         "sku": "0am3250066AE",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599683+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527213+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.599672+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "0am3250066AE",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599675+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527206+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -2784,7 +2785,7 @@
         "sku": "0am3250066AE",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599644+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527185+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2796,7 +2797,7 @@
         "sku": "0am3250066AE",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.599692+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527218+00:00"
       },
       "wb": {
         "after_hash": "3d94818b3b6b443dea51f5ff83c27ce73aa1454e97b4c8de246240e15dbe7dec",
@@ -2830,7 +2831,7 @@
         "sku": "0am325025",
         "status": "blocked",
         "target_hash": "4cb3bd243aac26baa434dd63c1212ab2ae02640757253501d41910c834a5504b",
-        "updated_utc": "2026-12-17T20:00:29.599753+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527270+00:00"
       },
       "market": {
         "after_hash": "4cb3bd243aac26baa434dd63c1212ab2ae02640757253501d41910c834a5504b",
@@ -2918,7 +2919,7 @@
         "sku": "0am325025D",
         "status": "blocked",
         "target_hash": "9d5707a65633123f4d9638b52d653bc37c4670f2af5142c99eb4a12e9e9bb260",
-        "updated_utc": "2026-12-17T20:00:29.599829+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527345+00:00"
       },
       "market": {
         "after_hash": "9d5707a65633123f4d9638b52d653bc37c4670f2af5142c99eb4a12e9e9bb260",
@@ -3093,7 +3094,7 @@
         "card_id": "4817587494",
         "channel": "market",
         "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
-        "last_checked_utc": "2026-12-17T15:24:44.538897+00:00",
+        "last_checked_utc": "2026-12-18T02:46:08.633725+00:00",
         "next_attempt_utc": "2026-12-17T20:10:29.600029+00:00",
         "polls": 0,
         "read_failures": 1,
@@ -3110,7 +3111,7 @@
         "channel": "ozon",
         "error": null,
         "evidence": "reports/content-pipeline/runs/45362393253-1/ozon/0",
-        "last_checked_utc": "2026-12-17T20:00:31.237927+00:00",
+        "last_checked_utc": "2026-12-18T02:46:03.092803+00:00",
         "next_attempt_utc": null,
         "observed_ozon_normalization": {
           "default_metadata_changed": true,
@@ -3147,7 +3148,7 @@
         "channel": "wb",
         "error": null,
         "evidence": "reports/content-pipeline/runs/45362393253-1/wb/0",
-        "last_checked_utc": "2026-12-17T20:00:34.799086+00:00",
+        "last_checked_utc": "2026-12-18T02:46:06.727048+00:00",
         "next_attempt_utc": null,
         "polls": 0,
         "protected_hash": "4216654aa7f39ffd02898862096bd227a29d318db6c32bb2160cbc67e55d8bc2",
@@ -3171,20 +3172,20 @@
         "sku": "0am325025HC",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600165+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527610+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.600154+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "0am325025HC",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600156+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527604+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -3196,7 +3197,7 @@
         "sku": "0am325025HC",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600124+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527583+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -3208,7 +3209,7 @@
         "sku": "0am325025HC",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600174+00:00"
+        "updated_utc": "2026-12-18T02:46:01.527615+00:00"
       },
       "wb": {
         "after_hash": "1869633ece538a6badbd8418976e155cdf97ef716f280d890cbca2763d9c7af2",
@@ -3677,7 +3678,7 @@
         "sku": "0am325025L",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600922+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528302+00:00"
       },
       "market": {
         "after_hash": "f70ea2dac3c02ae9df4fa89aaf4c1a8f82b3f5fb9a9d67a4e37280fce1807b9c",
@@ -3707,7 +3708,7 @@
         "sku": "0am325025L",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600883+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528271+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -3719,7 +3720,7 @@
         "sku": "0am325025L",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600931+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528317+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -3732,7 +3733,7 @@
         "sku": "0am325025L",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.600892+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528279+00:00"
       }
     },
     "0am325025P": {
@@ -3825,7 +3826,7 @@
         "sku": "0am325025Y",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601046+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528423+00:00"
       },
       "market": {
         "after_hash": "72568ae0aa6e787435ffecda5b2bd338d729c562904fad32b68369ed3672c2d8",
@@ -3855,7 +3856,7 @@
         "sku": "0am325025Y",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601017+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528389+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -3867,7 +3868,7 @@
         "sku": "0am325025Y",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601055+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528430+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -3880,7 +3881,7 @@
         "sku": "0am325025Y",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601028+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528395+00:00"
       }
     },
     "0am325025ae": {
@@ -3981,7 +3982,7 @@
         "sku": "0am325025e",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601178+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528536+00:00"
       },
       "market": {
         "after_hash": "e12867bed0ccfa1e39462d7961c8d0b5d39a76ae776859770a26821581463500",
@@ -4014,7 +4015,7 @@
         "sku": "0am325025e",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601149+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528509+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -4026,7 +4027,7 @@
         "sku": "0am325025e",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601186+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528542+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -4039,7 +4040,7 @@
         "sku": "0am325025e",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601159+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528517+00:00"
       }
     },
     "0am325025f": {
@@ -4391,7 +4392,7 @@
         "sku": "0am325025m",
         "status": "blocked",
         "target_hash": "d4c53bf5276202d789386aabb2e829a143436e51322df23e6bdb843e2099e0d3",
-        "updated_utc": "2026-12-17T20:00:29.601530+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528835+00:00"
       },
       "market": {
         "after_hash": "d4c53bf5276202d789386aabb2e829a143436e51322df23e6bdb843e2099e0d3",
@@ -4563,7 +4564,7 @@
         "sku": "0am325025p",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601648+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528936+00:00"
       },
       "market": {
         "after_hash": "d5a6acb9fa9a1e6b25db3274bcdd54e69cf476e1e26def50e866bd1b8a1e1f93",
@@ -4593,7 +4594,7 @@
         "sku": "0am325025p",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601621+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528909+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -4605,7 +4606,7 @@
         "sku": "0am325025p",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601655+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528941+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -4618,7 +4619,7 @@
         "sku": "0am325025p",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.601630+00:00"
+        "updated_utc": "2026-12-18T02:46:01.528915+00:00"
       }
     },
     "0am325025q": {
@@ -4801,7 +4802,7 @@
         "sku": "0am325025u",
         "status": "blocked",
         "target_hash": "36dab2e6195f47bee2a3127de8e3c06bab2c66c8b4ad132f925f20f3ca8977eb",
-        "updated_utc": "2026-12-17T20:00:29.601859+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529115+00:00"
       },
       "market": {
         "after_hash": "36dab2e6195f47bee2a3127de8e3c06bab2c66c8b4ad132f925f20f3ca8977eb",
@@ -4973,7 +4974,7 @@
         "sku": "0am325025z",
         "status": "blocked",
         "target_hash": "34db56eafd136439295f3b1c602e9ea4dfe96e32d2f170924df422c7e202354b",
-        "updated_utc": "2026-12-17T20:00:29.602050+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529255+00:00"
       },
       "market": {
         "after_hash": "34db56eafd136439295f3b1c602e9ea4dfe96e32d2f170924df422c7e202354b",
@@ -5058,20 +5059,20 @@
         "sku": "0am325025ze",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602120+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529299+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.602107+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "0am325025ze",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602111+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529293+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -5083,7 +5084,7 @@
         "sku": "0am325025ze",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602075+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529272+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -5095,7 +5096,7 @@
         "sku": "0am325025ze",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602130+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529312+00:00"
       },
       "wb": {
         "after_hash": "a2a0cf98e117bdf1c30b1a02e193d3025a5f8edad11607e9192f18d758a3c14a",
@@ -5303,7 +5304,7 @@
         "sku": "0am325066ac",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602319+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529473+00:00"
       },
       "market": {
         "after_hash": "6570b77bf8c1fb422f38ec34ba219e3b6d8b71f38b875d9bc3436ae2b56eb095",
@@ -5333,7 +5334,7 @@
         "sku": "0am325066ac",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602291+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529446+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -5345,7 +5346,7 @@
         "sku": "0am325066ac",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602327+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529479+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -5358,7 +5359,7 @@
         "sku": "0am325066ac",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602301+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529452+00:00"
       }
     },
     "0am325066ad": {
@@ -5372,7 +5373,7 @@
         "sku": "0am325066ad",
         "status": "blocked",
         "target_hash": "d613e43e1efc257769c39e8f70f106c59163fbee98dd25a8b04ce6a7c68dac2c",
-        "updated_utc": "2026-12-17T20:00:29.602384+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529526+00:00"
       },
       "market": {
         "after_hash": "d613e43e1efc257769c39e8f70f106c59163fbee98dd25a8b04ce6a7c68dac2c",
@@ -5629,7 +5630,7 @@
         "sku": "0am325091e-set",
         "status": "blocked",
         "target_hash": "b72c1be43d294fc14ba2cac65f15a3e36a9394048544700b59c5c486a1890853",
-        "updated_utc": "2026-12-17T20:00:29.602603+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529705+00:00"
       },
       "market": {
         "after_hash": "b72c1be43d294fc14ba2cac65f15a3e36a9394048544700b59c5c486a1890853",
@@ -5804,7 +5805,7 @@
         "sku": "0am325091f-set",
         "status": "blocked",
         "target_hash": "24398820dbdbce5d7c7ffd944fec3f668a242ae1eeb2fb381dcbf597ae8d07fd",
-        "updated_utc": "2026-12-17T20:00:29.602758+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529826+00:00"
       },
       "market": {
         "after_hash": "24398820dbdbce5d7c7ffd944fec3f668a242ae1eeb2fb381dcbf597ae8d07fd",
@@ -6063,7 +6064,7 @@
         "sku": "0ambset",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602970+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529987+00:00"
       },
       "market": {
         "after_hash": "95447b6f79b47bd8bdb346a8daf54f4d5c72e7176a13c0232be1bd35914e78f8",
@@ -6133,7 +6134,7 @@
         "sku": "0ambset",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602949+00:00"
+        "updated_utc": "2026-12-18T02:46:01.529969+00:00"
       }
     },
     "0b5": {
@@ -6147,7 +6148,7 @@
         "sku": "0b5",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603023+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530029+00:00"
       },
       "market": {
         "after_hash": "cada385c586f5cfcf22195e409d2da85f1455984eeda0488c6c6ba56c30f01f1",
@@ -6177,7 +6178,7 @@
         "sku": "0b5",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.602992+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530001+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -6189,7 +6190,7 @@
         "sku": "0b5",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603031+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530034+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -6202,7 +6203,7 @@
         "sku": "0b5",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603003+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530008+00:00"
       }
     },
     "0cw0am": {
@@ -6216,7 +6217,7 @@
         "sku": "0cw0am",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603077+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530073+00:00"
       },
       "market": {
         "after_hash": "27ff180f6313df0cc0cc01d1e34d8d849a72553724a3ca772aa7a5045c9c55d8",
@@ -6248,7 +6249,7 @@
         "sku": "0cw0am",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603040+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530041+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -6294,7 +6295,7 @@
         "sku": "0cw0am325025",
         "status": "blocked",
         "target_hash": "3f549b5f3c24dfcd3f714b9c2cba99bfaa5adec960e4143b09496b5c018d7679",
-        "updated_utc": "2026-12-17T20:00:29.603153+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530127+00:00"
       },
       "market": {
         "after_hash": "3f549b5f3c24dfcd3f714b9c2cba99bfaa5adec960e4143b09496b5c018d7679",
@@ -6919,7 +6920,7 @@
         "sku": "31705-1XF0C",
         "status": "blocked",
         "target_hash": "f307f48eaf7d792ec2701d348ea5b33d964e088244ede54ca6a8e7dd68f5cb7e",
-        "updated_utc": "2026-12-17T20:00:29.603629+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530539+00:00"
       },
       "market": {
         "after_hash": "f307f48eaf7d792ec2701d348ea5b33d964e088244ede54ca6a8e7dd68f5cb7e",
@@ -7007,20 +7008,20 @@
         "sku": "31705-1XF1A",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603694+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530590+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": "6644819936",
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "Ambiguous or mismatched live identity",
         "next_attempt_utc": "2026-12-17T20:10:29.603680+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "31705-1XF1A",
-        "status": "retry_pending",
+        "status": "blocked",
         "target_hash": "4bc59560ff9db128861b1a9fa81e03e544352653a1fc359ddae8311fa45b7d93",
-        "updated_utc": "2026-12-17T20:00:29.603684+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530584+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -7032,7 +7033,7 @@
         "sku": "31705-1XF1A",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603652+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530556+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -7044,7 +7045,7 @@
         "sku": "31705-1XF1A",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.603703+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530596+00:00"
       },
       "wb": {
         "after_hash": "3b2c6fcebd00d71b7c022132fab3253f2197ef2fdb5838ade3ae7c7494f423fd",
@@ -7078,7 +7079,7 @@
         "sku": "31705-X428B",
         "status": "blocked",
         "target_hash": "f67d8f09a680e4783ba8914e81e52a885baf08d45bb4e21a024bba6e3c8a80ee",
-        "updated_utc": "2026-12-17T20:00:29.603769+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530653+00:00"
       },
       "market": {
         "after_hash": "f67d8f09a680e4783ba8914e81e52a885baf08d45bb4e21a024bba6e3c8a80ee",
@@ -7425,7 +7426,7 @@
         "sku": "6t30-solenoids-gen2",
         "status": "blocked",
         "target_hash": "4892b25de1307fb0dc262edee0625d7bd0d993c686cbb63056f1d6fc7e44760d",
-        "updated_utc": "2026-12-17T20:00:29.604081+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530900+00:00"
       },
       "market": {
         "after_hash": "4892b25de1307fb0dc262edee0625d7bd0d993c686cbb63056f1d6fc7e44760d",
@@ -7502,7 +7503,7 @@
         "sku": "6t30-tcm-gen1",
         "status": "blocked",
         "target_hash": "a484fd9be8335cf3d37953a0537341ee0cc7402733fa35066e5fd4f7a0218e7d",
-        "updated_utc": "2026-12-17T20:00:29.604159+00:00"
+        "updated_utc": "2026-12-18T02:46:01.530961+00:00"
       },
       "market": {
         "after_hash": "a484fd9be8335cf3d37953a0537341ee0cc7402733fa35066e5fd4f7a0218e7d",
@@ -7593,7 +7594,7 @@
         "sku": "6t30-tcm-gen2",
         "status": "blocked",
         "target_hash": "da7b21c62fccf715cb50832ee3f3af95e7500af139a10a8e3c9876b66cff348d",
-        "updated_utc": "2026-12-17T20:00:29.604231+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531018+00:00"
       },
       "market": {
         "after_hash": "da7b21c62fccf715cb50832ee3f3af95e7500af139a10a8e3c9876b66cff348d",
@@ -8012,7 +8013,7 @@
         "sku": "Dq500",
         "status": "not_applicable",
         "target_hash": "9d934a27ab74e3c8b5d15206fb911fe019144d25a4f91550002483c143c5691d",
-        "updated_utc": "2026-12-17T20:00:29.604486+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531221+00:00"
       }
     },
     "EA888": {
@@ -8026,7 +8027,7 @@
         "sku": "EA888",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.604570+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531296+00:00"
       },
       "market": {
         "after_hash": "9b4c510c8b018455a0a118efb49f3f899af6343a382de90b18f63134799dc909",
@@ -8093,7 +8094,7 @@
         "sku": "EA888",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.604553+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531275+00:00"
       }
     },
     "EA888gen3": {
@@ -8107,7 +8108,7 @@
         "sku": "EA888gen3",
         "status": "blocked",
         "target_hash": "e71760463f4f37878e2eb2666f7ee00a5550023cf864c7dd96d784255e81265d",
-        "updated_utc": "2026-12-17T20:00:29.604647+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531372+00:00"
       },
       "market": {
         "after_hash": "e71760463f4f37878e2eb2666f7ee00a5550023cf864c7dd96d784255e81265d",
@@ -8174,7 +8175,7 @@
         "sku": "EA888gen3",
         "status": "not_applicable",
         "target_hash": "e71760463f4f37878e2eb2666f7ee00a5550023cf864c7dd96d784255e81265d",
-        "updated_utc": "2026-12-17T20:00:29.604622+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531346+00:00"
       }
     },
     "EA888gen3-filter-kit": {
@@ -8188,7 +8189,7 @@
         "sku": "EA888gen3-filter-kit",
         "status": "blocked",
         "target_hash": "cec91aaa648d71d7c771fe7c8d1bcc4b7689936edfcf8351dec5f2319b9da526",
-        "updated_utc": "2026-12-17T20:00:29.604740+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531432+00:00"
       },
       "market": {
         "after_hash": "cec91aaa648d71d7c771fe7c8d1bcc4b7689936edfcf8351dec5f2319b9da526",
@@ -8279,7 +8280,7 @@
         "sku": "Ea888gen3",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.604806+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531484+00:00"
       },
       "market": {
         "after_hash": "20120af1a7cd4f423a507d9bb44ac8616cfd26f28c419df79886ad82450ed256",
@@ -8346,7 +8347,7 @@
         "sku": "Ea888gen3",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.604787+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531463+00:00"
       }
     },
     "WHT001922": {
@@ -8885,20 +8886,20 @@
         "sku": "dq250-02e-bez-platy",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605309+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531865+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": "254656833510580224",
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No reviewed target description",
         "next_attempt_utc": "2026-12-17T20:10:29.605297+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "dq250-02e-bez-platy",
-        "status": "retry_pending",
+        "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605301+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531860+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -8910,7 +8911,7 @@
         "sku": "dq250-02e-bez-platy",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605275+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531843+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -8922,7 +8923,7 @@
         "sku": "dq250-02e-bez-platy",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605319+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531872+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -8935,7 +8936,7 @@
         "sku": "dq250-02e-bez-platy",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605286+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531851+00:00"
       }
     },
     "dq500-korpus-gladkiy": {
@@ -8949,20 +8950,20 @@
         "sku": "dq500-korpus-gladkiy",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605374+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531906+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:20:29.605361+00:00",
         "polls": 0,
         "read_failures": 2,
         "sku": "dq500-korpus-gladkiy",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605364+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531899+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -8974,7 +8975,7 @@
         "sku": "dq500-korpus-gladkiy",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605328+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531877+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -8986,7 +8987,7 @@
         "sku": "dq500-korpus-gladkiy",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605382+00:00"
+        "updated_utc": "2026-12-18T02:46:01.531911+00:00"
       },
       "wb": {
         "after_hash": "f0de4be012bbb9daf5d65a46ed9d4f013605ee080a47c7b45627cbc7124946b1",
@@ -9456,7 +9457,7 @@
         "sku": "jf011e",
         "status": "blocked",
         "target_hash": "ec6c037b4c82c71f35fc5056163298689c6e58c17e48cde89341a14968a85ba0",
-        "updated_utc": "2026-12-17T20:00:29.605793+00:00"
+        "updated_utc": "2026-12-18T02:46:01.532257+00:00"
       },
       "market": {
         "after_hash": "ec6c037b4c82c71f35fc5056163298689c6e58c17e48cde89341a14968a85ba0",
@@ -9547,7 +9548,7 @@
         "sku": "jf015",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605841+00:00"
+        "updated_utc": "2026-12-18T02:46:01.532299+00:00"
       },
       "market": {
         "after_hash": "56ef806358451cc3cdaa7761ec28b6915c41aaba1a15ef0c7cd21d507c5e1ca5",
@@ -9580,7 +9581,7 @@
         "sku": "jf015",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605814+00:00"
+        "updated_utc": "2026-12-18T02:46:01.532272+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -9592,7 +9593,7 @@
         "sku": "jf015",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605850+00:00"
+        "updated_utc": "2026-12-18T02:46:01.532324+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -9605,7 +9606,7 @@
         "sku": "jf015",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.605822+00:00"
+        "updated_utc": "2026-12-18T02:46:01.532279+00:00"
       }
     },
     "klipsa-datchika-peredach-dq200": {
@@ -9880,7 +9881,7 @@
         "sku": "korpus-filtra-0bh325159",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606173+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533141+00:00"
       },
       "market": {
         "after_hash": "00703daacd93071533c3c6f5e860a5580f720504c824d2225ba3b6f7088653df",
@@ -10145,20 +10146,20 @@
         "sku": "leoparts-avito-6t30-super-20261205-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606374+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533328+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:10:29.606360+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "leoparts-avito-6t30-super-20261205-01",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606364+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533321+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -10170,7 +10171,7 @@
         "sku": "leoparts-avito-6t30-super-20261205-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606337+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533291+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10182,7 +10183,7 @@
         "sku": "leoparts-avito-6t30-super-20261205-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606383+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533334+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -10195,7 +10196,7 @@
         "sku": "leoparts-avito-6t30-super-20261205-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606348+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533297+00:00"
       }
     },
     "leoparts-avito-dq200-cover-20261126-01": {
@@ -10209,20 +10210,20 @@
         "sku": "leoparts-avito-dq200-cover-20261126-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606423+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533361+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:10:29.606411+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "leoparts-avito-dq200-cover-20261126-01",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606414+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533355+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -10234,7 +10235,7 @@
         "sku": "leoparts-avito-dq200-cover-20261126-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606391+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533340+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10246,7 +10247,7 @@
         "sku": "leoparts-avito-dq200-cover-20261126-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606431+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533367+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -10259,7 +10260,7 @@
         "sku": "leoparts-avito-dq200-cover-20261126-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606400+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533346+00:00"
       }
     },
     "leoparts-avito-dq200-no-exchange-34900-20261203-01": {
@@ -10273,20 +10274,20 @@
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606470+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533394+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:10:29.606459+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606461+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533388+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -10298,7 +10299,7 @@
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606440+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533373+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10310,7 +10311,7 @@
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606479+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533400+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -10323,7 +10324,7 @@
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606448+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533380+00:00"
       }
     },
     "leoparts-avito-electronic-boards-20261127-01": {
@@ -10337,20 +10338,20 @@
         "sku": "leoparts-avito-electronic-boards-20261127-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606517+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533428+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:10:29.606506+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "leoparts-avito-electronic-boards-20261127-01",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606509+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533421+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -10362,7 +10363,7 @@
         "sku": "leoparts-avito-electronic-boards-20261127-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606488+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533407+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10374,7 +10375,7 @@
         "sku": "leoparts-avito-electronic-boards-20261127-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606525+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533433+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -10387,7 +10388,7 @@
         "sku": "leoparts-avito-electronic-boards-20261127-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606496+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533413+00:00"
       }
     },
     "leoparts-avito-mechatronics-dq200-all-boards-20261130-01": {
@@ -10401,20 +10402,20 @@
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606563+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533460+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:10:29.606552+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606555+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533454+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -10426,7 +10427,7 @@
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606533+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533440+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10438,7 +10439,7 @@
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606571+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533466+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -10451,7 +10452,7 @@
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606542+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533447+00:00"
       }
     },
     "nakladki-pedali": {
@@ -10465,7 +10466,7 @@
         "sku": "nakladki-pedali",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606610+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533498+00:00"
       },
       "market": {
         "after_hash": "03082abe03fbc58f93cce45931dc364f0958feca7e534adb44149deee5e36e9f",
@@ -10497,7 +10498,7 @@
         "sku": "nakladki-pedali",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606580+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533472+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10522,7 +10523,7 @@
         "sku": "nakladki-pedali",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.606589+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533478+00:00"
       }
     },
     "osnovanie-platy-dq200": {
@@ -11003,7 +11004,7 @@
         "status": "not_applicable",
         "target_hash": "b24a4e428b2fecc145a4a9bdb7f427f938fd202de0b86fa4b1fb35d573ab7af9",
         "uncreated": true,
-        "updated_utc": "2026-12-17T20:00:29.607007+00:00"
+        "updated_utc": "2026-12-18T02:46:01.533796+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -11426,7 +11427,7 @@
         "status": "not_applicable",
         "target_hash": "63fb2eeee42d1d67b9a03e2d03dbcc673000b9999f75ad7a4194bd10c4a06819",
         "uncreated": true,
-        "updated_utc": "2026-12-17T20:00:29.607373+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534111+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -11625,7 +11626,7 @@
         "sku": "plita-filtr-v2",
         "status": "not_applicable",
         "target_hash": "a70bf547e384139f0ede39132e10b87d498a10f0b71915ddcb95533b5a9a8d43",
-        "updated_utc": "2026-12-17T20:00:29.607547+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534253+00:00"
       }
     },
     "plita-pylniki-salniki": {
@@ -11882,7 +11883,7 @@
         "sku": "plita-pylniki-salniki-orig-v2",
         "status": "not_applicable",
         "target_hash": "39fa518d7728b7500a36f20a2d8e0710bf93136b7aad131afb3f87f154853280",
-        "updated_utc": "2026-12-17T20:00:29.607817+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534459+00:00"
       }
     },
     "podshipnik-vilki-6": {
@@ -11965,7 +11966,7 @@
         "sku": "podshipnik-vilki-6",
         "status": "not_applicable",
         "target_hash": "cf3a4857615559c36df7ea3c8ee1a69d65c93eb80f5418d1d8570f2c23970b78",
-        "updated_utc": "2026-12-17T20:00:29.607886+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534511+00:00"
       }
     },
     "porshni-usil-pylniki-kryshki": {
@@ -12135,7 +12136,7 @@
         "sku": "porshni-usil-pylniki-kryshki-v2",
         "status": "not_applicable",
         "target_hash": "c056ed1b80aa7be460d3c684e7f3b043bdbe29616b182875ab1bd02b4ef5a7f7",
-        "updated_utc": "2026-12-17T20:00:29.608053+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534628+00:00"
       }
     },
     "prokladka-kryshki-dq200": {
@@ -12590,7 +12591,7 @@
         "sku": "pylniki-shtokov-orig-v2",
         "status": "blocked",
         "target_hash": "37dfd0f248d55c47ab4876d6d52c3e4f32801d6552311fee922e781f7aa4b55c",
-        "updated_utc": "2026-12-17T20:00:29.608497+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534968+00:00"
       },
       "market": {
         "after_hash": "37dfd0f248d55c47ab4876d6d52c3e4f32801d6552311fee922e781f7aa4b55c",
@@ -12660,7 +12661,7 @@
         "sku": "pylniki-shtokov-orig-v2",
         "status": "not_applicable",
         "target_hash": "37dfd0f248d55c47ab4876d6d52c3e4f32801d6552311fee922e781f7aa4b55c",
-        "updated_utc": "2026-12-17T20:00:29.608473+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534948+00:00"
       }
     },
     "remkomplekt-shtokov-orig": {
@@ -12706,7 +12707,7 @@
         "status": "not_applicable",
         "target_hash": "3d6f94a400d61f74610985de9fa7cefe9d0e71df0ec51b1864b9ccc826a5d409",
         "uncreated": true,
-        "updated_utc": "2026-12-17T20:00:29.608522+00:00"
+        "updated_utc": "2026-12-18T02:46:01.534985+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -12752,7 +12753,7 @@
         "sku": "remkomplekt-shtokov-orig-v2",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.608622+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535058+00:00"
       },
       "market": {
         "after_hash": "ef06722a2161ba3f0423c14ec9eba8896b5da04ab5263b65303e1b5b51235ffc",
@@ -12785,7 +12786,7 @@
         "status": "not_applicable",
         "target_hash": "ef06722a2161ba3f0423c14ec9eba8896b5da04ab5263b65303e1b5b51235ffc",
         "uncreated": true,
-        "updated_utc": "2026-12-17T20:00:29.608590+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535033+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -12810,7 +12811,7 @@
         "sku": "remkomplekt-shtokov-orig-v2",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-17T20:00:29.608602+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535041+00:00"
       }
     },
     "salnik-shtoka-orig": {
@@ -12983,7 +12984,7 @@
         "sku": "salnik-shtoka-orig-v2",
         "status": "not_applicable",
         "target_hash": "6d0da630d7035893c37a15c39799d2c1fd9b545b64338719c0716a78358e8406",
-        "updated_utc": "2026-12-17T20:00:29.608745+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535137+00:00"
       }
     },
     "salnik-tolkatelya-alum": {
@@ -14010,7 +14011,7 @@
         "status": "not_applicable",
         "target_hash": "8d5478f29137db867ca45522a57db6f13d86d96123b698b8f94349666e11ae21",
         "uncreated": true,
-        "updated_utc": "2026-12-17T20:00:29.609571+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535770+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -14038,7 +14039,7 @@
         "sku": "solenoid-02e-0b5-bolshoy",
         "status": "blocked",
         "target_hash": "8d5478f29137db867ca45522a57db6f13d86d96123b698b8f94349666e11ae21",
-        "updated_utc": "2026-12-17T20:00:29.609594+00:00",
+        "updated_utc": "2026-12-18T02:46:01.535786+00:00",
         "verification_basis": "already_matching_live_text_no_write"
       }
     },
@@ -14053,20 +14054,20 @@
         "sku": "solenoidy-dq200-8sht",
         "status": "blocked",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-17T20:00:29.609695+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535866+00:00"
       },
       "market": {
         "attempts": 0,
         "card_id": null,
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
+        "error": "No exact active SKU in seller census",
         "next_attempt_utc": "2026-12-17T20:10:29.609676+00:00",
         "polls": 0,
         "read_failures": 1,
         "sku": "solenoidy-dq200-8sht",
-        "status": "retry_pending",
+        "status": "not_applicable",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-17T20:00:29.609680+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535855+00:00"
       },
       "ozon": {
         "attempts": 0,
@@ -14078,7 +14079,7 @@
         "sku": "solenoidy-dq200-8sht",
         "status": "not_applicable",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-17T20:00:29.609646+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535828+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -14090,7 +14091,7 @@
         "sku": "solenoidy-dq200-8sht",
         "status": "blocked",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-17T20:00:29.609711+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535876+00:00"
       },
       "wb": {
         "attempts": 0,
@@ -14103,7 +14104,7 @@
         "sku": "solenoidy-dq200-8sht",
         "status": "blocked",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-17T20:00:29.609664+00:00"
+        "updated_utc": "2026-12-18T02:46:01.535842+00:00"
       }
     },
     "stalnaya-vstavka-plity": {
@@ -14538,7 +14539,7 @@
         "sku": "vint-kollektora-ea888",
         "status": "blocked",
         "target_hash": "f2a2b7e3b1eac8a6cf0752b0112c240906b95b8c37799c344c033c4d9ed61877",
-        "updated_utc": "2026-12-17T20:00:29.610163+00:00"
+        "updated_utc": "2026-12-18T02:46:01.536204+00:00"
       },
       "market": {
         "after_hash": "f2a2b7e3b1eac8a6cf0752b0112c240906b95b8c37799c344c033c4d9ed61877",
@@ -14605,7 +14606,7 @@
         "sku": "vint-kollektora-ea888",
         "status": "not_applicable",
         "target_hash": "f2a2b7e3b1eac8a6cf0752b0112c240906b95b8c37799c344c033c4d9ed61877",
-        "updated_utc": "2026-12-17T20:00:29.610135+00:00"
+        "updated_utc": "2026-12-18T02:46:01.536180+00:00"
       }
     },
     "vtulki-shtokov-2sht": {
@@ -14619,7 +14620,7 @@
         "sku": "vtulki-shtokov-2sht",
         "status": "blocked",
         "target_hash": "001e8926cd180741093e924195a93518263a013d388d9e4dcc88e3c114f670e0",
-        "updated_utc": "2026-12-17T20:00:29.610248+00:00"
+        "updated_utc": "2026-12-18T02:46:01.536264+00:00"
       },
       "market": {
         "after_hash": "001e8926cd180741093e924195a93518263a013d388d9e4dcc88e3c114f670e0",
@@ -14694,7 +14695,7 @@
       }
     }
   },
-  "run_id": "50144563287-1",
-  "updated_utc": "2026-12-17T20:00:41.647835+00:00",
+  "run_id": "50211821618-1",
+  "updated_utc": "2026-12-18T02:46:08.634465+00:00",
   "version": 1
 }
