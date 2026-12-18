@@ -5,10 +5,9 @@
       "pending": 5
     },
     "market": {
-      "blocked": 1,
+      "blocked": 2,
       "not_applicable": 14,
       "pending": 1,
-      "retry_pending": 1,
       "verified": 155
     },
     "ozon": {
@@ -3093,15 +3092,15 @@
         "before_hash": "52594355fb1a9c396030b2313cbdff42e2972149d03defbc3e19e2e9422fcb90",
         "card_id": "4817587494",
         "channel": "market",
-        "error": "YandexMarketError: POST /v2/businesses/194752944/offer-mappings: не удалось выполнить запрос (HTTP 500)",
-        "last_checked_utc": "2026-12-18T02:46:08.633725+00:00",
+        "error": "Protected-field drift: 0am325025Y",
+        "last_checked_utc": "2026-12-18T02:46:15.190132+00:00",
         "next_attempt_utc": "2026-12-17T20:10:29.600029+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 0,
         "sku": "0am325025H",
-        "status": "retry_pending",
+        "status": "blocked",
         "target_hash": "793e5eb567e1d0334f992358e491385d53129bc6872d739700bdfe25b60152ad",
-        "updated_utc": "2026-12-17T20:00:29.600033+00:00"
+        "updated_utc": "2026-12-18T02:46:15.190206+00:00"
       },
       "ozon": {
         "after_hash": "793e5eb567e1d0334f992358e491385d53129bc6872d739700bdfe25b60152ad",
@@ -14696,6 +14695,6 @@
     }
   },
   "run_id": "50211821618-1",
-  "updated_utc": "2026-12-18T02:46:11.405551+00:00",
+  "updated_utc": "2026-12-18T02:46:15.190210+00:00",
   "version": 1
 }
