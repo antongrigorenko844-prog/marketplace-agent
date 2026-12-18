@@ -47,3 +47,5 @@ jobs:
           name: leoparts-direct-eight-negatives-${{ github.run_id }}
           path: data/direct_20261218_owner_eight_negatives_result.json
           if-no-files-found: warn
+
+# Retry after stale 4000 RUB guard stopped before API write; now verify current 2000 RUB only.
