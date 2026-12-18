@@ -19,9 +19,9 @@
     5828476541
   ],
   "started_utc": "2026-12-18T08:15:47.847543+00:00",
-  "status": "write_intent",
+  "status": "applied_verified",
   "attempted_write": true,
-  "api_acknowledged": false,
+  "api_acknowledged": true,
   "phrases_added": 32,
   "already_present": 0,
   "baseline_sha256": "6c304263d62b6831bcfa44ebfbdb3157dd47f5d01e9fca921a8bb6abb3ae4a85",
@@ -39,5 +39,60 @@
     "5828501772": 0,
     "5828501773": 0
   },
-  "updated_utc": "2026-12-18T08:15:55.156691+00:00"
+  "updated_utc": "2026-12-18T08:16:05.422132+00:00",
+  "api_warnings": {},
+  "readback": {
+    "all_verified": true,
+    "other_collections_unchanged": {
+      "campaign": true,
+      "ads": true,
+      "keywords": true
+    },
+    "group_checks": {
+      "5826171512": {
+        "verified": true,
+        "before_count": 37,
+        "after_count": 45,
+        "other_fields_unchanged": true,
+        "required_present": true
+      },
+      "5826183946": {
+        "verified": true,
+        "before_count": 30,
+        "after_count": 38,
+        "other_fields_unchanged": true,
+        "required_present": true
+      },
+      "5826320196": {
+        "verified": true,
+        "before_count": 22,
+        "after_count": 30,
+        "other_fields_unchanged": true,
+        "required_present": true
+      },
+      "5828476541": {
+        "verified": true,
+        "before_count": 36,
+        "after_count": 44,
+        "other_fields_unchanged": true,
+        "required_present": true
+      },
+      "5828501772": {
+        "verified": true,
+        "before_count": 0,
+        "after_count": 0,
+        "other_fields_unchanged": true,
+        "required_present": true
+      },
+      "5828501773": {
+        "verified": true,
+        "before_count": 0,
+        "after_count": 0,
+        "other_fields_unchanged": true,
+        "required_present": true
+      }
+    }
+  },
+  "all_verified": true,
+  "finished_utc": "2026-12-18T08:16:05.422116+00:00"
 }
