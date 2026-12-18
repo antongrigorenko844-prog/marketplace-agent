@@ -24,7 +24,7 @@ jobs:
           import sys
           sys.path.insert(0,'.github/scripts')
           import direct_eight_irrelevant_negatives_20261218 as c
-          assert c.CID == 816316525
+          assert c.CID == 716316525
           assert len(c.NEGATIVES) == 8 and len(c.GROUPS) == 4
           assert set(c.GROUPS)=={5826171512,5826183946,5826320196,5828476541}
           assert all(len(c.prev.tokens(x)) >= 2 for x in c.NEGATIVES)
