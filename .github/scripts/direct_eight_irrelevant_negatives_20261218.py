@@ -64,7 +64,16 @@ def journal(j):
             ensure_ascii=False)[:1100],flush=True)
 
 def snapshot():
-    s=prev.read_scope()
+    # The old snapshot locks the pre-Dec-15 4000 RUB weekly budget.
+    # Use the same live read fields without that stale fixed-budget test;
+    # preserve the entire current campaign object in the before/after check.
+    s=prev.read_lite()
+    prev.verify_scope(s)
+    strategy=s['campaign']['UnifiedCampaign']['BiddingStrategy']
+    need(strategy['Search']['BiddingStrategyType']=='HIGHEST_POSITION' and
+         strategy['Network']['BiddingStrategyType']=='SERVING_OFF' and
+         strategy['Search']['HighestPosition']['WeeklySpendLimit']==2000000000,
+         'Unexpected search strategy or current 2000 RUB budget')
     need(s["campaign"]["Id"]==CID and
          s["campaign"]["Name"]=="Leoparts | DQ200 | Товарная ЕПК | Поиск | Тест"
          and s["campaign"]["State"]=="ON" and
