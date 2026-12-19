@@ -1,0 +1,134 @@
+name: LEOPARTS Direct 30-day negative audit read only
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/direct-mass-30d-control-20261219.yml']
+permissions:
+  contents: write
+concurrency:
+  group: direct-mass-30d-control-20261219
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Read only Direct and Metrika aggregates
+        env:
+          YANDEX_DIRECT_TOKEN: ${{ secrets.YANDEX_DIRECT_TOKEN }}
+          YANDEX_DIRECT_LOGIN: ${{ secrets.YANDEX_DIRECT_LOGIN }}
+          YANDEX_METRIKA_TOKEN: ${{ secrets.YANDEX_METRIKA_TOKEN }}
+        run: |
+          python -u - <<'PY'
+          import sys,json,re,os
+          from pathlib import Path
+          from datetime import date,datetime,timedelta,timezone
+          from zoneinfo import ZoneInfo
+          from collections import Counter,defaultdict
+          from decimal import Decimal
+          sys.path.insert(0,'.github/scripts')
+          import direct_performance_deep_20261125 as deep
+          import direct_preflight_20261120 as api
+          import direct_metrika_read_20261120 as mt
+          import direct_traffic_quality_20261126 as tq
+          today=datetime.now(ZoneInfo('Europe/Moscow')).date()
+          start=date(2026,11,16)
+          end=today-timedelta(days=1)
+          windows={'before':(start,date(2026,11,18)),'transition':(date(2026,11,19),date(2026,11,19)),'after_full':(date(2026,11,20),end),'last7':(today-timedelta(days=7),end),'last14':(today-timedelta(days=14),end),'intraday':(today,today),'after_before_budget':(date(2026,11,20),date(2026,12,13)),'budget_transition':(date(2026,12,14),date(2026,12,14)),'after_budget':(date(2026,12,15),end)}
+          out=Path('data/direct_mass_30d_control_20261219.json')
+          d={'started_utc':deep.stamp(),'today_moscow':str(today),'campaign_id':deep.CID,'read_only':True,'windows':{k:[str(v) for v in vs] for k,vs in windows.items()},'sections':{},'errors':{}}
+          def save():
+              out.write_text(json.dumps(d,ensure_ascii=False,indent=2,default=str)+'\n',encoding='utf-8')
+          def go(k,f):
+              try:d['sections'][k]=f()
+              except Exception as e:d['errors'][k]=api.scrub(e)
+              save()
+          def select(rows,lo,hi):return [x for x in rows if str(lo)<=x.get('Date','')<=str(hi)]
+          def agg(rows):return deep.aggregate(rows,deep.METRICS)
+          def config():
+              c=api.campaign();g=api.groups();ks=api.keywords()
+              orig=json.loads(Path('data/direct_mass_negatives_apply_20261120.json').read_text())
+              actual=(c.get('NegativeKeywords') or {}).get('Items',[])
+              groups=[{'id':x['Id'],'name':x['Name'],'negatives':(x.get('NegativeKeywords') or {}).get('Items',[])} for x in g]
+              return {'campaign':c,'group_negatives':groups,'original_91_present':len(set(orig['approved_additions'])&set(actual)),'original_91_missing':sorted(set(orig['approved_additions'])-set(actual)),'removed_original_now_present':sorted(set(orig['approved_removals'])&set(actual)),'excluded_candidate_present':'мехатроника поступление' in actual,'keyword_count':len(ks)}
+          go('config',config)
+          def daily():
+              rows=deep.report(start,today,'CAMPAIGN_PERFORMANCE_REPORT',['Date','CampaignId',*deep.METRICS],'mass-control')
+              return {'daily':deep.group(rows,['Date']),'periods':{k:agg(select(rows,*vs)) for k,vs in windows.items()}}
+          go('daily',daily)
+          def by_group():
+              rows=deep.report(start,today,'ADGROUP_PERFORMANCE_REPORT',['Date','CampaignId','AdGroupId',*deep.METRICS],'mass-group')
+              return {k:deep.group(select(rows,*vs),['AdGroupId']) for k,vs in windows.items()}
+          go('groups',by_group)
+          def metrics():
+              goals=[682257540,675487735,685988392,675506966,675507028,686020680,675272284]
+              names=['ym:s:visits','ym:s:ecommercePurchases','ym:s:ecommerceRUBConvertedRevenue']+['ym:s:goal'+str(x)+'visits' for x in goals]
+              base={'ids':str(deep.COUNTER),'metrics':','.join(names),'accuracy':'full','limit':'100','lang':'ru','filters':'ym:s:lastDirectClickOrder==716316525'}
+              result={'metric_names':names,'periods':{},'errors':{}}
+              try:
+                  gs=mt.call('/management/v1/counter/113839860/goals').get('goals',[])
+                  result['goals']=[{k:g.get(k) for k in ('id','name','status','type')} for g in gs if g.get('id') in goals]
+              except Exception as e:result['errors']['goals']=api.scrub(e)
+              for k,(lo,hi) in windows.items():
+                  try:
+                      a=mt.call('/stat/v1/data',base|{'date1':str(lo),'date2':str(hi),'dimensions':'ym:s:lastDirectClickOrder'})
+                      result['periods'][k]=mt.sanitize_stats(a)
+                  except Exception as e:result['errors'][k]=api.scrub(e)
+              return result
+          go('metrika',metrics)
+          def queries():
+              rows=[];chunks=[];errs={}
+              lo=start
+              while lo<=today:
+                  hi=min(lo+timedelta(days=6),today)
+                  try:
+                      z=deep.report(lo,hi,'SEARCH_QUERY_PERFORMANCE_REPORT',['Date','CampaignId','AdGroupId','Query','CriterionType',*deep.METRICS],'mass-query-'+str(lo))
+                      rows.extend(x for x in z if (deep.num(x.get('Clicks')) or 0)>0 or (deep.num(x.get('Cost')) or 0)>0)
+                      chunks.append({'from':str(lo),'to':str(hi),'metrics':agg(z)})
+                  except Exception as e:errs[str(lo)]=api.scrub(e)
+                  lo=hi+timedelta(days=1)
+              prior=tq.previous_map()
+              orig=json.loads(Path('data/direct_mass_negatives_apply_20261120.json').read_text())
+              # Categorize conservatively, leave novel phrases for review. No raw visitor identifiers.
+              def norm(q):return tq.norm(q)
+              def clean(q):return not re.search(r'@|\d{7,}|(?:[a-z0-9]{17})',q,re.I)
+              # strengthen triage only for clear explicit buy or unrelated terms; no blanket repair negatives
+              def classify(q):
+                  s=norm(q)
+                  if re.search(r'зарплат|ваканси|реферат|курсовая|дипломная|торрент|стиральн|телевизор|ноутбук|шиномонтаж|пылесос|холодильник|смартфон|мехатронная станция',s):return 'non_target'
+                  if re.search(r'dq\s*200|dsg\s*7|дсг\s*7|0am|0cw|дк[у]?\s*200',s):
+                      if re.search(r'купить|заказать|в наличии|цена|стоимост',s) and re.search(r'мехатрон|гидроплит|гидроаккум|гидроблок|плат|соленоид|шток|ремкомплект|0am927|0am325',s) and not re.search(r'стоимость ремонта|цена ремонта|где ремонт|ремонт.{0,30}цена',s):return 'commercial_explicit'
+                      if re.search(r'ремонт|ошибк|p17bf|p189c|p0841|трещин|совместим|подходит|давлен|замен',s):return 'diagnostic_or_repair'
+                  return tq.classify(q,prior)[0]
+              def summarize(rr):
+                  cats=defaultdict(list)
+                  for x in rr:cats[classify(x['Query'])].append(x)
+                  top=deep.group(rr,['Query'])
+                  top=sorted(top,key=lambda x:Decimal(x['Cost'] or '0'),reverse=True)
+                  return {'total':agg(rr),'by_intent':{k:agg(v) for k,v in cats.items()},'top':[dict(x,intent=classify(x['Query'])) for x in top if clean(x['Query'])][:16]}
+              protected={}
+              for q in orig['protected_queries']:
+                  hits=[x for x in rows if norm(x['Query'])==norm(q)]
+                  if hits:protected[q]=agg(hits)
+              def overlap(neg,q):
+                  a=Counter(re.findall(r'[a-zа-я0-9]+',norm(neg)));b=Counter(re.findall(r'[a-zа-я0-9]+',norm(q)))
+                  return bool(a) and ('"' not in neg or sum(a.values())==sum(b.values())) and all(b[k]>=v for k,v in a.items())
+              conflicts=[]
+              for neg in orig['approved_additions']:
+                  for q in orig['protected_queries']:
+                      if overlap(neg,q):conflicts.append({'negative':neg,'protected_query':q})
+              return {'chunks':chunks,'errors':errs,'periods':{k:summarize(select(rows,*vs)) for k,vs in windows.items()},'protected_observed_paid':protected,'literal_protected_conflicts':conflicts,'classification_note':'Conservative heuristic triage of visible paid rows only. Not verified leads or full morphology.'}
+          go('queries',queries)
+          d['finished_utc']=deep.stamp();save()
+          print('AUDIT STATUS',json.dumps({'sections':list(d['sections']),'errors':d['errors'],'finished':d['finished_utc']},ensure_ascii=False),flush=True)
+          PY
+      - name: Save audit evidence only
+        if: always()
+        run: |
+          if test -s data/direct_mass_30d_control_20261219.json; then
+            bash .github/scripts/save_data.sh data/direct_mass_30d_control_20261219.json
+          fi
