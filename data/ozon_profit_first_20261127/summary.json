@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
   "mode": "READ_ONLY",
-  "generated_at": "2026-12-21T17:58:04.959986+00:00",
+  "generated_at": "2026-12-22T02:11:18.612231+00:00",
   "source_mode": "LIVE_READ_ONLY",
-  "snapshot_at": "2026-12-21T17:57:37.656593+00:00",
+  "snapshot_at": "2026-12-22T02:10:57.399408+00:00",
   "count": 147,
   "groups": {
     "A": 0,
     "B": 1,
-    "C": 111,
+    "C": 109,
     "D": 1,
     "E": 0,
-    "F": 10,
+    "F": 12,
     "G": 24
   },
   "labels": {
@@ -41,7 +41,7 @@
     "same_price_new_action_skus": 1,
     "active_same_price_new_action_skus": 1,
     "future_same_price_new_action_skus": 0,
-    "closest_discount_positive_partial": 113,
+    "closest_discount_positive_partial": 111,
     "max_boost_nonpositive_partial": 1
   },
   "flags": {
@@ -57,7 +57,7 @@
     "HISTORICAL_COST_USES_CONSERVATIVE_REFERENCE": 22,
     "HISTORICAL_SERVICE_TERMS_ASSUMED_UNCHANGED": 48,
     "LIVE_COLLECTION_PARTIAL_OR_CATALOG_CHANGED": 147,
-    "LOW_OBSERVATION_COUNT": 25,
+    "LOW_OBSERVATION_COUNT": 26,
     "MISSING_OR_INCOMPLETE_FINANCE": 80,
     "MISSING_PROCUREMENT_COST": 26,
     "NON_POSITIVE_REVENUE": 10,
@@ -97,13 +97,13 @@
   ],
   "finance_period": {
     "collection_complete": false,
-    "from": "2026-11-21",
-    "to": "2026-12-20",
+    "from": "2026-11-22",
+    "to": "2026-12-21",
     "window": {
       "timezone": "UTC",
       "complete_calendar_dates": 30,
-      "from": "2026-11-21",
-      "to": "2026-12-20",
+      "from": "2026-11-22",
+      "to": "2026-12-21",
       "includes_partial_current_day": false
     },
     "coverage": {
@@ -127,13 +127,6 @@
       }
     },
     "daily_coverage": [
-      {
-        "date": "2026-11-21",
-        "status": "ok",
-        "count": 38,
-        "pages": 1,
-        "errors": []
-      },
       {
         "date": "2026-11-22",
         "status": "ok",
@@ -336,16 +329,23 @@
         "count": 37,
         "pages": 1,
         "errors": []
+      },
+      {
+        "date": "2026-12-21",
+        "status": "ok",
+        "count": 38,
+        "pages": 1,
+        "errors": []
       }
     ],
     "source_status": "partial",
     "interpretation": "Observed accruals only; unavailable dates are not zero-sales dates."
   },
   "unassigned_marketplace_fees": {
-    "Превышение индекса ошибок": -4752.16,
     "Размещение товаров на складах Ozon": -78.9,
     "Ускоренный сбор отзывов": -305.0,
-    "Гибкий график выплат": -25424.46,
+    "Гибкий график выплат": -26401.54,
+    "Превышение индекса ошибок": -1794.64,
     "Обеспечение материалами для упаковки товара": -15.0,
     "Упаковка товара партнёрами": -30.0,
     "Дополнительная упаковка на складе Ozon": -135.0,
