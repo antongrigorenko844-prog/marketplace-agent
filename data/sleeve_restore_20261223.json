@@ -1,6 +1,162 @@
 {
   "channels": {
     "ozon": {
+      "ack": {
+        "result": [
+          {
+            "errors": [],
+            "offer_id": "0am325025D",
+            "product_id": 1508682963,
+            "updated": true,
+            "warehouse_id": 1020005000134164
+          },
+          {
+            "errors": [],
+            "offer_id": "0am325025u",
+            "product_id": 2099149069,
+            "updated": true,
+            "warehouse_id": 1020005000134164
+          },
+          {
+            "errors": [],
+            "offer_id": "0am325025z",
+            "product_id": 2075148750,
+            "updated": true,
+            "warehouse_id": 1020005000134164
+          },
+          {
+            "errors": [],
+            "offer_id": "0am325091e-set",
+            "product_id": 6287285741,
+            "updated": true,
+            "warehouse_id": 1020005000134164
+          },
+          {
+            "errors": [],
+            "offer_id": "0am325091f-set",
+            "product_id": 6287285900,
+            "updated": true,
+            "warehouse_id": 1020005000134164
+          },
+          {
+            "errors": [],
+            "offer_id": "vtulki-shtokov-2sht",
+            "product_id": 6287286102,
+            "updated": true,
+            "warehouse_id": 1020005000134164
+          }
+        ]
+      },
+      "after": {
+        "0am325025D": [
+          {
+            "present": 0,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 1950709566,
+            "type": "fbo",
+            "warehouse_ids": []
+          },
+          {
+            "present": 200,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 1950709566,
+            "type": "fbs",
+            "warehouse_ids": []
+          }
+        ],
+        "0am325025u": [
+          {
+            "present": 1,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 2384682253,
+            "type": "fbo",
+            "warehouse_ids": []
+          },
+          {
+            "present": 200,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 2384682253,
+            "type": "fbs",
+            "warehouse_ids": []
+          }
+        ],
+        "0am325025z": [
+          {
+            "present": 1,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 2367419515,
+            "type": "fbo",
+            "warehouse_ids": []
+          },
+          {
+            "present": 171,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 2367419515,
+            "type": "fbs",
+            "warehouse_ids": []
+          }
+        ],
+        "0am325091e-set": [
+          {
+            "present": 0,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 5753725265,
+            "type": "fbo",
+            "warehouse_ids": []
+          },
+          {
+            "present": 100,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 5753725265,
+            "type": "fbs",
+            "warehouse_ids": []
+          }
+        ],
+        "0am325091f-set": [
+          {
+            "present": 0,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 5753723143,
+            "type": "fbo",
+            "warehouse_ids": []
+          },
+          {
+            "present": 85,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 5753723143,
+            "type": "fbs",
+            "warehouse_ids": []
+          }
+        ],
+        "vtulki-shtokov-2sht": [
+          {
+            "present": 0,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 5753726793,
+            "type": "fbo",
+            "warehouse_ids": []
+          },
+          {
+            "present": 100,
+            "reserved": 0,
+            "shipment_type": "SHIPMENT_TYPE_GENERAL",
+            "sku": 5753726793,
+            "type": "fbs",
+            "warehouse_ids": []
+          }
+        ]
+      },
       "before": {
         "0am325025D": [
           {
@@ -119,7 +275,15 @@
         "0am325091f-set",
         "vtulki-shtokov-2sht"
       ],
-      "status": "write_intent"
+      "status": "verified",
+      "verified": {
+        "0am325025D": true,
+        "0am325025u": true,
+        "0am325025z": true,
+        "0am325091e-set": true,
+        "0am325091f-set": true,
+        "vtulki-shtokov-2sht": true
+      }
     }
   },
   "component_stock": {
@@ -150,5 +314,5 @@
     "0am325091f-set"
   ],
   "status": "source_and_hold_restored",
-  "updated_utc": "2026-12-23T07:57:37.874688+00:00"
+  "updated_utc": "2026-12-23T07:57:45.983646+00:00"
 }
