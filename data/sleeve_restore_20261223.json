@@ -113,9 +113,17 @@
       "status": "manual_import_required_no_connected_write"
     },
     "market": {
-      "accepted_count": 6,
       "after": {
-        "0am325025D": [],
+        "0am325025D": [
+          {
+            "count": 200,
+            "type": "FIT"
+          },
+          {
+            "count": 200,
+            "type": "AVAILABLE"
+          }
+        ],
         "0am325025u": [],
         "0am325025z": [],
         "0am325091e-set": [
@@ -131,18 +139,9 @@
         "0am325091f-set": [],
         "vtulki-shtokov-2sht": []
       },
-      "before": {
-        "0am325025D": [],
-        "0am325025u": [],
-        "0am325025z": [],
-        "0am325091e-set": [],
-        "0am325091f-set": [],
-        "vtulki-shtokov-2sht": []
-      },
-      "failed_ids": [],
-      "status": "submitted_readback_partial",
+      "status": "accepted_readback_partial",
       "verified": {
-        "0am325025D": false,
+        "0am325025D": true,
         "0am325025u": false,
         "0am325025z": false,
         "0am325091e-set": true,
@@ -558,5 +557,5 @@
     "0am325091f-set"
   ],
   "status": "avito_retry",
-  "updated_utc": "2026-12-23T08:01:22.708346+00:00"
+  "updated_utc": "2026-12-23T08:01:25.227674+00:00"
 }
