@@ -1,22 +1,78 @@
-📊 Яндекс Директ LEOPARTS, 25.12 (с НДС, кампания 716316525)
-Вчера: расход 0 ₽ · показы 0 · клики 0 · клик 0 ₽ · конверсии (все цели) 0
-7 дней: расход 593 ₽ · показы 3 191 · клики 22 · клик 27 ₽ · конверсии (все цели) 1 (цена агрегированной конверсии 593 ₽)
-⚠️ Конверсии Директа не равны подтверждённым заявкам и оплаченным заказам.
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connection.py", line 252, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/util/connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/socket.py", line 974, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno -3] Temporary failure in name resolution
 
-Метрика — все рекламные визиты сайта (не только кампания Директа):
-Вчера: визиты 0 · VIN успешно (новая цель) 0 · Форма VIN (общая) 0 · Корзина 0 · Ecommerce-покупка 0 · VIN-URL 0 · Заказ-URL 0 · Начало оплаты (не покупка) 0
-7 дней: визиты 22 · VIN успешно (новая цель) 0 · Форма VIN (общая) 0 · Корзина 1 · Ecommerce-покупка 0 · VIN-URL 0 · Заказ-URL 0 · Начало оплаты (не покупка) 0
-Цель формы и корзина не подтверждают оплату заказа; Ecommerce-покупка требует отдельной сверки с заказами.
+The above exception was the direct cause of the following exception:
 
-Метрика — только визиты с UTM dq200_feed_search (yandex/ya):
-Вчера: визиты 0 · VIN успешно (новая цель) 0 · Форма VIN (общая) 0 · Корзина 0 · Ecommerce-покупка 0 · VIN-URL 0 · Заказ-URL 0 · Начало оплаты (не покупка) 0
-7 дней: визиты 22 · VIN успешно (новая цель) 0 · Форма VIN (общая) 0 · Корзина 1 · Ecommerce-покупка 0 · VIN-URL 0 · Заказ-URL 0 · Начало оплаты (не покупка) 0
-UTM не охватывает визиты без метки и не подтверждает оплаты.
-VIN успешно — событие после отправки формы; не гарантия получения заявки в CRM.
-Начало оплаты — промежуточное событие, не Ecommerce-покупка.
-⚠️ В UTM-трафике DQ200 за 7 дней нет достижений приоритетных URL-целей VIN и заказа. Это не равно нулю реальных продаж; проверяйте успешные отправки в Tilda и оплаченные заказы.
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connectionpool.py", line 783, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connectionpool.py", line 494, in _make_request
+    raise new_e
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connectionpool.py", line 470, in _make_request
+    self._validate_conn(conn)
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connectionpool.py", line 1115, in _validate_conn
+    conn.connect()
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connection.py", line 853, in connect
+    self.sock = sock = self._new_conn()
+                       ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connection.py", line 259, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='api.direct.yandex.com', port=443): Failed to resolve 'api.direct.yandex.com' ([Errno -3] Temporary failure in name resolution)
 
-Метрика — атрибуция по ID кампании 716316525 (включая визиты без UTM):
-7 дней: визиты 21 · корзина 1 · Ecommerce-события покупки 0 на 0,00 ₽ · визиты по цели покупки 0
-С 16.11.2026: визиты 644 · корзина 31 · Ecommerce-события покупки 2 на 110 100,00 ₽ · визиты по цели покупки 1 · известные неоплаченные заказы 1 на 40 416,25 ₽
-Сумма Ecommerce — не оплаченная выручка. Фактические продажи, CAC, ROAS и ROMI — только после сверки оплат.
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/connectionpool.py", line 837, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/urllib3/util/retry.py", line 564, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='api.direct.yandex.com', port=443): Max retries exceeded with url: /json/v5/reports (Caused by NameResolutionError("HTTPSConnection(host='api.direct.yandex.com', port=443): Failed to resolve 'api.direct.yandex.com' ([Errno -3] Temporary failure in name resolution)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/marketplace-agent/marketplace-agent/main.py", line 4850, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/runner/work/marketplace-agent/marketplace-agent/main.py", line 4828, in main
+    return direct_tools.cmd_direct_report()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/marketplace-agent/marketplace-agent/direct_tools.py", line 643, in cmd_direct_report
+    week = _perf(token, yesterday - timedelta(days=6), yesterday, "leoparts7")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/marketplace-agent/marketplace-agent/direct_tools.py", line 469, in _perf
+    rows = _report(token, body)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/marketplace-agent/marketplace-agent/direct_tools.py", line 430, in _report
+    r = requests.post(REPORTS_URL, json=body, headers=headers, timeout=120)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/requests/api.py", line 134, in post
+    return request("post", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/requests/api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/requests/adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='api.direct.yandex.com', port=443): Max retries exceeded with url: /json/v5/reports (Caused by NameResolutionError("HTTPSConnection(host='api.direct.yandex.com', port=443): Failed to resolve 'api.direct.yandex.com' ([Errno -3] Temporary failure in name resolution)"))
