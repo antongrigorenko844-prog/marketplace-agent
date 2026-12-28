@@ -30,6 +30,11 @@ EXPECTED_PRICE = 29800
 FEED_ID = "leoparts-avito-dq200-cover-20261126-01"
 FEED_NAME = "LEOPARTS мехатроник DQ200"
 FEED_URL = "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/avito_dq200_new_20261126.xlsx"
+EXPECTED_FEEDS = [
+    ("LEOPARTS запчасти", "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/avito_feed.xlsx"),
+    ("LEOPARTS инструменты DSG", "https://github.com/antongrigorenko844-prog/marketplace-agent/releases/download/product-photos/avito_tools_feed.xml"),
+    (FEED_NAME, FEED_URL),
+]
 APPROVAL = ROOT / "data/avito_dq200_restore_approved_20261228.json"
 OUT = ROOT / "data/avito_dq200_restore_result_20261228.json"
 
@@ -161,7 +166,13 @@ def main():
             and approval.get("feed_id") == FEED_ID
             and approval.get("price_rub") == EXPECTED_PRICE,
             "Approval file does not authorize this exact restoration")
-    require(not OUT.exists(), "Restore receipt already exists; do not replay")
+    previous_attempt = None
+    if OUT.exists():
+        previous_attempt = json.loads(OUT.read_text(encoding="utf-8"))
+        require(previous_attempt.get("mutations", {}).get("autoload_upload_requests") == 0,
+                "A prior upload request may have been accepted; do not replay")
+        require(previous_attempt.get("target_active") is not True,
+                "A prior attempt already activated the target; do not replay")
 
     p.current_main()
     result = {
@@ -178,6 +189,11 @@ def main():
             "vas_purchases": 0,
         },
         "started_at_utc": now(),
+        "previous_attempt": ({
+            "status": previous_attempt.get("status"),
+            "upload_requests": previous_attempt.get("mutations", {}).get("autoload_upload_requests"),
+            "profile_feed_count_after_restore": previous_attempt.get("profile_after_restore", {}).get("feed_count"),
+        } if previous_attempt else None),
         "profile_restored": False,
         "target_active": False,
     }
@@ -197,6 +213,11 @@ def main():
         require(original.get("allow_pay_over_limit") is False,
                 "Avito allow_pay_over_limit is not false; refusing a potentially over-limit publication")
         feeds = original["feeds_data"]
+        require(normalized_feeds(feeds) == sorted(EXPECTED_FEEDS),
+                "Current three-feed profile differs from the known LEOPARTS configuration")
+        expected_schedule = [(-1, tuple(range(7)), tuple(range(24)))]
+        require(normalized_schedule(original["schedule"]) == expected_schedule,
+                "Current Avito schedule differs from the known all-days/all-hours profile")
         matching = [f for f in feeds if f.get("feed_name") == FEED_NAME and f.get("feed_url") == FEED_URL]
         require(len(matching) == 1, "Exact DQ200 feed is not registered exactly once")
         require(len(feeds) == 3, f"Expected the known three-feed profile, found {len(feeds)}")
@@ -207,6 +228,9 @@ def main():
                 "Another Avito autoload upload is already processing; no profile changes made")
         result["previous_upload_id"] = before_id
         result["previous_upload_status"] = before.get("status")
+        if previous_attempt:
+            require(before_id == previous_attempt.get("previous_upload_id"),
+                    "Avito upload history changed since the no-upload attempt; refusing to replay")
 
         native = target_item(uid)
         require(native.get("autoload_item_id") == FEED_ID,
