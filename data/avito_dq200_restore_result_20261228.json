@@ -1,5 +1,13 @@
 {
   "account_id_present": true,
+  "active_item": {
+    "id": 8477970233,
+    "price": 29800,
+    "status": "active",
+    "title": "Мехатроник DSG7 DQ200 0AM/0CW с гарантией",
+    "url": "https://www.avito.ru/moskva/zapchasti_i_aksessuary/mehatronik_dsg7_dq200_0am0cw_s_garantiey_8477970233"
+  },
+  "completed_at_utc": "2026-12-28T12:36:25.484423+00:00",
   "feed_check": {
     "bytes": 20553,
     "rows": 1,
@@ -21,6 +29,7 @@
     "profile_updates": 2,
     "vas_purchases": 0
   },
+  "native_status_after_upload": "active",
   "native_status_before": "old",
   "native_url": "https://www.avito.ru/moskva/zapchasti_i_aksessuary/mehatronik_dsg7_dq200_0am0cw_s_garantiey_8477970233",
   "operation": "LEOPARTS_DQ200_EXACT_RESTORE_20261228",
@@ -43,9 +52,10 @@
     "schedule_restored": true
   },
   "profile_restored": true,
+  "readback_errors": [],
   "started_at_utc": "2026-12-28T12:24:32.695884+00:00",
-  "status": "upload_accepted_waiting_for_exact_item",
-  "target_active": false,
+  "status": "restored_and_verified",
+  "target_active": true,
   "temporary_profile_observed": {
     "allow_pay_over_limit": false,
     "autoload_enabled": true,
@@ -97,33 +107,27 @@
     ]
   },
   "temporary_profile_post_response": {},
-  "updated_at_utc": "2026-12-28T12:25:39.193354+00:00",
+  "updated_at_utc": "2026-12-28T12:36:25.484445+00:00",
+  "upload_finished_at": null,
   "upload_id": 660262222,
   "upload_item": {
     "ad_id": "leoparts-avito-dq200-cover-20261126-01",
-    "avito_date_end": "2026-12-26T02:35:48.006000+03:00",
+    "avito_date_end": "2027-01-27T15:28:52.137000+03:00",
     "avito_id": 8477970233,
-    "avito_status": "old",
+    "avito_status": "active",
     "feed_name": "",
     "messages": [
       {
-        "code": 3012,
-        "description": "Истёк срок размещения",
+        "code": 3002,
+        "description": "Объявление активировалось",
         "title": "",
         "type": "info",
-        "updated_at": "2026-12-25T23:35:49Z"
-      },
-      {
-        "code": 2303,
-        "description": "",
-        "title": "Произведена автоподстановка номера телефона",
-        "type": "warning",
-        "updated_at": "2026-12-11T15:13:01Z"
+        "updated_at": "2026-12-28T12:27:29Z"
       }
     ],
     "section": {
-      "slug": "stopped_by_expiration",
-      "title": "Истёк срок размещения"
+      "slug": "success_published",
+      "title": "Успешно"
     },
     "url": "https://www.avito.ru/items/8477970233"
   },
@@ -131,5 +135,5 @@
     "accepted": true,
     "response_type": "dict"
   },
-  "upload_status": "processing"
+  "upload_status": "success"
 }
