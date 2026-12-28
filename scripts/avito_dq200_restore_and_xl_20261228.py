@@ -75,10 +75,26 @@ def profile_payload(profile, feeds):
         "schedule": copy.deepcopy(profile["schedule"]),
     }
 
+def normalized_feeds(feeds):
+    return sorted((str(f.get("feed_name") or ""), str(f.get("feed_url") or "")) for f in feeds)
+
+def normalized_schedule(schedule):
+    return sorted((
+        int(s.get("rate")),
+        tuple(sorted(int(x) for x in (s.get("weekdays") or []))),
+        tuple(sorted(int(x) for x in (s.get("time_slots") or []))),
+    ) for s in schedule)
+
 def verify_profile(expected):
     actual = get_profile()
-    keys = ("autoload_enabled", "feeds_data", "report_email", "schedule")
-    return all(actual.get(k) == expected.get(k) for k in keys), actual
+    ok = (
+        actual.get("autoload_enabled") == expected.get("autoload_enabled")
+        and actual.get("report_email") == expected.get("report_email")
+        and normalized_feeds(actual.get("feeds_data") or []) == normalized_feeds(expected.get("feeds_data") or [])
+        and normalized_schedule(actual.get("schedule") or []) == normalized_schedule(expected.get("schedule") or [])
+        and actual.get("allow_pay_over_limit") is False
+    )
+    return ok, actual
 
 def inspect_feed():
     response = requests.get(FEED_URL, timeout=60)
@@ -210,7 +226,7 @@ def main():
         save(result)
 
         temp_actual = get_profile()
-        require(temp_actual.get("feeds_data") == matching,
+        require(normalized_feeds(temp_actual.get("feeds_data") or []) == normalized_feeds(matching),
                 "Temporary profile did not isolate the exact DQ200 feed")
         require(temp_actual.get("autoload_enabled") is True,
                 "Autoload unexpectedly disabled during isolated run")
@@ -318,7 +334,7 @@ def main():
                 "autoload_enabled": actual.get("autoload_enabled"),
                 "feed_count": len(actual.get("feeds_data") or []),
                 "feed_names": [f.get("feed_name") for f in actual.get("feeds_data") or []],
-                "schedule_restored": actual.get("schedule") == original_payload["schedule"],
+                "schedule_restored": normalized_schedule(actual.get("schedule") or []) == normalized_schedule(original_payload["schedule"]),
             }
             save(result)
             require(restored, "CRITICAL: original three-feed Avito profile could not be verified restored")
