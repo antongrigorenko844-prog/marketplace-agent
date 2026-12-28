@@ -18,7 +18,7 @@
     "autoload_upload_requests": 1,
     "other_feed_rows_processed": 0,
     "other_listing_content_changes": 0,
-    "profile_updates": 1,
+    "profile_updates": 2,
     "vas_purchases": 0
   },
   "native_status_before": "old",
@@ -32,7 +32,17 @@
   },
   "previous_upload_id": 657373065,
   "previous_upload_status": "success_warning",
-  "profile_restored": false,
+  "profile_after_restore": {
+    "autoload_enabled": true,
+    "feed_count": 3,
+    "feed_names": [
+      "LEOPARTS запчасти",
+      "LEOPARTS инструменты DSG",
+      "LEOPARTS мехатроник DQ200"
+    ],
+    "schedule_restored": true
+  },
+  "profile_restored": true,
   "started_at_utc": "2026-12-28T12:24:32.695884+00:00",
   "status": "upload_accepted_waiting_for_exact_item",
   "target_active": false,
@@ -87,9 +97,39 @@
     ]
   },
   "temporary_profile_post_response": {},
-  "updated_at_utc": "2026-12-28T12:24:39.557326+00:00",
+  "updated_at_utc": "2026-12-28T12:25:39.193354+00:00",
+  "upload_id": 660262222,
+  "upload_item": {
+    "ad_id": "leoparts-avito-dq200-cover-20261126-01",
+    "avito_date_end": "2026-12-26T02:35:48.006000+03:00",
+    "avito_id": 8477970233,
+    "avito_status": "old",
+    "feed_name": "",
+    "messages": [
+      {
+        "code": 3012,
+        "description": "Истёк срок размещения",
+        "title": "",
+        "type": "info",
+        "updated_at": "2026-12-25T23:35:49Z"
+      },
+      {
+        "code": 2303,
+        "description": "",
+        "title": "Произведена автоподстановка номера телефона",
+        "type": "warning",
+        "updated_at": "2026-12-11T15:13:01Z"
+      }
+    ],
+    "section": {
+      "slug": "stopped_by_expiration",
+      "title": "Истёк срок размещения"
+    },
+    "url": "https://www.avito.ru/items/8477970233"
+  },
   "upload_request": {
     "accepted": true,
     "response_type": "dict"
-  }
+  },
+  "upload_status": "processing"
 }
