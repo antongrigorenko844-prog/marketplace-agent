@@ -178,6 +178,8 @@ def main():
         result["feed_rows"] = feed_check["rows"]
 
         original = get_profile()
+        require(original.get("allow_pay_over_limit") is False,
+                "Avito allow_pay_over_limit is not false; refusing a potentially over-limit publication")
         feeds = original["feeds_data"]
         matching = [f for f in feeds if f.get("feed_name") == FEED_NAME and f.get("feed_url") == FEED_URL]
         require(len(matching) == 1, "Exact DQ200 feed is not registered exactly once")
@@ -202,8 +204,8 @@ def main():
         # one-row DQ200 feed. This prevents the manual upload endpoint from
         # processing the other two registered feeds.
         temporary = profile_payload(original, matching)
-        av._request("POST", "/autoload/v2/profile", json=temporary, retries=1)
         profile_changed = True
+        av._request("POST", "/autoload/v2/profile", json=temporary, retries=1)
         result["mutations"]["profile_updates"] += 1
         save(result)
 
@@ -212,6 +214,8 @@ def main():
                 "Temporary profile did not isolate the exact DQ200 feed")
         require(temp_actual.get("autoload_enabled") is True,
                 "Autoload unexpectedly disabled during isolated run")
+        require(temp_actual.get("allow_pay_over_limit") is False,
+                "Temporary profile changed the over-limit spending protection")
         result["status"] = "isolated_profile_verified"
         save(result)
 
