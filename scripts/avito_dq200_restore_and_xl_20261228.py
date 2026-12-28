@@ -245,11 +245,18 @@ def main():
         # processing the other two registered feeds.
         temporary = profile_payload(original, matching)
         profile_changed = True
-        av._request("POST", "/autoload/v2/profile", json=temporary, retries=1)
+        temp_post_response = av._request("POST", "/autoload/v2/profile", json=temporary, retries=1)
         result["mutations"]["profile_updates"] += 1
-        save(result)
-
+        result["temporary_profile_post_response"] = temp_post_response
         temp_actual = get_profile()
+        result["temporary_profile_observed"] = {
+            "autoload_enabled": temp_actual.get("autoload_enabled"),
+            "allow_pay_over_limit": temp_actual.get("allow_pay_over_limit"),
+            "feeds": [{"feed_name": x.get("feed_name"), "feed_url": x.get("feed_url")}
+                      for x in temp_actual.get("feeds_data") or []],
+            "schedule": temp_actual.get("schedule"),
+        }
+        save(result)
         require(normalized_feeds(temp_actual.get("feeds_data") or []) == normalized_feeds(matching),
                 "Temporary profile did not isolate the exact DQ200 feed")
         require(temp_actual.get("autoload_enabled") is True,
