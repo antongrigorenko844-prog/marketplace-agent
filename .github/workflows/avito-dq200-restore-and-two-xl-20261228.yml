@@ -1,0 +1,41 @@
+name: LEOPARTS restore exact DQ200 29800 and renew two super XL 20261228
+on:
+  push:
+    branches: [main]
+    paths: ['data/avito_dq200_restore_approved_20261228.json']
+permissions: {contents: write}
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  restore-and-xl:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Restore only the one-row DQ200 feed and put original profile back
+        env:
+          GH_TOKEN: \${{ github.token }}
+          AVITO_CLIENT_ID: \${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: \${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/avito_dq200_restore_and_xl_20261228.py
+      - name: Renew XL only after exact listing restoration is verified
+        env:
+          GH_TOKEN: \${{ github.token }}
+          AVITO_CLIENT_ID: \${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: \${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/avito_dq200_two_xl_20261228.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avito-dq200-restore-and-two-xl-\${{ github.run_id }}
+          path: |
+            data/avito_dq200_restore_result_20261228.json
+            data/avito_dq200_two_xl_20261228_receipt.json
+          retention-days: 30
+          if-no-files-found: warn
