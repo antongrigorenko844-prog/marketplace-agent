@@ -141,20 +141,129 @@ def inspect_feed():
 def current_upload():
     return av._request("GET", "/autoload/v4/uploads/current", retries=1)
 
-def current_items():
+def upload_items(path):
     rows = []
     for page in range(1, 11):
-        part = av._request("GET", "/autoload/v4/uploads/current/items",
-                           params={"page": page, "perPage": 100}, retries=1)
+        part = av._request("GET", path,
+                           params={"page": page, "perPage": 100}, retries=5)
         batch = part.get("items") or []
-        require(isinstance(batch, list), "Current upload items response is invalid")
+        require(isinstance(batch, list), "Upload items response is invalid")
         rows.extend(batch)
         if len(batch) < 100:
             break
     return rows
 
+def current_items():
+    return upload_items("/autoload/v4/uploads/current/items")
+
+def last_successful_items():
+    return upload_items("/autoload/v4/uploads/last_successful/items")
+
 def target_item(uid):
     return av._request("GET", f"/core/v1/accounts/{uid}/items/{ITEM_ID}/", retries=1)
+
+def resume_existing_upload(prior):
+    """Read back an already accepted upload; never changes profile or resubmits it."""
+    p.current_main()
+    require(prior.get("upload_request", {}).get("accepted") is True,
+            "Existing receipt does not prove the upload request was accepted")
+    require(prior.get("mutations", {}).get("autoload_upload_requests") == 1,
+            "Existing receipt does not prove exactly one upload request")
+    require(prior.get("profile_restored") is True,
+            "Original Avito profile was not verified restored after upload")
+    expected_upload_id = prior.get("upload_id")
+    require(expected_upload_id, "Accepted upload receipt is missing its upload ID")
+
+    profile = get_profile()
+    require(normalized_feeds(profile.get("feeds_data") or []) == sorted(EXPECTED_FEEDS),
+            "The original three-feed Avito profile is not currently restored")
+    require(normalized_schedule(profile.get("schedule") or []) ==
+            [(-1, tuple(range(7)), tuple(range(24)))],
+            "Avito schedule differs from the original all-hours schedule")
+
+    uid_data = av._request("GET", "/core/v1/accounts/self", retries=1)
+    uid = uid_data.get("id")
+    require(type(uid) is int, "Avito account ID is unavailable during readback")
+
+    deadline = time.time() + 720
+    report = None
+    while time.time() < deadline:
+        report = current_upload()
+        report_id = report.get("upload_id") or report.get("id")
+        if report_id != expected_upload_id:
+            raise RuntimeError(
+                f"Current Avito upload changed from expected {expected_upload_id} to {report_id}; "
+                "refusing to infer the result"
+            )
+        if report.get("status") != "processing":
+            break
+        time.sleep(20)
+
+    require(report is not None and report.get("status") != "processing",
+            "The accepted Avito upload is still processing after the readback window")
+
+    matches = []
+    read_errors = []
+    for endpoint in ("/autoload/v4/uploads/current/items",
+                     "/autoload/v4/uploads/last_successful/items"):
+        try:
+            rows = upload_items(endpoint)
+            matches = [x for x in rows
+                       if x.get("ad_id") == FEED_ID or x.get("avito_id") == ITEM_ID]
+            if matches:
+                break
+        except Exception as exc:
+            read_errors.append(type(exc).__name__)
+            time.sleep(20)
+    require(matches, "Final Avito report did not return the exact DQ200 item")
+
+    item_report = matches[-1]
+    native = target_item(uid)
+    result = prior
+    result["upload_status"] = report.get("status")
+    result["upload_finished_at"] = report.get("finished_at")
+    result["upload_item"] = item_report
+    result["readback_errors"] = read_errors
+    result["native_status_after_upload"] = native.get("status")
+    result["profile_restored"] = True
+    result["profile_after_restore"] = {
+        "autoload_enabled": profile.get("autoload_enabled"),
+        "feed_count": len(profile.get("feeds_data") or []),
+        "feed_names": [x.get("feed_name") for x in profile.get("feeds_data") or []],
+        "schedule_restored": True,
+    }
+
+    success_sections = {
+        "success_published", "success_activated",
+        "success_activated_updated", "success_updated",
+    }
+    if item_report.get("section", {}).get("slug") in success_sections and native.get("status") == "active":
+        snapshot = board.listing_snapshot()
+        candidate = snapshot.get(ITEM_ID)
+        if candidate and candidate.get("status") == "active" and int(candidate.get("price") or 0) == EXPECTED_PRICE:
+            title = str(candidate.get("title") or "").lower()
+            require("dq200" in title and "мехатроник" in title and "с гарантией" in title,
+                    "Reactivated listing title differs from the approved DQ200 listing")
+            result["active_item"] = {
+                "id": ITEM_ID, "status": candidate.get("status"),
+                "price": int(candidate.get("price")), "title": candidate.get("title"),
+                "url": candidate.get("url"),
+            }
+            result["target_active"] = True
+            result["status"] = "restored_and_verified"
+            result["completed_at_utc"] = now()
+            save(result)
+            print("DQ200_RESTORE_FINAL", result["status"], flush=True)
+            return
+
+    result["target_active"] = False
+    result["status"] = "upload_completed_target_not_active"
+    result["completed_at_utc"] = now()
+    save(result)
+    raise RuntimeError(
+        "Avito completed the upload but did not reactivate the exact old listing; "
+        "no duplicate listing or XL purchase was attempted"
+    )
 
 def main():
     require(os.environ.get("GITHUB_REF") == "refs/heads/main",
@@ -169,6 +278,9 @@ def main():
     previous_attempt = None
     if OUT.exists():
         previous_attempt = json.loads(OUT.read_text(encoding="utf-8"))
+        if previous_attempt.get("upload_request", {}).get("accepted") is True:
+            resume_existing_upload(previous_attempt)
+            return
         require(previous_attempt.get("mutations", {}).get("autoload_upload_requests") == 0,
                 "A prior upload request may have been accepted; do not replay")
         require(previous_attempt.get("target_active") is not True,
