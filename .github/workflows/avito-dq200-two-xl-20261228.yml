@@ -1,0 +1,45 @@
+name: LEOPARTS renew XL for exact two DQ200 super listings 20261228
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avito-dq200-two-xl-20261228.yml']
+permissions: {contents: write}
+concurrency:
+  group: marketplace-agent
+  cancel-in-progress: false
+jobs:
+  exact-two-xl:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q -r requirements.txt
+      - name: Verify exact target scope and limits before any Avito charge
+        run: |
+          python -m py_compile scripts/avito_dq200_two_xl_20261228.py
+          python - <<'PY'
+          from scripts import avito_dq200_two_xl_20261228 as x
+          assert set(x.TARGETS)=={8477970233,8312205273}
+          assert x.TARGETS[8477970233]['price']==29800
+          assert x.TARGETS[8312205273]['price']==33800
+          assert x.MAX_RUB_PER_ITEM==149
+          assert x.MAX_TOTAL_RUB==298
+          print('XL only for the two owner-approved DQ200 super listings.')
+          PY
+      - name: Quote and renew XL once per inactive exact target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVITO_CLIENT_ID: ${{ secrets.AVITO_CLIENT_ID }}
+          AVITO_CLIENT_SECRET: ${{ secrets.AVITO_CLIENT_SECRET }}
+        run: python -u scripts/avito_dq200_two_xl_20261228.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avito-dq200-two-xl-receipt-${{ github.run_id }}
+          path: data/avito_dq200_two_xl_20261228_receipt.json
+          retention-days: 30
+          if-no-files-found: warn
