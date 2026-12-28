@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q -r requirements.txt
+      - name: Validate restore and XL scripts before touching Avito
+        run: python -m py_compile scripts/avito_dq200_restore_and_xl_20261228.py scripts/avito_dq200_two_xl_20261228.py
       - name: Restore only the one-row DQ200 feed and put original profile back
         env:
           GH_TOKEN: \${{ github.token }}
