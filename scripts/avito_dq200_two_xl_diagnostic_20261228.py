@@ -11,13 +11,18 @@ assert type(uid) is int
 out={"account_id_present":True,"direct_items":{},"list_snapshot":{}}
 for ident in IDS:
     x=av._request("GET",f"/core/v1/accounts/{uid}/items/{ident}/",retries=1)
-    out["direct_items"][str(ident)]={k:x.get(k) for k in ("id","status","title","price","vas","autoload_item_id","url")}
+    out["direct_items"][str(ident)]={k:x.get(k) for k in ("id","status","title","price","vas","autoload_item_id","url","start_time","finish_time")}
     out["direct_items"][str(ident)]["keys"]=sorted(x.keys())
 try:
     s=board.listing_snapshot()
     out["list_snapshot"]={"count":len(s),"targets":{str(i):s.get(i) for i in IDS},"target_ids_present":[i for i in IDS if i in s]}
 except Exception as e:
     out["list_snapshot"]={"error_type":type(e).__name__,"error":str(e)[:300]}
+try:
+    q=av._request("POST",f"/core/v1/accounts/{uid}/vas/prices",json={"itemIds":list(IDS)},retries=1)
+    out["xl_price_quotes"]=q
+except Exception as e:
+    out["xl_price_quotes_error"]={"type":type(e).__name__,"message":str(e)[:300]}
 p.write_json(ROOT/"data/avito_dq200_two_xl_diagnostic_20261228.json",out)
 p.checkpoint([ROOT/"data/avito_dq200_two_xl_diagnostic_20261228.json"],live=True)
 print(json.dumps(out,ensure_ascii=False),flush=True)
