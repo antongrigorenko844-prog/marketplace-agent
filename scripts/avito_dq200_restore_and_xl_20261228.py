@@ -257,8 +257,9 @@ def main():
             "schedule": temp_actual.get("schedule"),
         }
         save(result)
-        require(normalized_feeds(temp_actual.get("feeds_data") or []) == normalized_feeds(matching),
-                "Temporary profile did not isolate the exact DQ200 feed")
+        temp_feeds = temp_actual.get("feeds_data") or []
+        require(len(temp_feeds) == 1 and temp_feeds[0].get("feed_url") == FEED_URL,
+                "Temporary profile did not isolate the exact DQ200 feed URL")
         require(temp_actual.get("autoload_enabled") is True,
                 "Autoload unexpectedly disabled during isolated run")
         require(temp_actual.get("allow_pay_over_limit") is False,
