@@ -12,7 +12,7 @@
       "verified": 155
     },
     "ozon": {
-      "not_applicable": 32,
+      "retry_pending": 32,
       "verified": 140
     },
     "tilda": {
@@ -21,20 +21,22 @@
       "verified": 2
     },
     "wb": {
-      "blocked": 3,
-      "not_applicable": 27,
-      "pending": 1,
+      "blocked": 2,
+      "retry_pending": 29,
       "verified": 141
     }
   },
   "inventory_counts": {
     "avito": 127,
     "market": 158,
-    "ozon": 140,
+    "ozon": 0,
     "tilda": 151,
-    "wb": 145
+    "wb": 0
   },
-  "inventory_errors": {},
+  "inventory_errors": {
+    "ozon": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+    "wb": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74"
+  },
   "inventory_extra": {
     "avito_unmapped_active": [
       {
@@ -190,122 +192,6 @@
         "title": "Пыльник штока мехатроника DSG 7 DQ200 0AM 0CW"
       }
     ],
-    "ozon_uncreated": {
-      "0BH325": {
-        "id": "6278180950",
-        "model_info": {
-          "count": 0,
-          "model_id": 0
-        },
-        "sku": 0,
-        "status": {
-          "is_created": false,
-          "moderate_status": "approved",
-          "status": "moderated",
-          "status_description": "Не создан",
-          "status_failed": "moderated",
-          "status_name": "Не продаётся",
-          "status_tooltip": "Не удалось создать карточку товара",
-          "status_updated_at": "2026-11-11T21:17:52.867826Z",
-          "validation_status": "success"
-        }
-      },
-      "plita-filtr": {
-        "id": "6287286115",
-        "model_info": {
-          "count": 0,
-          "model_id": 0
-        },
-        "sku": 0,
-        "status": {
-          "is_created": false,
-          "moderate_status": "approved",
-          "status": "moderated",
-          "status_description": "Не создан",
-          "status_failed": "moderated",
-          "status_name": "Не продаётся",
-          "status_tooltip": "Не удалось создать карточку товара",
-          "status_updated_at": "2026-11-14T17:26:48.324854Z",
-          "validation_status": "success"
-        }
-      },
-      "plita-filtr-pylniki-sal-orig": {
-        "id": "6366559381",
-        "model_info": {
-          "count": 0,
-          "model_id": 0
-        },
-        "sku": 0,
-        "status": {
-          "is_created": false,
-          "moderate_status": "approved",
-          "status": "moderated",
-          "status_description": "Не создан",
-          "status_failed": "moderated",
-          "status_name": "Не продаётся",
-          "status_tooltip": "Не удалось создать карточку товара",
-          "status_updated_at": "2026-11-16T04:41:10.279987Z",
-          "validation_status": "success"
-        }
-      },
-      "remkomplekt-shtokov-orig": {
-        "id": "6287285820",
-        "model_info": {
-          "count": 0,
-          "model_id": 0
-        },
-        "sku": 0,
-        "status": {
-          "is_created": false,
-          "moderate_status": "approved",
-          "status": "moderated",
-          "status_description": "Не создан",
-          "status_failed": "moderated",
-          "status_name": "Не продаётся",
-          "status_tooltip": "Не удалось создать карточку товара",
-          "status_updated_at": "2026-10-16T11:50:23.176215Z",
-          "validation_status": "success"
-        }
-      },
-      "remkomplekt-shtokov-orig-v2": {
-        "id": "6291485626",
-        "model_info": {
-          "count": 0,
-          "model_id": 0
-        },
-        "sku": 0,
-        "status": {
-          "is_created": false,
-          "moderate_status": "approved",
-          "status": "moderated",
-          "status_description": "Не создан",
-          "status_failed": "moderated",
-          "status_name": "Не продаётся",
-          "status_tooltip": "Не удалось создать карточку товара",
-          "status_updated_at": "2026-10-16T11:50:17.352300Z",
-          "validation_status": "success"
-        }
-      },
-      "solenoid-02e-0b5-bolshoy": {
-        "id": "6447289467",
-        "model_info": {
-          "count": 0,
-          "model_id": 0
-        },
-        "sku": 0,
-        "status": {
-          "is_created": false,
-          "moderate_status": "",
-          "status": "offer_validated",
-          "status_description": "Не создан",
-          "status_failed": "pics_delivered",
-          "status_name": "Не продаётся",
-          "status_tooltip": "Не удалось создать товар. Опубликуйте карточку заново: нажмите на три точки → Редактировать товар → Отправить.",
-          "status_updated_at": "2026-11-14T17:26:45.521752Z",
-          "validation_status": "success"
-        }
-      }
-    },
     "tilda_public_only": true,
     "wb_reviewed_active": []
   },
@@ -505,7 +391,7 @@
         "sku": "02E305045E",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497576+00:00"
+        "updated_utc": "2026-12-29T02:30:33.166848+00:00"
       },
       "market": {
         "attempts": 0,
@@ -518,19 +404,20 @@
         "sku": "02E305045E",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497569+00:00"
+        "updated_utc": "2026-12-29T02:30:33.166840+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.166814+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "02E305045E",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497545+00:00"
+        "updated_utc": "2026-12-29T02:30:33.166821+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -542,7 +429,7 @@
         "sku": "02E305045E",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497581+00:00"
+        "updated_utc": "2026-12-29T02:30:33.166856+00:00"
       },
       "wb": {
         "after_hash": "8145a701a870e8dc5250bf547965e3f73203948c6b5dc901bd42b5516cd777e8",
@@ -1017,7 +904,7 @@
         "sku": "0AM325091E / 0AM325091F",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497894+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167151+00:00"
       },
       "market": {
         "attempts": 0,
@@ -1030,19 +917,20 @@
         "sku": "0AM325091E / 0AM325091F",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497888+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167144+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.167124+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0AM325091E / 0AM325091F",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497868+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167127+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -1054,7 +942,7 @@
         "sku": "0AM325091E / 0AM325091F",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.497900+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167157+00:00"
       },
       "wb": {
         "after_hash": "67983ecf7b634821c982302341d651f26381dc596c84d8b1444aee6b9a0892a1",
@@ -1144,7 +1032,7 @@
         "sku": "0AM325120A",
         "status": "blocked",
         "target_hash": "bd16ba6880b052d07dec5cb87a6380490dc109ea5b90503d0f009e219c046083",
-        "updated_utc": "2026-12-28T19:02:49.497952+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167213+00:00"
       },
       "wb": {
         "after_hash": "bd16ba6880b052d07dec5cb87a6380490dc109ea5b90503d0f009e219c046083",
@@ -1614,7 +1502,7 @@
         "sku": "0AM325473",
         "status": "blocked",
         "target_hash": "01ef303def53e854dd92572b8a5e947c3ac88f241f3149bab507e1fb8a47286b",
-        "updated_utc": "2026-12-28T19:02:49.498237+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167499+00:00"
       },
       "market": {
         "after_hash": "01ef303def53e854dd92572b8a5e947c3ac88f241f3149bab507e1fb8a47286b",
@@ -1699,7 +1587,7 @@
         "sku": "0AM325587E",
         "status": "blocked",
         "target_hash": "8f3a52a6ee2829546d8dd0888a4bfd192b856dabda708e5906df5fa60cf04f89",
-        "updated_utc": "2026-12-28T19:02:49.498287+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167549+00:00"
       },
       "market": {
         "after_hash": "8f3a52a6ee2829546d8dd0888a4bfd192b856dabda708e5906df5fa60cf04f89",
@@ -1850,13 +1738,13 @@
         "card_id": "670860344",
         "channel": "wb",
         "error": "Owner WB sales hold / legacy identity quarantine",
-        "next_attempt_utc": "2026-12-10T11:03:16.703025+00:00",
+        "next_attempt_utc": "2026-12-29T02:50:33.167576+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0AM927769D",
         "status": "blocked",
         "target_hash": "a7c628bcd4995079c48f5c9ad8259afe2b7ec46ab9d8a04e2cd8ac74cb69df2b",
-        "updated_utc": "2026-12-28T19:02:49.498326+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167581+00:00"
       }
     },
     "0AM927769D-plata": {
@@ -1870,7 +1758,7 @@
         "sku": "0AM927769D-plata",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498390+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167656+00:00"
       },
       "market": {
         "attempts": 0,
@@ -1883,19 +1771,20 @@
         "sku": "0AM927769D-plata",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498385+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167649+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.167632+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0AM927769D-plata",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498367+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167634+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -1907,7 +1796,7 @@
         "sku": "0AM927769D-plata",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498396+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167662+00:00"
       },
       "wb": {
         "after_hash": "99a718f442bc7a3d54bf0fb4e2053fe1d2a626fc47f82fe5a4487b9eec8db4a1",
@@ -2379,7 +2268,7 @@
         "sku": "0BH325",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498690+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167987+00:00"
       },
       "market": {
         "after_hash": "a1f83725c2685b69f51d863748de0bdb0ed19ff2264c943308cb0605a1391179",
@@ -2405,14 +2294,15 @@
         "attempts": 0,
         "card_id": "6278180950",
         "channel": "ozon",
-        "error": "Seller API independently confirms card not created; no public SKU",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.167954+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0BH325",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "a1f83725c2685b69f51d863748de0bdb0ed19ff2264c943308cb0605a1391179",
         "uncreated": true,
-        "updated_utc": "2026-12-28T19:02:49.498665+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167957+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2430,14 +2320,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.703449+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.167964+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0BH325",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498672+00:00"
+        "updated_utc": "2026-12-29T02:30:33.167966+00:00"
       }
     },
     "0BH325183": {
@@ -2451,7 +2341,7 @@
         "sku": "0BH325183",
         "status": "blocked",
         "target_hash": "068bf090688752d01df3878ec08f3c85f7817380dc436aaef211bacd4d9bb615",
-        "updated_utc": "2026-12-28T19:02:49.498740+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168038+00:00"
       },
       "market": {
         "after_hash": "068bf090688752d01df3878ec08f3c85f7817380dc436aaef211bacd4d9bb615",
@@ -2536,7 +2426,7 @@
         "sku": "0BH325183 B",
         "status": "blocked",
         "target_hash": "9333c4fc43fc06739ff316dcb2fb7487fcc9af51536676dadd2440fa82b7e463",
-        "updated_utc": "2026-12-28T19:02:49.498789+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168088+00:00"
       },
       "market": {
         "after_hash": "9333c4fc43fc06739ff316dcb2fb7487fcc9af51536676dadd2440fa82b7e463",
@@ -2621,7 +2511,7 @@
         "sku": "0BH325183B",
         "status": "blocked",
         "target_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
-        "updated_utc": "2026-12-28T19:02:49.498851+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168137+00:00"
       },
       "market": {
         "after_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
@@ -2644,13 +2534,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.168104+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0BH325183B",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
-        "updated_utc": "2026-12-28T19:02:49.498808+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168106+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2662,7 +2553,7 @@
         "sku": "0BH325183B",
         "status": "blocked",
         "target_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
-        "updated_utc": "2026-12-28T19:02:49.498860+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168147+00:00"
       },
       "wb": {
         "after_hash": "61390c436a51ee66dfcf8e4311f7cbf334f41f76cc694881f2cd39bb644c3be8",
@@ -2693,7 +2584,7 @@
         "sku": "0BH325183BB",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498892+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168182+00:00"
       },
       "market": {
         "attempts": 0,
@@ -2706,19 +2597,20 @@
         "sku": "0BH325183BB",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498886+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168175+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.168157+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0BH325183BB",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498866+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168159+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2730,7 +2622,7 @@
         "sku": "0BH325183BB",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498897+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168188+00:00"
       },
       "wb": {
         "after_hash": "3c43e5c7025172ce7353b8e6e7c08dd1f63636814f7cc2590faa35ccc8ce9026",
@@ -2764,7 +2656,7 @@
         "sku": "0am3250066AE",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498927+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168219+00:00"
       },
       "market": {
         "attempts": 0,
@@ -2777,19 +2669,20 @@
         "sku": "0am3250066AE",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498922+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168213+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.168195+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am3250066AE",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498903+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168198+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -2801,7 +2694,7 @@
         "sku": "0am3250066AE",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.498932+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168225+00:00"
       },
       "wb": {
         "after_hash": "3d94818b3b6b443dea51f5ff83c27ce73aa1454e97b4c8de246240e15dbe7dec",
@@ -2835,7 +2728,7 @@
         "sku": "0am325025",
         "status": "blocked",
         "target_hash": "4cb3bd243aac26baa434dd63c1212ab2ae02640757253501d41910c834a5504b",
-        "updated_utc": "2026-12-28T19:02:49.498971+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168269+00:00"
       },
       "market": {
         "after_hash": "4cb3bd243aac26baa434dd63c1212ab2ae02640757253501d41910c834a5504b",
@@ -3100,7 +2993,7 @@
         "card_id": "4817587494",
         "channel": "market",
         "error": "Protected-field drift: 0am325025Y",
-        "last_checked_utc": "2026-12-28T19:02:57.580727+00:00",
+        "last_checked_utc": "2026-12-29T02:30:35.361587+00:00",
         "next_attempt_utc": "2026-12-17T20:10:29.600029+00:00",
         "polls": 0,
         "read_failures": 0,
@@ -3178,7 +3071,7 @@
         "sku": "0am325025HC",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499233+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168527+00:00"
       },
       "market": {
         "attempts": 0,
@@ -3191,19 +3084,20 @@
         "sku": "0am325025HC",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499228+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168520+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.168502+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am325025HC",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499209+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168505+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -3215,7 +3109,7 @@
         "sku": "0am325025HC",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499238+00:00"
+        "updated_utc": "2026-12-29T02:30:33.168533+00:00"
       },
       "wb": {
         "after_hash": "1869633ece538a6badbd8418976e155cdf97ef716f280d890cbca2763d9c7af2",
@@ -3684,7 +3578,7 @@
         "sku": "0am325025L",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499724+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169133+00:00"
       },
       "market": {
         "after_hash": "f70ea2dac3c02ae9df4fa89aaf4c1a8f82b3f5fb9a9d67a4e37280fce1807b9c",
@@ -3708,13 +3602,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.169092+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am325025L",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499698+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169096+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -3726,20 +3621,20 @@
         "sku": "0am325025L",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499729+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169140+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.704684+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.169105+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0am325025L",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499704+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169107+00:00"
       }
     },
     "0am325025P": {
@@ -3832,7 +3727,7 @@
         "sku": "0am325025Y",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499820+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169234+00:00"
       },
       "market": {
         "after_hash": "72568ae0aa6e787435ffecda5b2bd338d729c562904fad32b68369ed3672c2d8",
@@ -3856,13 +3751,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.169200+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am325025Y",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499785+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169202+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -3874,20 +3770,20 @@
         "sku": "0am325025Y",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499828+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169241+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.704798+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.169209+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0am325025Y",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499791+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169211+00:00"
       }
     },
     "0am325025ae": {
@@ -3988,7 +3884,7 @@
         "sku": "0am325025e",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499912+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169336+00:00"
       },
       "market": {
         "after_hash": "e12867bed0ccfa1e39462d7961c8d0b5d39a76ae776859770a26821581463500",
@@ -4015,13 +3911,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.169305+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am325025e",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499890+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169307+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -4033,20 +3930,20 @@
         "sku": "0am325025e",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499917+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169342+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.704912+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.169314+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0am325025e",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.499896+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169316+00:00"
       }
     },
     "0am325025f": {
@@ -4398,7 +4295,7 @@
         "sku": "0am325025m",
         "status": "blocked",
         "target_hash": "d4c53bf5276202d789386aabb2e829a143436e51322df23e6bdb843e2099e0d3",
-        "updated_utc": "2026-12-28T19:02:49.500155+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169575+00:00"
       },
       "market": {
         "after_hash": "d4c53bf5276202d789386aabb2e829a143436e51322df23e6bdb843e2099e0d3",
@@ -4570,7 +4467,7 @@
         "sku": "0am325025p",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500240+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169675+00:00"
       },
       "market": {
         "after_hash": "d5a6acb9fa9a1e6b25db3274bcdd54e69cf476e1e26def50e866bd1b8a1e1f93",
@@ -4594,13 +4491,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.169642+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am325025p",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500217+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169644+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -4612,20 +4510,20 @@
         "sku": "0am325025p",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500245+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169681+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.705296+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.169651+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0am325025p",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500223+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169653+00:00"
       }
     },
     "0am325025q": {
@@ -5069,7 +4967,7 @@
         "sku": "0am325025ze",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500542+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170012+00:00"
       },
       "market": {
         "attempts": 0,
@@ -5082,19 +4980,20 @@
         "sku": "0am325025ze",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500537+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170006+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.169986+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am325025ze",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500519+00:00"
+        "updated_utc": "2026-12-29T02:30:33.169990+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -5106,7 +5005,7 @@
         "sku": "0am325025ze",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500548+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170018+00:00"
       },
       "wb": {
         "after_hash": "a2a0cf98e117bdf1c30b1a02e193d3025a5f8edad11607e9192f18d758a3c14a",
@@ -5314,7 +5213,7 @@
         "sku": "0am325066ac",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500673+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170166+00:00"
       },
       "market": {
         "after_hash": "6570b77bf8c1fb422f38ec34ba219e3b6d8b71f38b875d9bc3436ae2b56eb095",
@@ -5338,13 +5237,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.170132+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0am325066ac",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500650+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170134+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -5356,20 +5256,20 @@
         "sku": "0am325066ac",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500678+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170173+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.705802+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.170141+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0am325066ac",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.500655+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170143+00:00"
       }
     },
     "0am325066ad": {
@@ -5383,7 +5283,7 @@
         "sku": "0am325066ad",
         "status": "blocked",
         "target_hash": "d613e43e1efc257769c39e8f70f106c59163fbee98dd25a8b04ce6a7c68dac2c",
-        "updated_utc": "2026-12-28T19:02:49.500718+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170212+00:00"
       },
       "market": {
         "after_hash": "d613e43e1efc257769c39e8f70f106c59163fbee98dd25a8b04ce6a7c68dac2c",
@@ -6078,7 +5978,7 @@
         "sku": "0ambset",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501120+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170610+00:00"
       },
       "market": {
         "after_hash": "95447b6f79b47bd8bdb346a8daf54f4d5c72e7176a13c0232be1bd35914e78f8",
@@ -6141,14 +6041,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.706326+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.170587+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0ambset",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501105+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170589+00:00"
       }
     },
     "0b5": {
@@ -6162,7 +6062,7 @@
         "sku": "0b5",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501156+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170657+00:00"
       },
       "market": {
         "after_hash": "cada385c586f5cfcf22195e409d2da85f1455984eeda0488c6c6ba56c30f01f1",
@@ -6186,13 +6086,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.170625+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0b5",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501132+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170627+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -6204,20 +6105,20 @@
         "sku": "0b5",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501161+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170663+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.706371+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.170634+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "0b5",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501138+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170635+00:00"
       }
     },
     "0cw0am": {
@@ -6231,7 +6132,7 @@
         "sku": "0cw0am",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501193+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170697+00:00"
       },
       "market": {
         "after_hash": "27ff180f6313df0cc0cc01d1e34d8d849a72553724a3ca772aa7a5045c9c55d8",
@@ -6257,13 +6158,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.170670+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "0cw0am",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501167+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170671+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -6309,7 +6211,7 @@
         "sku": "0cw0am325025",
         "status": "blocked",
         "target_hash": "3f549b5f3c24dfcd3f714b9c2cba99bfaa5adec960e4143b09496b5c018d7679",
-        "updated_utc": "2026-12-28T19:02:49.501239+00:00"
+        "updated_utc": "2026-12-29T02:30:33.170758+00:00"
       },
       "market": {
         "after_hash": "3f549b5f3c24dfcd3f714b9c2cba99bfaa5adec960e4143b09496b5c018d7679",
@@ -6934,7 +6836,7 @@
         "sku": "31705-1XF0C",
         "status": "blocked",
         "target_hash": "f307f48eaf7d792ec2701d348ea5b33d964e088244ede54ca6a8e7dd68f5cb7e",
-        "updated_utc": "2026-12-28T19:02:49.501573+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171098+00:00"
       },
       "market": {
         "after_hash": "f307f48eaf7d792ec2701d348ea5b33d964e088244ede54ca6a8e7dd68f5cb7e",
@@ -7022,7 +6924,7 @@
         "sku": "31705-1XF1A",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501613+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171148+00:00"
       },
       "market": {
         "attempts": 0,
@@ -7035,19 +6937,20 @@
         "sku": "31705-1XF1A",
         "status": "blocked",
         "target_hash": "4bc59560ff9db128861b1a9fa81e03e544352653a1fc359ddae8311fa45b7d93",
-        "updated_utc": "2026-12-28T19:02:49.501608+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171140+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.171116+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "31705-1XF1A",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501586+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171118+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -7059,7 +6962,7 @@
         "sku": "31705-1XF1A",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.501618+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171154+00:00"
       },
       "wb": {
         "after_hash": "3b2c6fcebd00d71b7c022132fab3253f2197ef2fdb5838ade3ae7c7494f423fd",
@@ -7093,7 +6996,7 @@
         "sku": "31705-X428B",
         "status": "blocked",
         "target_hash": "f67d8f09a680e4783ba8914e81e52a885baf08d45bb4e21a024bba6e3c8a80ee",
-        "updated_utc": "2026-12-28T19:02:49.501662+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171196+00:00"
       },
       "market": {
         "after_hash": "f67d8f09a680e4783ba8914e81e52a885baf08d45bb4e21a024bba6e3c8a80ee",
@@ -7440,7 +7343,7 @@
         "sku": "6t30-solenoids-gen2",
         "status": "blocked",
         "target_hash": "4892b25de1307fb0dc262edee0625d7bd0d993c686cbb63056f1d6fc7e44760d",
-        "updated_utc": "2026-12-28T19:02:49.501878+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171398+00:00"
       },
       "market": {
         "after_hash": "4892b25de1307fb0dc262edee0625d7bd0d993c686cbb63056f1d6fc7e44760d",
@@ -7517,7 +7420,7 @@
         "sku": "6t30-tcm-gen1",
         "status": "blocked",
         "target_hash": "a484fd9be8335cf3d37953a0537341ee0cc7402733fa35066e5fd4f7a0218e7d",
-        "updated_utc": "2026-12-28T19:02:49.501929+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171450+00:00"
       },
       "market": {
         "after_hash": "a484fd9be8335cf3d37953a0537341ee0cc7402733fa35066e5fd4f7a0218e7d",
@@ -7608,7 +7511,7 @@
         "sku": "6t30-tcm-gen2",
         "status": "blocked",
         "target_hash": "da7b21c62fccf715cb50832ee3f3af95e7500af139a10a8e3c9876b66cff348d",
-        "updated_utc": "2026-12-28T19:02:49.501977+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171498+00:00"
       },
       "market": {
         "after_hash": "da7b21c62fccf715cb50832ee3f3af95e7500af139a10a8e3c9876b66cff348d",
@@ -8020,14 +7923,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.707612+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.171666+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "Dq500",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "9d934a27ab74e3c8b5d15206fb911fe019144d25a4f91550002483c143c5691d",
-        "updated_utc": "2026-12-28T19:02:49.502155+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171668+00:00"
       }
     },
     "EA888": {
@@ -8041,7 +7944,7 @@
         "sku": "EA888",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502217+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171760+00:00"
       },
       "market": {
         "after_hash": "9b4c510c8b018455a0a118efb49f3f899af6343a382de90b18f63134799dc909",
@@ -8101,14 +8004,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.707674+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.171732+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "EA888",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502201+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171736+00:00"
       }
     },
     "EA888gen3": {
@@ -8122,7 +8025,7 @@
         "sku": "EA888gen3",
         "status": "blocked",
         "target_hash": "e71760463f4f37878e2eb2666f7ee00a5550023cf864c7dd96d784255e81265d",
-        "updated_utc": "2026-12-28T19:02:49.502268+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171816+00:00"
       },
       "market": {
         "after_hash": "e71760463f4f37878e2eb2666f7ee00a5550023cf864c7dd96d784255e81265d",
@@ -8182,14 +8085,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.707731+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.171786+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "EA888gen3",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "e71760463f4f37878e2eb2666f7ee00a5550023cf864c7dd96d784255e81265d",
-        "updated_utc": "2026-12-28T19:02:49.502249+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171788+00:00"
       }
     },
     "EA888gen3-filter-kit": {
@@ -8203,7 +8106,7 @@
         "sku": "EA888gen3-filter-kit",
         "status": "blocked",
         "target_hash": "cec91aaa648d71d7c771fe7c8d1bcc4b7689936edfcf8351dec5f2319b9da526",
-        "updated_utc": "2026-12-28T19:02:49.502315+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171873+00:00"
       },
       "market": {
         "after_hash": "cec91aaa648d71d7c771fe7c8d1bcc4b7689936edfcf8351dec5f2319b9da526",
@@ -8294,7 +8197,7 @@
         "sku": "Ea888gen3",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502356+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171923+00:00"
       },
       "market": {
         "after_hash": "20120af1a7cd4f423a507d9bb44ac8616cfd26f28c419df79886ad82450ed256",
@@ -8354,14 +8257,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.707872+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.171900+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "Ea888gen3",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502340+00:00"
+        "updated_utc": "2026-12-29T02:30:33.171902+00:00"
       }
     },
     "WHT001922": {
@@ -8900,7 +8803,7 @@
         "sku": "dq250-02e-bez-platy",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502682+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172262+00:00"
       },
       "market": {
         "attempts": 0,
@@ -8913,19 +8816,20 @@
         "sku": "dq250-02e-bez-platy",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502676+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172255+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.172236+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "dq250-02e-bez-platy",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502662+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172238+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -8937,20 +8841,20 @@
         "sku": "dq250-02e-bez-platy",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502687+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172268+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": "2457281023",
         "channel": "wb",
-        "error": "No reviewed target description",
-        "next_attempt_utc": "2026-12-10T11:03:16.708256+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.172245+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "dq250-02e-bez-platy",
-        "status": "pending",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502669+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172247+00:00"
       }
     },
     "dq500-korpus-gladkiy": {
@@ -8964,7 +8868,7 @@
         "sku": "dq500-korpus-gladkiy",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502718+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172300+00:00"
       },
       "market": {
         "attempts": 0,
@@ -8977,19 +8881,20 @@
         "sku": "dq500-korpus-gladkiy",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502713+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172294+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.172276+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "dq500-korpus-gladkiy",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502694+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172278+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -9001,7 +8906,7 @@
         "sku": "dq500-korpus-gladkiy",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.502723+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172307+00:00"
       },
       "wb": {
         "after_hash": "f0de4be012bbb9daf5d65a46ed9d4f013605ee080a47c7b45627cbc7124946b1",
@@ -9471,7 +9376,7 @@
         "sku": "jf011e",
         "status": "blocked",
         "target_hash": "ec6c037b4c82c71f35fc5056163298689c6e58c17e48cde89341a14968a85ba0",
-        "updated_utc": "2026-12-28T19:02:49.503010+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172594+00:00"
       },
       "market": {
         "after_hash": "ec6c037b4c82c71f35fc5056163298689c6e58c17e48cde89341a14968a85ba0",
@@ -9562,7 +9467,7 @@
         "sku": "jf015",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503046+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172642+00:00"
       },
       "market": {
         "after_hash": "56ef806358451cc3cdaa7761ec28b6915c41aaba1a15ef0c7cd21d507c5e1ca5",
@@ -9589,13 +9494,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.172610+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "jf015",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503023+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172612+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -9607,20 +9513,20 @@
         "sku": "jf015",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503051+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172648+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.708683+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.172619+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "jf015",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503028+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172620+00:00"
       }
     },
     "klipsa-datchika-peredach-dq200": {
@@ -9895,7 +9801,7 @@
         "sku": "korpus-filtra-0bh325159",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503259+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172877+00:00"
       },
       "market": {
         "after_hash": "00703daacd93071533c3c6f5e860a5580f720504c824d2225ba3b6f7088653df",
@@ -10160,7 +10066,7 @@
         "sku": "leoparts-avito-6t30-super-20261205-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503382+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173019+00:00"
       },
       "market": {
         "attempts": 0,
@@ -10173,19 +10079,20 @@
         "sku": "leoparts-avito-6t30-super-20261205-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503377+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173012+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.172992+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "leoparts-avito-6t30-super-20261205-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503365+00:00"
+        "updated_utc": "2026-12-29T02:30:33.172995+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10197,20 +10104,20 @@
         "sku": "leoparts-avito-6t30-super-20261205-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503387+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173026+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.709118+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.173002+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "leoparts-avito-6t30-super-20261205-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503370+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173004+00:00"
       }
     },
     "leoparts-avito-dq200-cover-20261126-01": {
@@ -10224,7 +10131,7 @@
         "sku": "leoparts-avito-dq200-cover-20261126-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503401+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173055+00:00"
       },
       "market": {
         "attempts": 0,
@@ -10236,19 +10143,20 @@
         "sku": "leoparts-avito-dq200-cover-20261126-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503398+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173049+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.173032+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "leoparts-avito-dq200-cover-20261126-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503391+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173034+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10260,19 +10168,20 @@
         "sku": "leoparts-avito-dq200-cover-20261126-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503404+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173061+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:40:33.173040+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "leoparts-avito-dq200-cover-20261126-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503394+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173042+00:00"
       }
     },
     "leoparts-avito-dq200-no-exchange-34900-20261203-01": {
@@ -10286,7 +10195,7 @@
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503428+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173093+00:00"
       },
       "market": {
         "attempts": 0,
@@ -10299,19 +10208,20 @@
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503423+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173086+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.173068+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503410+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173069+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10323,20 +10233,20 @@
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503433+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173098+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.709187+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.173076+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "leoparts-avito-dq200-no-exchange-34900-20261203-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503416+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173078+00:00"
       }
     },
     "leoparts-avito-electronic-boards-20261127-01": {
@@ -10350,7 +10260,7 @@
         "sku": "leoparts-avito-electronic-boards-20261127-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503446+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173128+00:00"
       },
       "market": {
         "attempts": 0,
@@ -10362,19 +10272,20 @@
         "sku": "leoparts-avito-electronic-boards-20261127-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503443+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173121+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.173104+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "leoparts-avito-electronic-boards-20261127-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503436+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173106+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10386,19 +10297,20 @@
         "sku": "leoparts-avito-electronic-boards-20261127-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503449+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173133+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:40:33.173113+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "leoparts-avito-electronic-boards-20261127-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503439+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173114+00:00"
       }
     },
     "leoparts-avito-mechatronics-dq200-all-boards-20261130-01": {
@@ -10412,7 +10324,7 @@
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
         "status": "pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503472+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173163+00:00"
       },
       "market": {
         "attempts": 0,
@@ -10425,19 +10337,20 @@
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
         "status": "not_applicable",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503467+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173157+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.173139+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503454+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173141+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10449,20 +10362,20 @@
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503477+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173169+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.709254+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.173147+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "leoparts-avito-mechatronics-dq200-all-boards-20261130-01",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503460+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173149+00:00"
       }
     },
     "nakladki-pedali": {
@@ -10476,7 +10389,7 @@
         "sku": "nakladki-pedali",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503504+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173207+00:00"
       },
       "market": {
         "after_hash": "03082abe03fbc58f93cce45931dc364f0958feca7e534adb44149deee5e36e9f",
@@ -10502,13 +10415,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.173176+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "nakladki-pedali",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503482+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173178+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -10526,14 +10440,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.709287+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.173185+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "nakladki-pedali",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.503488+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173187+00:00"
       }
     },
     "osnovanie-platy-dq200": {
@@ -11007,14 +10921,15 @@
         "attempts": 0,
         "card_id": "6287286115",
         "channel": "ozon",
-        "error": "Seller API independently confirms card not created; no public SKU",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.173455+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "plita-filtr",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "b24a4e428b2fecc145a4a9bdb7f427f938fd202de0b86fa4b1fb35d573ab7af9",
         "uncreated": true,
-        "updated_utc": "2026-12-28T19:02:49.503749+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173457+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -11430,14 +11345,15 @@
         "attempts": 0,
         "card_id": "6366559381",
         "channel": "ozon",
-        "error": "Seller API independently confirms card not created; no public SKU",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.173721+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "plita-filtr-pylniki-sal-orig",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "63fb2eeee42d1d67b9a03e2d03dbcc673000b9999f75ad7a4194bd10c4a06819",
         "uncreated": true,
-        "updated_utc": "2026-12-28T19:02:49.503994+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173724+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -11629,14 +11545,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.710038+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.173841+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "plita-filtr-v2",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "a70bf547e384139f0ede39132e10b87d498a10f0b71915ddcb95533b5a9a8d43",
-        "updated_utc": "2026-12-28T19:02:49.504105+00:00"
+        "updated_utc": "2026-12-29T02:30:33.173843+00:00"
       }
     },
     "plita-pylniki-salniki": {
@@ -11886,14 +11802,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.710213+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.174013+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "plita-pylniki-salniki-orig-v2",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "39fa518d7728b7500a36f20a2d8e0710bf93136b7aad131afb3f87f154853280",
-        "updated_utc": "2026-12-28T19:02:49.504242+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174016+00:00"
       }
     },
     "podshipnik-vilki-6": {
@@ -11969,14 +11885,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.710268+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.174066+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "podshipnik-vilki-6",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "cf3a4857615559c36df7ea3c8ee1a69d65c93eb80f5418d1d8570f2c23970b78",
-        "updated_utc": "2026-12-28T19:02:49.504286+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174068+00:00"
       }
     },
     "porshni-usil-pylniki-kryshki": {
@@ -12139,14 +12055,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.710382+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.174171+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "porshni-usil-pylniki-kryshki-v2",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "c056ed1b80aa7be460d3c684e7f3b043bdbe29616b182875ab1bd02b4ef5a7f7",
-        "updated_utc": "2026-12-28T19:02:49.504384+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174173+00:00"
       }
     },
     "prokladka-kryshki-dq200": {
@@ -12601,7 +12517,7 @@
         "sku": "pylniki-shtokov-orig-v2",
         "status": "blocked",
         "target_hash": "37dfd0f248d55c47ab4876d6d52c3e4f32801d6552311fee922e781f7aa4b55c",
-        "updated_utc": "2026-12-28T19:02:49.504681+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174488+00:00"
       },
       "market": {
         "after_hash": "37dfd0f248d55c47ab4876d6d52c3e4f32801d6552311fee922e781f7aa4b55c",
@@ -12664,14 +12580,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.710744+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.174464+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "pylniki-shtokov-orig-v2",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "37dfd0f248d55c47ab4876d6d52c3e4f32801d6552311fee922e781f7aa4b55c",
-        "updated_utc": "2026-12-28T19:02:49.504663+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174466+00:00"
       }
     },
     "remkomplekt-shtokov-orig": {
@@ -12710,14 +12626,15 @@
         "attempts": 0,
         "card_id": "6287285820",
         "channel": "ozon",
-        "error": "Seller API independently confirms card not created; no public SKU",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.174504+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "remkomplekt-shtokov-orig",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "3d6f94a400d61f74610985de9fa7cefe9d0e71df0ec51b1864b9ccc826a5d409",
         "uncreated": true,
-        "updated_utc": "2026-12-28T19:02:49.504696+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174506+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -12763,7 +12680,7 @@
         "sku": "remkomplekt-shtokov-orig-v2",
         "status": "blocked",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.504761+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174583+00:00"
       },
       "market": {
         "after_hash": "ef06722a2161ba3f0423c14ec9eba8896b5da04ab5263b65303e1b5b51235ffc",
@@ -12789,14 +12706,15 @@
         "attempts": 0,
         "card_id": "6291485626",
         "channel": "ozon",
-        "error": "Seller API independently confirms card not created; no public SKU",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.174553+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "remkomplekt-shtokov-orig-v2",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "ef06722a2161ba3f0423c14ec9eba8896b5da04ab5263b65303e1b5b51235ffc",
         "uncreated": true,
-        "updated_utc": "2026-12-28T19:02:49.504740+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174554+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -12814,14 +12732,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.710860+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.174561+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "remkomplekt-shtokov-orig-v2",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": null,
-        "updated_utc": "2026-12-28T19:02:49.504747+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174563+00:00"
       }
     },
     "salnik-shtoka-orig": {
@@ -12987,14 +12905,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.710974+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.174657+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "salnik-shtoka-orig-v2",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "6d0da630d7035893c37a15c39799d2c1fd9b545b64338719c0716a78358e8406",
-        "updated_utc": "2026-12-28T19:02:49.504843+00:00"
+        "updated_utc": "2026-12-29T02:30:33.174659+00:00"
       }
     },
     "salnik-tolkatelya-alum": {
@@ -14014,14 +13932,15 @@
         "attempts": 0,
         "card_id": "6447289467",
         "channel": "ozon",
-        "error": "Seller API independently confirms card not created; no public SKU",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.175250+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "solenoid-02e-0b5-bolshoy",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "8d5478f29137db867ca45522a57db6f13d86d96123b698b8f94349666e11ae21",
         "uncreated": true,
-        "updated_utc": "2026-12-28T19:02:49.505389+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175253+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -14042,14 +13961,14 @@
         "channel": "wb",
         "error": "Owner WB sales hold / legacy identity quarantine",
         "last_checked_utc": "2026-11-24T02:17:17.725216+00:00",
-        "next_attempt_utc": "2026-12-10T11:03:16.711671+00:00",
+        "next_attempt_utc": "2026-12-29T02:50:33.175261+00:00",
         "polls": 0,
         "protection_verified": false,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "solenoid-02e-0b5-bolshoy",
         "status": "blocked",
         "target_hash": "8d5478f29137db867ca45522a57db6f13d86d96123b698b8f94349666e11ae21",
-        "updated_utc": "2026-12-28T19:02:49.505402+00:00",
+        "updated_utc": "2026-12-29T02:30:33.175265+00:00",
         "verification_basis": "already_matching_live_text_no_write"
       }
     },
@@ -14064,7 +13983,7 @@
         "sku": "solenoidy-dq200-8sht",
         "status": "blocked",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-28T19:02:49.505465+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175342+00:00"
       },
       "market": {
         "attempts": 0,
@@ -14077,19 +13996,20 @@
         "sku": "solenoidy-dq200-8sht",
         "status": "not_applicable",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-28T19:02:49.505457+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175331+00:00"
       },
       "ozon": {
         "attempts": 0,
         "card_id": null,
         "channel": "ozon",
-        "error": "No exact active SKU in seller census",
+        "error": "OzonApiError: Ozon /v3/product/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='api-seller.ozon.ru', port=443): Max retries exceeded with url: /v3/product/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='api-seller.ozon.ru', port=443) at 0x7f74a86c37d0>, 'Connection to api-sell",
+        "next_attempt_utc": "2026-12-29T02:40:33.175306+00:00",
         "polls": 0,
-        "read_failures": 0,
+        "read_failures": 1,
         "sku": "solenoidy-dq200-8sht",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-28T19:02:49.505436+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175308+00:00"
       },
       "tilda": {
         "attempts": 0,
@@ -14101,20 +14021,20 @@
         "sku": "solenoidy-dq200-8sht",
         "status": "blocked",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-28T19:02:49.505474+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175354+00:00"
       },
       "wb": {
         "attempts": 0,
         "card_id": "2367699163",
         "channel": "wb",
-        "error": "Missing or ambiguous master SKU; no automatic creation",
-        "next_attempt_utc": "2026-12-10T11:03:16.711732+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.175315+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "solenoidy-dq200-8sht",
-        "status": "blocked",
+        "status": "retry_pending",
         "target_hash": "b7d3ba0eb81ccf15dfd71680a4057596568e242b71e57715331e6b104e804c88",
-        "updated_utc": "2026-12-28T19:02:49.505446+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175317+00:00"
       }
     },
     "stalnaya-vstavka-plity": {
@@ -14551,7 +14471,7 @@
         "sku": "vint-kollektora-ea888",
         "status": "blocked",
         "target_hash": "f2a2b7e3b1eac8a6cf0752b0112c240906b95b8c37799c344c033c4d9ed61877",
-        "updated_utc": "2026-12-28T19:02:49.505761+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175649+00:00"
       },
       "market": {
         "after_hash": "f2a2b7e3b1eac8a6cf0752b0112c240906b95b8c37799c344c033c4d9ed61877",
@@ -14611,14 +14531,14 @@
         "attempts": 0,
         "card_id": null,
         "channel": "wb",
-        "error": "No exact active SKU in seller census",
-        "next_attempt_utc": "2026-12-10T11:03:16.712105+00:00",
+        "error": "WbApiError: WB /content/v2/get/cards/list: не удалось получить ответ после 3 попыток: HTTPSConnectionPool(host='content-api.wildberries.ru', port=443): Max retries exceeded with url: /content/v2/get/cards/list (Caused by ConnectTimeoutError(<HTTPSConnection(host='content-api.wildberries.ru', port=443) at 0x7f74",
+        "next_attempt_utc": "2026-12-29T02:50:33.175617+00:00",
         "polls": 0,
-        "read_failures": 1,
+        "read_failures": 2,
         "sku": "vint-kollektora-ea888",
-        "status": "not_applicable",
+        "status": "retry_pending",
         "target_hash": "f2a2b7e3b1eac8a6cf0752b0112c240906b95b8c37799c344c033c4d9ed61877",
-        "updated_utc": "2026-12-28T19:02:49.505742+00:00"
+        "updated_utc": "2026-12-29T02:30:33.175619+00:00"
       }
     },
     "vtulki-shtokov-2sht": {
@@ -14709,7 +14629,7 @@
       }
     }
   },
-  "run_id": "52364073670-1",
-  "updated_utc": "2026-12-28T19:03:10.432978+00:00",
+  "run_id": "52432830364-1",
+  "updated_utc": "2026-12-29T02:30:35.361991+00:00",
   "version": 1
 }
